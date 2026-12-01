@@ -50,6 +50,7 @@ namespace Underlab.Player
             body = GetComponent<Rigidbody2D>();
             capsule = GetComponent<CapsuleCollider2D>();
             if (art == null) art = GetComponentInChildren<ArtSprite>();
+            if (GetComponent<JetpackFlame>() == null) gameObject.AddComponent<JetpackFlame>();
 
             body.gravityScale = config.gravityScale;
             body.freezeRotation = true;
@@ -96,7 +97,7 @@ namespace Underlab.Player
             float accel = IsGrounded ? config.groundAccel : config.airAccel;
             v.x = Mathf.MoveTowards(v.x, target, accel * Time.fixedDeltaTime);
 
-            if (IsThrusting)
+            if (ThrustActive)
             {
                 // Tải chỉ làm GIẢM tốc độ bay lên tối đa, không bao giờ làm jetpack thua trọng lực.
                 // Lực đẩy = bù trọng lực + thrustAccel => luôn bay lên được, kể cả túi đầy.
@@ -117,15 +118,52 @@ namespace Underlab.Player
             if (AnimLocked) return;
 
             // Khoan giữ quyền ưu tiên qua AnimLocked; chỉ hiện phản lực khi không khoan.
+            // Rơi đủ nhanh rồi chạm đất => nhún chân 1 nhịp (bị ngắt nếu đi/bay tiếp).
+            float vy = body.linearVelocity.y;
+            if (!IsGrounded) { if (vy < minFallSpeed) minFallSpeed = vy; }
+            else if (!wasGrounded && minFallSpeed < -4f) landUntil = Time.time + 0.25f;
+            if (IsGrounded) minFallSpeed = 0f;
+            wasGrounded = IsGrounded;
+
+            // Bấm bay khi đang đứng/chạy trên đất => 1 nhịp lấy đà rồi mới vào anim bay
+            if (IsThrusting && !wasThrusting && (IsGrounded || wasGroundedAtThrust))
+            {
+                takeoffUntil = Time.time + 0.24f;
+                crouchUntil = Time.time + 0.1f;   // nhún thật: chưa đẩy trong nhịp này
+            }
+            if (!IsThrusting) crouchUntil = 0f;
+            wasThrusting = IsThrusting;
+            wasGroundedAtThrust = IsGrounded;
+
             if (IsThrusting)
             {
-                art.Play("char_player_jetpack");
+                landUntil = stopUntil = 0f;
+                art.Play(Time.time < takeoffUntil ? "char_player_takeoff" : "char_player_jetpack");
                 return;
             }
 
             bool walking = IsGrounded && Mathf.Abs(MoveInput.x) > 0.1f;
-            art.Play(walking ? WalkAnimId : "char_player_idle");
+            if (!IsGrounded && vy < -2f) art.Play("char_player_fall");
+            else if (!walking && Time.time < landUntil) art.Play("char_player_land");
+            else if (!walking && Time.time < stopUntil) art.Play("char_player_stop");
+            else art.Play(walking ? WalkAnimId : "char_player_idle");
+            // Nhịp chân theo vận tốc thật => bớt cảm giác trượt
+            art.Speed = walking ? Mathf.Clamp(Mathf.Abs(body.linearVelocity.x) / config.moveSpeed, 0.45f, 1.3f) : 1f;
+            // Đang chạy nhanh mà buông phím => 1 nhịp quá đà
+            if (walking) wasRunning = WalkAnimId == DefaultWalkAnim;
+            else if (wasRunning && IsGrounded) { wasRunning = false; if (Time.time >= landUntil) stopUntil = Time.time + 0.3f; }
         }
+
+        private bool wasGrounded = true;
+        private float minFallSpeed, landUntil, stopUntil;
+        private bool wasRunning, wasThrusting, wasGroundedAtThrust;
+        private float takeoffUntil, crouchUntil;
+        /// <summary>Đang nhún lấy đà (đã bấm bay nhưng chưa đẩy).</summary>
+        public bool IsCrouching => IsThrusting && Time.time < crouchUntil;
+        /// <summary>Jetpack đang thật sự đẩy (sau nhịp nhún).</summary>
+        public bool ThrustActive => IsThrusting && Time.time >= crouchUntil;
+        /// <summary>True trong nhịp lấy đà cất cánh (JetpackFlame bùng lửa).</summary>
+        public bool IsTakingOff => IsThrusting && Time.time < takeoffUntil;
 
         private void UpdateDepth()
         {

@@ -31,6 +31,7 @@ namespace Underlab.Player
         private CameraFollow cam;
         private SpriteRenderer source, visual;
         private Vector2 scale = Vector2.one, scaleVel;
+        private bool wasCrouching;
         private bool wasGrounded = true, wasThrusting;
         private float lastFallSpeed;
 
@@ -50,8 +51,25 @@ namespace Underlab.Player
                 visual.sortingOrder = source.sortingOrder;
                 visual.sharedMaterial = source.sharedMaterial;
                 source.enabled = false; // ArtSprite vẫn đổi sprite trên renderer gốc, Visual chép lại mỗi frame
+
+                // Ghost: giữ frame của anim cũ rồi mờ dần đè lên anim mới => chuyển anim không giật
+                var g = new GameObject("Ghost");
+                g.transform.SetParent(go.transform, false);
+                ghost = g.AddComponent<SpriteRenderer>();
+                ghost.sortingLayerID = source.sortingLayerID;
+                ghost.sortingOrder = source.sortingOrder + 1;
+                ghost.sharedMaterial = source.sharedMaterial;
+                ghost.enabled = false;
+                art = GetComponent<Underlab.Art.ArtSprite>();
             }
         }
+
+        [Tooltip("Thời gian mờ dần frame cũ khi đổi anim (giây)")]
+        [SerializeField, Min(0.01f)] private float crossFade = 0.12f;
+        private SpriteRenderer ghost;
+        private Underlab.Art.ArtSprite art;
+        private string lastId;
+        private float ghostAlpha;
 
         private void OnEnable()
         {
@@ -93,8 +111,11 @@ namespace Underlab.Player
             wasGrounded = player.IsGrounded;
 
             // Bắt đầu bay
-            if (player.IsThrusting && !wasThrusting) Kick(new Vector2(-0.12f, 0.15f));
-            wasThrusting = player.IsThrusting;
+            // nhún: nén người lại khi bấm bay; bật: kéo dãn khi lửa bắt đầu đẩy
+            if (player.IsCrouching && !wasCrouching) Kick(new Vector2(0.12f, -0.2f));
+            wasCrouching = player.IsCrouching;
+            if (player.ThrustActive && !wasThrusting) Kick(new Vector2(-0.14f, 0.2f));
+            wasThrusting = player.ThrustActive;
 
             // Lò xo đưa scale về (1,1)
             Vector2 force = (Vector2.one - scale) * springStiffness - scaleVel * springDamping;
@@ -105,6 +126,21 @@ namespace Underlab.Player
         private void LateUpdate()
         {
             if (visual == null || source == null) return;
+            string id = art != null ? art.CurrentId : null;
+            if (id != lastId && lastId != null && visual.sprite != null && ghost != null)
+            {
+                ghost.sprite = visual.sprite;
+                ghost.flipX = visual.flipX;
+                ghostAlpha = 1f;
+            }
+            lastId = id;
+            if (ghost != null)
+            {
+                ghostAlpha -= Time.deltaTime / crossFade;
+                ghost.enabled = ghostAlpha > 0f;
+                var c = visual.color; c.a *= Mathf.Clamp01(ghostAlpha) * 0.85f;
+                ghost.color = c;
+            }
             visual.sprite = source.sprite;
             visual.flipX = source.flipX;
             visual.color = source.color;
