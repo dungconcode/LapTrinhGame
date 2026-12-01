@@ -20,7 +20,13 @@ namespace Underlab.Mining
         [SerializeField] private ArtSprite crackOverlay;
 
         public float DamageMultiplier { get; set; } = 1f;
+        /// <summary>Cấp mũi khoan (MiningUpgrades đặt) — so với TerrainCell.requiredDrillLevel.</summary>
+        public int Level { get; set; }
         public bool IsDrilling { get; private set; }
+        /// <summary>Đang khoan vào đá vượt cấp mũi khoan (không gây sát thương).</summary>
+        public bool IsBlocked { get; private set; }
+        /// <summary>Vật liệu đang khoan (âm thanh dùng).</summary>
+        public RockMaterial TargetMaterial { get; private set; }
         public Vector3Int TargetCell { get; private set; }
 
         /// <summary>Phát khi khoan vỡ 1 ô (cell, dữ liệu ô trước khi vỡ).</summary>
@@ -42,6 +48,7 @@ namespace Underlab.Mining
         private void OnDisable()
         {
             ShowCrack(false);
+            IsBlocked = false;
             SetDrilling(false, null);
         }
 
@@ -50,10 +57,21 @@ namespace Underlab.Mining
             TerrainCell data = default;
             bool drilling = TryPickTarget(out var cell, out var animationId) && terrain.TryGetCell(cell, out data) && data.IsBreakable;
 
+            IsBlocked = drilling && data.requiredDrillLevel > Level;
             if (drilling)
             {
                 if (cell != TargetCell) TargetCell = cell;
-                SparkTick(cell);
+                TargetMaterial = RockArt.MaterialOf(data);
+            }
+
+            if (IsBlocked)
+            {
+                ShowCrack(false);
+                DeniedTick(cell, data.requiredDrillLevel);
+            }
+            else if (drilling)
+            {
+                SparkTick(cell, data);
                 bool broke = terrain.Damage(cell, config.damagePerSecond * DamageMultiplier * Time.deltaTime);
                 if (broke) Break(cell, data);
                 else UpdateCrack(cell);
@@ -105,7 +123,7 @@ namespace Underlab.Mining
         private float nextSpark;
 
         /// <summary>Tia lửa ở chỗ mũi khoan chạm đất, mỗi ~0.18s, xoay theo hướng khoan.</summary>
-        private void SparkTick(Vector3Int cell)
+        private void SparkTick(Vector3Int cell, TerrainCell data)
         {
             if (Time.time < nextSpark) return;
             nextSpark = Time.time + 0.18f;
@@ -114,14 +132,33 @@ namespace Underlab.Mining
             Vector3 dir = center - body;
             Vector3 contact = Vector3.Lerp(body, center, 0.55f);
             float angle = Mathf.Abs(dir.x) >= Mathf.Abs(dir.y) ? 0f : (dir.y > 0f ? 90f : -90f);
-            ArtFx.Spawn("fx_drill_spark", contact, 21, 0.8f, flipX: angle == 0f && dir.x < 0f, rotationZ: angle);
+            ArtFx.Spawn(RockArt.MiningSpark(data), contact, 21, 0.8f, flipX: angle == 0f && dir.x < 0f, rotationZ: angle);
+        }
+
+        private float nextDenied, nextDeniedText;
+
+        /// <summary>Mũi khoan chưa đủ cấp: chỉ toé lửa + nhắc cấp cần có, ô không mất HP.</summary>
+        private void DeniedTick(Vector3Int cell, int required)
+        {
+            if (Time.time >= nextDenied)
+            {
+                nextDenied = Time.time + config.deniedSparkInterval;
+                Vector3 body = transform.position + Vector3.up * 0.4f;
+                ArtFx.Spawn(RockArt.Denied, Vector3.Lerp(body, terrain.CellCenter(cell), 0.55f), 21);
+            }
+            if (Time.time >= nextDeniedText)
+            {
+                nextDeniedText = Time.time + config.deniedTextInterval;
+                FloatingText.Spawn($"Đá quá cứng! Cần KHOAN cấp {required}", transform.position + Vector3.up * 1.4f,
+                    new Color(1f, 0.55f, 0.3f), duration: 1.4f, size: 0.8f);
+            }
         }
 
         private void Break(Vector3Int cell, TerrainCell data)
         {
             ShowCrack(false);
             var center = terrain.CellCenter(cell);
-            ArtFx.Spawn("fx_block_break", center, 20);
+            ArtFx.Spawn(RockArt.Break(RockArt.MaterialOf(data)), center, 20);
 
             if (data.kind == TileKind.Ore)
                 OrePickup.Spawn(data.ore, data.oreAmount, center, playerCollider, config.dropPopSpeed, config.dropPickupDelay);
@@ -133,6 +170,8 @@ namespace Underlab.Mining
         {
             if (crackOverlay == null) return;
             ShowCrack(true);
+            string crackId = RockArt.Crack(TargetMaterial);
+            if (crackOverlay.CurrentId != crackId) crackOverlay.Play(crackId);
             crackOverlay.transform.position = terrain.CellCenter(cell);
             int frames = Mathf.Max(1, crackOverlay.FrameCount);
             float damaged = 1f - terrain.HpRatio(cell);

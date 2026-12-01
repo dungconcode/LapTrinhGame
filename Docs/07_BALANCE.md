@@ -66,3 +66,5 @@ Mô hình **chưa tính** đạn đặc biệt (axit/lửa/băng), sửa base, v
 2. Sắt có đủ để thấy tiến bộ mỗi wave không? (nếu thiếu: tăng `veinChance` của Fe trong `TerrainConfig` 0.03 → 0.035)
 3. Boss: thắng được khi đã nâng sát thương pháo ≥ cấp 3 + có đạn lửa? Nếu thua quá dễ: giảm `healthScale` wave 10 xuống 1.5
 4. Pha đào cuối (85–90s) có đủ để xuống tầng KCl (≥ 50) và về không?
+
+> 25/11: mô hình chưa tính đá cứng, oxy và cấp khoan theo tầng. Sức mang trong mô hình tính bằng cục sắt (túi 30 / sắt nặng 3 = 10 cục).

@@ -18,8 +18,9 @@ namespace Underlab.Mining
         private Drill drill;
         private Carrier carrier;
         private PlayerJuice juice;
+        private PlayerVitals vitals;
         private AudioSource oneShot, drillSrc, jetSrc;
-        private AudioClip cDrill, cBreak, cPickup, cDeposit, cJet, cLand, cDrop;
+        private AudioClip cDrill, cBreak, cPickup, cDeposit, cJet, cLand, cDrop, cOxygen;
         private float lastDeposit;
         private const int Rate = 44100;
 
@@ -31,6 +32,7 @@ namespace Underlab.Mining
             drill = GetComponent<Drill>();
             carrier = GetComponent<Carrier>();
             juice = GetComponent<PlayerJuice>();
+            vitals = GetComponent<PlayerVitals>();
             if (config == null) config = ScriptableObject.CreateInstance<MiningAudioConfig>();
 
             cDrill = config.drillLoop ? config.drillLoop : MakeDrillLoop();
@@ -40,6 +42,8 @@ namespace Underlab.Mining
             cJet = config.jetpackLoop ? config.jetpackLoop : MakeJetLoop();
             cLand = config.land ? config.land : MakeThump(85f, 0.14f);
             cDrop = config.oreDrop ? config.oreDrop : MakeSweep(420f, 240f, 0.1f, 0.45f);
+
+            cOxygen = MakeSweep(880f, 620f, 0.16f, 0.5f);
 
             oneShot = NewSource(false, null);
             drillSrc = NewSource(true, cDrill);
@@ -75,14 +79,50 @@ namespace Underlab.Mining
             // Loop: kéo âm lượng lên/xuống mượt thay vì bật/tắt cụt
             bool drilling = drill != null && drill.IsDrilling;
             Fade(drillSrc, drilling ? config.drillVolume * Master : 0f, 12f);
-            drillSrc.pitch = drilling ? 1f + 0.05f * Mathf.Sin(Time.time * 7f) : 1f;
+            drillSrc.pitch = drilling ? DrillPitch() + 0.05f * Mathf.Sin(Time.time * 7f) : 1f;
+            LowOxygenBeep();
 
             bool jet = player.IsThrusting;
             Fade(jetSrc, jet ? config.jetpackVolume * Master : 0f, 8f);
             jetSrc.pitch = Mathf.Lerp(jetSrc.pitch, jet ? 1f + Mathf.Clamp01(player.Body.linearVelocity.y / 6f) * 0.25f : 0.9f, Time.deltaTime * 6f);
         }
 
-        private void OnBroken(Vector3Int cell, TerrainCell data) => Play(cBreak, config.breakVolume, data.kind == TileKind.Ore ? 1.15f : 1f);
+        private void OnBroken(Vector3Int cell, TerrainCell data) => Play(cBreak, config.breakVolume, BreakPitch(data));
+
+        // Đá càng đặc tiếng khoan càng trầm; khoan không nổi thì rít cao.
+        private float DrillPitch()
+        {
+            if (drill.IsBlocked) return 1.6f;
+            switch (drill.TargetMaterial)
+            {
+                case RockMaterial.Stone: return 0.9f;
+                case RockMaterial.Crystal: return 1.1f;
+                case RockMaterial.Hard: return 0.75f;
+                default: return 1f;
+            }
+        }
+
+        private static float BreakPitch(TerrainCell data)
+        {
+            switch (RockArt.MaterialOf(data))
+            {
+                case RockMaterial.Stone: return 0.85f;
+                case RockMaterial.Crystal: return 1.5f;
+                case RockMaterial.Hard: return 0.65f;
+                default: return data.kind == TileKind.Ore ? 1.15f : 1f;
+            }
+        }
+
+        private float nextOxygenBeep;
+
+        /// <summary>Bíp khi oxy thấp ở dưới đất, dồn dập hơn khi sắp hết.</summary>
+        private void LowOxygenBeep()
+        {
+            if (vitals == null || vitals.IsSafe || vitals.IsFainted || !vitals.IsLow || Time.time < nextOxygenBeep) return;
+            nextOxygenBeep = Time.time + (vitals.IsCritical ? 0.5f : 1.2f);
+            Play(cOxygen, 0.5f);
+        }
+
         private void OnPickedUp(ResourceType t, int n) => Play(cPickup, config.pickupVolume, 1f + 0.08f * (int)t);
         private void OnLanded(float speed) => Play(cLand, config.landVolume * Mathf.Clamp01(speed / 10f));
 

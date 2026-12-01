@@ -14,6 +14,7 @@
 | **Phòng thí nghiệm** (phím **T** ở base): Lửa (2Mg + O₂), Băng (KCl bão hoà, khuấy), Axit (tiếp xúc 3 bước). Đạn đặc biệt **chỉ** có từ đây | ✅ code xong, test chấm điểm PASS 17/17, **chưa ai thao tác tay thử** | `Scripts/Lab` |
 | Art: 108/109 asset là hình AI (+32 icon/UI SVG) | ✅ (6 ảnh cần gen lại — [08_AI_ASSET_REVIEW.md](08_AI_ASSET_REVIEW.md)) | `Assets/_Game/Art`, `Tools/` |
 | Cân bằng 10 wave + kinh tế | ✅ theo mô hình, chưa playtest kỹ | [07_BALANCE.md](07_BALANCE.md) |
+| **Môi trường lòng đất**: oxy + máu thợ mỏ, khối lượng quặng, độ cứng + cấp khoan, vùng đá cứng, nhiệt độ, túi khí độc | ✅ code + test PASS, hình tạm (chờ Gemini, [11_GEMINI_OXY_DAT_CUNG.md](11_GEMINI_OXY_DAT_CUNG.md)), chưa playtest | `PlayerVitals.cs`, `RockArt.cs`, `TerrainGenerator.cs`, `Drill.cs` |
 | **Quái 4 phía** | 🟡 **ĐANG DỞ** — mới có dữ liệu (xem §3.1) | `WaveConfig.cs`, `DefenseConfig.cs` |
 | Build Windows | ✅ chạy được (bản build cũ, chưa có art/lab mới) | menu `Underlab/Build/Windows` |
 
@@ -33,7 +34,7 @@
 | E (ở base) | Shop · **T** (ở base, pha đào): phòng thí nghiệm |
 | Chuột trái gần pháo | Vào pháo · 1–4 đổi đạn · Q ra |
 | F1 +10 mỗi quặng · F2 wave ngay · F3 hồi base · F4 tới boss | debug phòng thủ |
-| F5–F8 nâng cấp đào · F9 mở thang máy · F10 +1 bom | debug đào |
+| F5–F8 nâng cấp đào · F9 mở thang máy · F10 +1 bom · F11 −25 oxy | debug đào |
 
 ### Menu Unity `Underlab/…`
 | Menu | Dùng khi |
@@ -42,6 +43,7 @@
 | `Lab/Test Fire Scoring` · `Lab/Test Ice + Acid Scoring` | Sửa chấm điểm thí nghiệm (chạy ở edit mode) |
 | `Lab/Open Lab (Play Mode)` | Mở nhanh phòng thí nghiệm khi đang Play |
 | `Mining/Test Ore Pickup (Play Mode)` | Sửa phần nhặt quặng |
+| `Mining/Test Environment (Play Mode)` | Sửa oxy / khối lượng / độ cứng / khí độc (đo thời gian đào thật). Kết quả `Logs/EnvironmentTest.txt` |
 | `Defense/Verify Play Mode` | **Test tổng phần phòng thủ** (33+ kiểm tra) — chạy sau mỗi thay đổi lớn, kết quả `Logs/DefenseVerification.txt` |
 | `Build/Windows` | Build `Builds/Windows/Underlab.exe`, báo cáo `Logs/BuildReport.txt` |
 | `Setup/Import TMP Essential Resources` | Máy mới clone thấy chữ TMP lỗi |
@@ -89,6 +91,13 @@ Thiết kế: [09_EXPANSION_PLAN.md](09_EXPANSION_PLAN.md) mục B.
 4. **Cân bằng**: thêm quái mới vào `Tools/balance_model.py` (bảng `ENEMY`, tuple wave, hàm `apply` ghi thêm 6 trường), chia quái mới vào wave 3–10, chạy `--apply`. Gợi ý: bọ giáp từ wave 3, đàn bay từ wave 3, kén từ wave 4, bổ nhào từ wave 5, đào hầm từ wave 6, dung nham từ wave 6.
 5. **Test**: chạy `Defense/Verify Play Mode` (click vào Unity), rồi chơi tay 1 run.
 6. **Art** (gửi người gen ảnh): thêm dòng manifest cho `enemy_armored_*`, `enemy_lava_*`, `enemy_swarm_fly/death`, `enemy_diver_fly/death`, `enemy_pod` (tĩnh), `enemy_burrower_*`, `enemy_hatchling_walk/death` (cột giống `enemy_melee_*`) → `python Tools/make_asset_list.py` để sinh prompt → gen → `import_ai_batch.py`.
+
+### 3.1b 🟠 Môi trường lòng đất — chỉnh số + việc còn lại
+Số nằm trong `Data/Mining/`: `VitalsConfig` (oxy, máu, nhiệt, khí độc) · `TerrainConfig` (HP tầng, cấp khoan từng tầng, mật độ/HP đá cứng, mật độ khí) · `CarrierConfig` (khối lượng, `loadSlowFactor`) · `MiningUpgradeConfig.oxygenCapacity`. Giá bình oxy: `Data/Defense/oxygen.asset`.
+- Tốc độ = gốc × (1 − tải / sức chứa × 0.5). Túi 10 → **30** và nâng cấp sức mang ×3 vì sắt nặng 3 (giữ nguyên số sắt mỗi chuyến).
+- Cấp khoan cần: tầng 1 = 0, tầng 2 (≥ 30) = 1, tầng 3 (≥ 70) = 2. Bom bỏ qua cấp khoan.
+- Hết máu: ngất 2 s, mất quặng đang mang, về base với 50% máu (không thua run).
+- **Để sau (đã chốt 25/11, tạm chưa làm):** quặng Băng (khối lượng 1) và Vàng (4), khi làm cần thêm `ResourceType` trong Core (xem 3.3) · hệ thống pin (`PlayerVitals.HeatDrainMultiplier` đã sẵn hệ số nhiệt).
 
 ### 3.2 🟠 Playtest + chỉnh phòng thí nghiệm
 - Chơi đủ 3 thí nghiệm. Chỉnh trong `Assets/_Game/Data/Lab/LabConfig.asset`: sai số `tolerance` (đang 5%), cỡ thìa `scoopGrams`, độ trễ cân `scaleLag`, van `maxFlow / overPressureOpen`, rót `maxPour`, khuấy `stirGood / stirSpill`, lò `heaterTimeConstant / contactExoHeat`, thời gian giữ nhiệt `contactHoldSeconds`.

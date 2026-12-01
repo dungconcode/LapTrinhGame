@@ -26,13 +26,19 @@ MonoBehaviour:
   - 1.6
   carryBonus:
   - 0
-  - 4
-  - 8
-  - 13
-  - 20
+  - 12
+  - 24
+  - 39
+  - 60
   jetpackThrust:
   - 1
   - 1.2
   - 1.4
   - 1.6
   - 1.8
+  oxygenCapacity:
+  - 100
+  - 140
+  - 190
+  - 250
+  - 320

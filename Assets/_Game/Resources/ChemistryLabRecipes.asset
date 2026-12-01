@@ -1,0 +1,228 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5ae1d3aae0152b429a0c822942251b2, type: 3}
+  m_Name: ChemistryLabRecipes
+  m_EditorClassIdentifier: 
+  oxygenLitersPerUnit: 12
+  recipes:
+  - ammoType: 0
+    displayName: "\u0110\u1EA1n th\u01B0\u1EDDng"
+    craftable: 0
+    ammoSpriteName: Ammo_Normal
+    formulaText: "\u0110\u1EA1n kim lo\u1EA1i ti\xEAu chu\u1EA9n"
+    ratioText: "Kh\xF4ng ti\xEAu hao nguy\xEAn li\u1EC7u"
+    effectText: "S\xE1t th\u01B0\u01A1ng c\u01A1 b\u1EA3n \u1ED5n \u0111\u1ECBnh\n(v\xF4
+      h\u1EA1n \u0111\u1EA1n cho ph\xE1o ch\xEDnh)"
+    reactorImpactText: "Kh\xF4ng"
+    outputPerBatch: 0
+    reactionDuration: 1
+    requiresCatalyst: 0
+    catalystSymbol: V<sub>2</sub>O<sub>5</sub>
+    optimalTempMin: 0.3
+    optimalTempMax: 0.7
+    ambientTemp: 0.5
+    reactionHeatDrift: 0
+    minTemperature: 5
+    maxTemperature: 95
+    heatIncreasePerClick: 5
+    heatDecreasePerClick: 5
+    overheatGraceTime: 2
+    gameplayDescription: "\u0110\u1EA1n c\xF3 s\u1EB5n cho ph\xE1o ch\xEDnh."
+    liquidColor: {r: 0.65, g: 0.72, b: 0.82, a: 0.6}
+    mainAnimName: 
+    secondaryAnimName: 
+    ingredients: []
+    processSteps: []
+  - ammoType: 1
+    displayName: "\u0110\u1EA1n Axit"
+    craftable: 1
+    ammoSpriteName: Ammo_Acid
+    formulaText: "S + O<sub>2</sub> + H<sub>2</sub>O \u2192 H<sub>2</sub>SO<sub>4</sub>"
+    ratioText: "1 S : 1 O<sub>2</sub> : 1 H<sub>2</sub>O (c\u1EA7n x\xFAc t\xE1c
+      V<sub>2</sub>O<sub>5</sub>)"
+    effectText: "\u0102n m\xF2n gi\xE1p d\u1EA7n theo th\u1EDDi gian\n(ch\u1EA5m
+      xanh tr\xEAn \u0111\u1EA7u qu\xE1i)"
+    reactorImpactText: "Kh\xF4ng"
+    outputPerBatch: 1
+    reactionDuration: 5
+    requiresCatalyst: 1
+    catalystSymbol: V<sub>2</sub>O<sub>5</sub>
+    optimalTempMin: 0.6
+    optimalTempMax: 0.8
+    ambientTemp: 0.6
+    reactionHeatDrift: 0.04
+    minTemperature: 5
+    maxTemperature: 95
+    heatIncreasePerClick: 5
+    heatDecreasePerClick: 5
+    overheatGraceTime: 2
+    gameplayDescription: "B\u1EADt x\xFAc t\xE1c v\xE0 gi\u1EEF nhi\u1EC7t t\u1ED1i
+      \u01B0u trong khi chuy\u1EC3n h\xF3a t\u1EF1 \u0111\u1ED9ng."
+    liquidColor: {r: 0.36, g: 0.94, b: 0.26, a: 0.92}
+    mainAnimName: Anim_Acid_Bubbling
+    secondaryAnimName: Anim_Acid_Vapor
+    ingredients:
+    - symbol: S
+      displayName: "L\u01B0u hu\u1EF3nh"
+      resourceType: 1
+      isLabSupply: 0
+      usesBaseOxygen: 0
+      oxygenLitersPerUnit: 12
+      requiredCount: 1
+      containerSpriteName: Container_Sulfur
+      resourceIconName: Resource_Sulfur
+    - symbol: O<sub>2</sub>
+      displayName: Oxy
+      resourceType: 0
+      isLabSupply: 1
+      usesBaseOxygen: 1
+      oxygenLitersPerUnit: 12
+      requiredCount: 1
+      containerSpriteName: Container_Oxygen
+      resourceIconName: Resource_Oxygen
+    - symbol: H<sub>2</sub>O
+      displayName: "N\u01B0\u1EDBc"
+      resourceType: 5
+      isLabSupply: 0
+      usesBaseOxygen: 0
+      oxygenLitersPerUnit: 12
+      requiredCount: 1
+      containerSpriteName: Container_Water
+      resourceIconName: Resource_Water
+    processSteps:
+    - label: S
+      spriteName: Resource_Sulfur
+      isProductIcon: 0
+    - label: SO<sub>2</sub>
+      spriteName: Product_SO2
+      isProductIcon: 1
+    - label: SO<sub>3</sub>
+      spriteName: Product_SO3
+      isProductIcon: 1
+    - label: H<sub>2</sub>SO<sub>4</sub>
+      spriteName: Product_H2SO4
+      isProductIcon: 1
+  - ammoType: 2
+    displayName: "\u0110\u1EA1n L\u1EEDa"
+    craftable: 1
+    ammoSpriteName: Ammo_Fire
+    formulaText: "2Mg + O<sub>2</sub> \u2192 2MgO + Nhi\u1EC7t"
+    ratioText: "2 Mg : 1 O<sub>2</sub> (nhi\u1EC7t ph\u1EA3n \u1EE9ng cao)"
+    effectText: "S\xE1t th\u01B0\u01A1ng n\u1ED5 l\u1EDBn & thi\xEAu \u0111\u1ED1t\n(g\xE2y
+      ch\xE1y lan tr\xEAn m\u1EE5c ti\xEAu)"
+    reactorImpactText: "T\u0103ng nh\u1EB9 nhi\u1EC7t l\xF2 khi b\u1EAFn li\xEAn
+      t\u1EE5c"
+    outputPerBatch: 1
+    reactionDuration: 3
+    requiresCatalyst: 0
+    catalystSymbol: V<sub>2</sub>O<sub>5</sub>
+    optimalTempMin: 0.7
+    optimalTempMax: 0.9
+    ambientTemp: 0.7
+    reactionHeatDrift: 0.06
+    minTemperature: 5
+    maxTemperature: 95
+    heatIncreasePerClick: 5
+    heatDecreasePerClick: 5
+    overheatGraceTime: 2
+    gameplayDescription: "Ph\u1EA3n \u1EE9ng t\u1ECFa nhi\u1EC7t."
+    liquidColor: {r: 1, g: 0.52, b: 0.16, a: 0.94}
+    mainAnimName: Anim_Fire_Reaction
+    secondaryAnimName: Anim_Fire_Sparks
+    ingredients:
+    - symbol: Mg
+      displayName: Magie
+      resourceType: 2
+      isLabSupply: 0
+      usesBaseOxygen: 0
+      oxygenLitersPerUnit: 12
+      requiredCount: 2
+      containerSpriteName: Container_Magnesium
+      resourceIconName: Resource_Magnesium
+    - symbol: O<sub>2</sub>
+      displayName: Oxy
+      resourceType: 0
+      isLabSupply: 1
+      usesBaseOxygen: 1
+      oxygenLitersPerUnit: 12
+      requiredCount: 1
+      containerSpriteName: Container_Oxygen
+      resourceIconName: Resource_Oxygen
+    processSteps:
+    - label: Mg
+      spriteName: Resource_Magnesium
+      isProductIcon: 0
+    - label: O<sub>2</sub>
+      spriteName: Resource_Oxygen
+      isProductIcon: 0
+    - label: MgO
+      spriteName: Product_MgO
+      isProductIcon: 1
+    - label: "Nhi\u1EC7t"
+      spriteName: Product_Heat
+      isProductIcon: 1
+  - ammoType: 3
+    displayName: "\u0110\u1EA1n B\u0103ng"
+    craftable: 1
+    ammoSpriteName: Ammo_Ice
+    formulaText: "KCl + H<sub>2</sub>O \u2192 Dung d\u1ECBch l\u1EA1nh"
+    ratioText: "1 KCl : 1 H<sub>2</sub>O (thu nhi\u1EC7t \u2014 gi\u1EEF nhi\u1EC7t
+      th\u1EA5p)"
+    effectText: "L\xE0m ch\u1EADm m\u1EA1nh & \u0111\xF3ng b\u0103ng qu\xE1i\n(kh\u1EAFc
+      ch\u1EBF qu\xE1i dung nham)"
+    reactorImpactText: "L\xE0m m\xE1t nh\u1EB9 l\xF2 ph\u1EA3n \u1EE9ng"
+    outputPerBatch: 1
+    reactionDuration: 3
+    requiresCatalyst: 0
+    catalystSymbol: V<sub>2</sub>O<sub>5</sub>
+    optimalTempMin: 0.1
+    optimalTempMax: 0.3
+    ambientTemp: 0.3
+    reactionHeatDrift: -0.04
+    minTemperature: 5
+    maxTemperature: 95
+    heatIncreasePerClick: 5
+    heatDecreasePerClick: 5
+    overheatGraceTime: 2
+    gameplayDescription: "H\xF2a tan thu nhi\u1EC7t."
+    liquidColor: {r: 0.32, g: 0.82, b: 1, a: 0.9}
+    mainAnimName: Anim_Ice_Reaction
+    secondaryAnimName: Anim_Ice_Frost
+    ingredients:
+    - symbol: KCl
+      displayName: "Mu\u1ED1i KCl"
+      resourceType: 3
+      isLabSupply: 0
+      usesBaseOxygen: 0
+      oxygenLitersPerUnit: 12
+      requiredCount: 1
+      containerSpriteName: Container_KCl
+      resourceIconName: Resource_KCl
+    - symbol: H<sub>2</sub>O
+      displayName: "N\u01B0\u1EDBc"
+      resourceType: 5
+      isLabSupply: 0
+      usesBaseOxygen: 0
+      oxygenLitersPerUnit: 12
+      requiredCount: 1
+      containerSpriteName: Container_Water
+      resourceIconName: Resource_Water
+    processSteps:
+    - label: KCl
+      spriteName: Resource_KCl
+      isProductIcon: 0
+    - label: H<sub>2</sub>O
+      spriteName: Resource_Water
+      isProductIcon: 0
+    - label: "L\u1EA1nh"
+      spriteName: Product_ColdSolution
+      isProductIcon: 1

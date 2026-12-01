@@ -50,9 +50,9 @@ namespace Underlab.Mining
                 $"<b>Jetpack</b> x{player.ThrustMultiplier * player.ThrustUpgrade:0.00}   " +
                 $"<b>Cấp</b> {Lv(UpgradeIds.Drill)}/{Lv(UpgradeIds.Move)}/{Lv(UpgradeIds.Carry)}/{Lv(UpgradeIds.Jetpack)} (F5-F8)\n" +
                 $"<b>Túi</b>: Sắt {carrier.Get(ResourceType.Iron)} · S {carrier.Get(ResourceType.Sulfur)} · " +
-                $"Mg {carrier.Get(ResourceType.Magnesium)} · KCl {carrier.Get(ResourceType.KCl)}\n" +
+                $"Mg {carrier.Get(ResourceType.Magnesium)} · KCl {carrier.Get(ResourceType.KCl)} · Băng {carrier.Get(ResourceType.Ice)}\n" +
                 $"<b>Kho (debug)</b>: Sắt {Bank(ResourceType.Iron)} · S {Bank(ResourceType.Sulfur)} · " +
-                $"Mg {Bank(ResourceType.Magnesium)} · KCl {Bank(ResourceType.KCl)}";
+                $"Mg {Bank(ResourceType.Magnesium)} · KCl {Bank(ResourceType.KCl)} · H₂O {Bank(ResourceType.Water)}";
             GUI.Box(new Rect(10, Screen.height - 135, 520, 125), text, style);
         }
 #endif

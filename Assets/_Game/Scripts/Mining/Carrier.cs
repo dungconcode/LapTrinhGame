@@ -56,6 +56,7 @@ namespace Underlab.Mining
         // Player vừa được bật lại (vd xuống khỏi pháo) => Unity đã xoá IgnoreCollision cũ, áp lại.
         private void OnEnable() => OrePickup.IgnoreAll(GetComponent<Collider2D>());
 
+        public CarrierConfig Config => config;
         public int Get(ResourceType t) => items.TryGetValue(t, out var n) ? n : 0;
 
         /// <summary>
@@ -118,7 +119,7 @@ namespace Underlab.Mining
                 if (to.magnitude <= config.collectRadius)
                 {
                     int got = Add(ore.Type, ore.Amount);
-                    if (got > 0) ore.Collect();
+                    if (got > 0) ore.Collect(got);
                 }
                 else if (ore.TryGetComponent<Rigidbody2D>(out var rb))
                 {
@@ -134,7 +135,7 @@ namespace Underlab.Mining
             Weight = w;
 
             float load = Load01;
-            player.SpeedMultiplier = config.speedByLoad.Evaluate(load);
+            player.SpeedMultiplier = 1f - load * config.loadSlowFactor;
             player.ThrustMultiplier = config.thrustByLoad.Evaluate(load);
             player.WalkAnimId = load >= config.carryAnimThreshold ? "char_player_carry" : PlayerController.DefaultWalkAnim;
 

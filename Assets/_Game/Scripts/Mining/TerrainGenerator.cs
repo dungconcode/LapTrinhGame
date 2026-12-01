@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using Underlab.Core;
@@ -15,6 +16,10 @@ namespace Underlab.Mining
         public int maxHp;
         public float hp;
         public bool reinforced;
+        public int layer;              // tầng 1..3 (0 = ô trống / viền)
+        public int requiredDrillLevel; // mũi khoan thấp hơn cấp này thì không đào được (bom vẫn phá được)
+        public bool hardRock;          // đá cứng: cùng tầng nhưng lâu vỡ hơn
+        public bool gas;               // túi khí độc
 
         public bool IsSolid => kind != TileKind.Empty;
         public bool IsBreakable => IsSolid && kind != TileKind.Bedrock && !reinforced;
@@ -90,7 +95,10 @@ namespace Underlab.Mining
 
             PlaceOres();
             CarveCaves();
+            PlaceHardRock();
+            PlaceGas();
             CarveBaseEntrance();
+            PlaceIce(seed);
             PaintAll();
             BuildEntranceFloors();
 
@@ -216,10 +224,56 @@ namespace Underlab.Mining
 
         private TerrainCell BaseCell(int depthIndex)
         {
-            if (depthIndex == 0) return Make(TileKind.Surface, config.surfaceHp);
-            if (depthIndex < config.layer2Depth) return Make(TileKind.Layer1, config.layer1Hp);
-            if (depthIndex < config.layer3Depth) return Make(TileKind.Layer2, config.layer2Hp);
-            return Make(TileKind.Layer3, config.layer3Hp);
+            if (depthIndex == 0) return Make(TileKind.Surface, config.surfaceHp, 1, config.layer1DrillLevel);
+            if (depthIndex < config.layer2Depth) return Make(TileKind.Layer1, config.layer1Hp, 1, config.layer1DrillLevel);
+            if (depthIndex < config.layer3Depth) return Make(TileKind.Layer2, config.layer2Hp, 2, config.layer2DrillLevel);
+            return Make(TileKind.Layer3, config.layer3Hp, 3, config.layer3DrillLevel);
+        }
+
+        private static bool IsPlainRock(TerrainCell c) =>
+            (c.kind == TileKind.Layer1 || c.kind == TileKind.Layer2 || c.kind == TileKind.Layer3) && !c.reinforced;
+
+        /// <summary>Cụm đá cứng: giữ nguyên tầng (cấp khoan), chỉ nhân HP. Không đè lên quặng / hang.</summary>
+        private void PlaceHardRock()
+        {
+            for (int iy = Mathf.Max(1, config.hardRockMinDepth); iy < config.depth; iy++)
+            for (int ix = 1; ix <= config.width; ix++)
+            {
+                if (rng.NextDouble() >= config.hardRockChance) continue;
+                int size = rng.Next(config.hardRockSizeMin, Mathf.Max(config.hardRockSizeMin, config.hardRockSizeMax) + 1);
+                int x = ix, y = iy;
+                for (int s = 0; s < size; s++)
+                {
+                    if (x >= 1 && x <= config.width && y >= config.hardRockMinDepth && y < config.depth)
+                    {
+                        ref var c = ref cells[x, y];
+                        if (IsPlainRock(c) && !c.hardRock)
+                        {
+                            c.hardRock = true;
+                            c.maxHp = Mathf.CeilToInt(c.maxHp * config.hardRockHpMultiplier);
+                            c.hp = c.maxHp;
+                        }
+                    }
+                    switch (rng.Next(4))
+                    {
+                        case 0: x++; break;
+                        case 1: x--; break;
+                        case 2: y++; break;
+                        default: y--; break;
+                    }
+                }
+            }
+        }
+
+        private void PlaceGas()
+        {
+            for (int iy = Mathf.Max(1, config.layer2Depth); iy < config.depth; iy++)
+            for (int ix = 1; ix <= config.width; ix++)
+            {
+                if (rng.NextDouble() >= config.gasChance) continue;
+                ref var c = ref cells[ix, iy];
+                if (IsPlainRock(c) && !c.hardRock) c.gas = true;
+            }
         }
 
         private void PlaceOres()
@@ -227,6 +281,7 @@ namespace Underlab.Mining
             for (int r = 0; r < config.ores.Count; r++)
             {
                 var rule = config.ores[r];
+                if (rule.type == ResourceType.Ice || rule.type == ResourceType.Water) continue;
                 int from = Mathf.Max(1, rule.minDepth);
                 int to = Mathf.Min(config.depth - 1, rule.maxDepth);
                 for (int iy = from; iy <= to; iy++)
@@ -239,7 +294,8 @@ namespace Underlab.Mining
                     {
                         if (x >= 1 && x <= config.width && y >= 1 && y < config.depth)
                         {
-                            var baseHp = BaseCell(y).maxHp;
+                            var ground = BaseCell(y);
+                            int baseHp = ground.maxHp;
                             cells[x, y] = new TerrainCell
                             {
                                 kind = TileKind.Ore,
@@ -247,6 +303,8 @@ namespace Underlab.Mining
                                 oreAmount = rule.dropAmount,
                                 maxHp = baseHp + rule.extraHp,
                                 hp = baseHp + rule.extraHp,
+                                layer = ground.layer,
+                                requiredDrillLevel = ground.requiredDrillLevel,
                             };
                         }
                         // đi ngẫu nhiên 4 hướng => mạch quặng liền nhau
@@ -259,6 +317,67 @@ namespace Underlab.Mining
                         }
                     }
                 }
+            }
+        }
+
+        private void PlaceIce(int seed)
+        {
+            var rule = config.ores.Find(entry => entry.type == ResourceType.Ice);
+            if (rule == null || rule.veinChance <= 0f) return;
+
+            // Luồng RNG riêng để giữ nguyên hang, quặng cũ và các tầng với cùng seed.
+            var iceRandom = new System.Random(seed ^ 0x1CE);
+            int firstRow = Mathf.Max(1, rule.minDepth - 1);
+            int lastRow = Mathf.Min(config.depth - 1, rule.maxDepth - 1);
+            int minSize = Mathf.Max(1, rule.veinSizeMin);
+            int maxSize = Mathf.Max(minSize, rule.veinSizeMax);
+            var cluster = new List<Vector2Int>();
+            var frontier = new List<Vector2Int>();
+
+            for (int y = firstRow; y <= lastRow; y++)
+            for (int x = 1; x <= config.width; x++)
+            {
+                var start = new Vector2Int(x, y);
+                if (!CanPlace(start) || iceRandom.NextDouble() >= rule.veinChance) continue;
+                cluster.Clear();
+                frontier.Clear();
+                frontier.Add(start);
+                int targetSize = iceRandom.Next(minSize, maxSize + 1);
+                while (cluster.Count < targetSize && frontier.Count > 0)
+                {
+                    int index = iceRandom.Next(frontier.Count);
+                    var point = frontier[index];
+                    frontier.RemoveAt(index);
+                    cluster.Add(point);
+                    AddNeighbor(point + Vector2Int.left);
+                    AddNeighbor(point + Vector2Int.right);
+                    AddNeighbor(point + Vector2Int.up);
+                    AddNeighbor(point + Vector2Int.down);
+                }
+
+                if (cluster.Count < minSize) continue;
+                foreach (var point in cluster)
+                {
+                    ref var cell = ref cells[point.x, point.y];
+                    cell.kind = TileKind.Ore;
+                    cell.ore = ResourceType.Ice;
+                    cell.oreAmount = rule.dropAmount;
+                    cell.maxHp = Mathf.Max(1, cell.maxHp + rule.extraHp);
+                    cell.hp = cell.maxHp;
+                }
+            }
+
+            bool CanPlace(Vector2Int point)
+            {
+                if (point.x < 1 || point.x > config.width || point.y < firstRow || point.y > lastRow) return false;
+                var cell = cells[point.x, point.y];
+                return IsPlainRock(cell) && !cell.hardRock && !cell.gas;
+            }
+
+            void AddNeighbor(Vector2Int point)
+            {
+                if (CanPlace(point) && !cluster.Contains(point) && !frontier.Contains(point))
+                    frontier.Add(point);
             }
         }
 
@@ -291,14 +410,17 @@ namespace Underlab.Mining
             for (int iy = 0; iy < h; iy++)
             {
                 positions[i] = ToCell(ix, iy);
-                tiles[i] = TileFor(cells[ix, iy]);
+                tiles[i] = TileFor(cells[ix, iy], ix, iy);
                 i++;
             }
             tilemap.SetTiles(positions, tiles);
         }
 
-        private TileBase TileFor(TerrainCell c)
+        private TileBase TileFor(TerrainCell c, int x, int y)
         {
+            TileBase special = c.hardRock ? LayerTile(config.hardRockTiles, c.layer)
+                : c.gas ? LayerTile(config.gasTiles, c.layer) : null;
+            if (special) return special;
             switch (c.kind)
             {
                 case TileKind.Surface: return config.surfaceTile;
@@ -308,14 +430,25 @@ namespace Underlab.Mining
                 case TileKind.Bedrock: return config.bedrockTile;
                 case TileKind.Ore:
                     foreach (var r in config.ores)
-                        if (r.type == c.ore) return r.tile;
+                    {
+                        if (r.type != c.ore) continue;
+                        if (r.tileVariants != null && r.tileVariants.Length > 0)
+                        {
+                            var variant = r.tileVariants[(x * 31 + y * 17) % r.tileVariants.Length];
+                            if (variant) return variant;
+                        }
+                        return r.tile;
+                    }
                     return config.layer1Tile;
                 default: return null;
             }
         }
 
-        private static TerrainCell Make(TileKind kind, int hp) =>
-            new TerrainCell { kind = kind, maxHp = hp, hp = hp };
+        private static TileBase LayerTile(TileBase[] tiles, int layer) =>
+            tiles != null && layer >= 1 && layer <= tiles.Length ? tiles[layer - 1] : null;
+
+        private static TerrainCell Make(TileKind kind, int hp, int layer = 0, int requiredDrillLevel = 0) =>
+            new TerrainCell { kind = kind, maxHp = hp, hp = hp, layer = layer, requiredDrillLevel = requiredDrillLevel };
 
         private Vector3Int ToCell(int ix, int iy) => new Vector3Int(ix - 1 + MinX, -iy - 1, 0);
 

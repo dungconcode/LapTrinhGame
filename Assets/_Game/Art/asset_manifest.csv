@@ -40,9 +40,9 @@ bld_lift,bld,sprite,1,0,1,bc,128x256,P1,ai,GEM,Khung truc thang may - lap theo c
 bld_lift_cart,bld,sprite,1,0,1,bc,128x128,P1,ai,GEM,Gio/xe cho quang cua thang may,
 bld_teleporter,bld,anim,6,10,2,bc,256x256,P2,ai,GPT,May dich chuyen - vong nang luong xoay,
 proj_normal,proj,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Dan thuong bay sang PHAI,
-proj_acid,proj,sprite,1,0,0.5,c,64x64,P1,ai,GEM,Dan axit xanh la,
-proj_fire,proj,sprite,1,0,0.5,c,64x64,P1,ai,GEM,Dan lua cam do,
-proj_ice,proj,sprite,1,0,0.5,c,64x64,P1,ai,GEM,Dan bang xanh nhat,
+proj_acid,proj,sprite,1,0,0.5,c,128x64,P1,ai,GPT,Dan axit xanh la,
+proj_fire,proj,sprite,1,0,0.5,c,128x64,P1,ai,GPT,Dan lua cam do,
+proj_ice,proj,sprite,1,0,0.5,c,128x64,P1,ai,GPT,Dan bang xanh nhat,
 proj_enemy,proj,sprite,1,0,0.5,c,64x64,P1,ai,GEM,Dan cua quai ban xa,
 enemy_melee_walk,enemy,anim,6,10,2,bc,256x256,P0,ai,GPT,Quai can chien di bo - nhin sang TRAI (huong ve base),
 enemy_melee_attack,enemy,anim,4,10,2,bc,256x256,P0,ai,GPT,Quai can chien dam/can,
@@ -69,9 +69,9 @@ fx_hit_normal,fx,anim,4,24,1,c,128x128,P1,ai,GEM,Trung dan thuong,
 fx_hit_acid,fx,anim,6,16,1,c,128x128,P1,ai,GEM,Trung dan axit - bot xanh,
 fx_hit_fire,fx,anim,6,16,1,c,128x128,P1,ai,GEM,Trung dan lua - lua bung,
 fx_hit_ice,fx,anim,6,16,1,c,128x128,P1,ai,GEM,Trung dan bang - tinh the vo,
-fx_status_poison,fx,anim,4,8,0.5,c,64x64,P1,ai,GEM,Cham xanh doc lo lung tren dau quai,
-fx_status_burn,fx,anim,4,12,0.5,c,64x64,P1,ai,GEM,Ngon lua nho tren dau quai,
-fx_status_frozen,fx,sprite,1,0,0.5,c,64x64,P1,ai,GEM,Bong tuyet nho tren dau quai,
+fx_status_poison,fx,anim,4,8,0.5,c,64x64,P1,ai,GPT,Cham xanh doc lo lung tren dau quai,
+fx_status_burn,fx,anim,4,12,0.5,c,64x64,P1,ai,GPT,Ngon lua nho tren dau quai,
+fx_status_frozen,fx,sprite,1,0,0.5,c,64x64,P1,ai,GPT,Bong tuyet nho tren dau quai,
 fx_blast,fx,anim,8,20,3,c,384x384,P2,ai,GEM,No bom pha da,
 fx_teleport,fx,anim,6,16,2,c,256x256,P2,ai,GEM,Hieu ung dich chuyen,
 fx_deposit,fx,anim,6,16,1,c,128x128,P2,ai,GEM,Quang bay vao kho khi ve base,
@@ -119,3 +119,54 @@ icon_teleporter,icon,ui,1,0,0,c,128x128,P2,ai,CLA,Teleporter,
 icon_blast,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Blast Mining,
 DomeHatch_Left,bld,sprite,1,0,0.625,rc,80x20,P0,final,GPT,Sliding hatch half - PPU128 pixel grid4 - closed local position 0;0.203125,
 DomeHatch_Right,bld,sprite,1,0,0.625,lc,80x20,P0,final,GPT,Sliding hatch half - PPU128 pixel grid4 - closed local position 0;0.203125,
+char_player_choke,char,anim,4,8,1.1,bc,256x256,P1,placeholder,GEM,Ngat tho vi het oxy - tay om co - nhin sang PHAI,
+tile_hard_1,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 1 - granit xam xanh - seamless 4 phia,
+tile_hard_2,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 2 - bazan den cot da - seamless,
+tile_hard_3,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 3 - obsidian anh tim xanh - seamless,
+tile_gas_2,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Tui khi doc tang 2 - nen tile_dirt_2 + khe nut ro khi xanh la mo,
+tile_gas_3,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Tui khi doc tang 3 - nen tile_dirt_3 + khe nut ro khi xanh la mo,
+tile_crack_stone,tile,anim,4,0,1,c,128x128,P0,placeholder,GEM,Vet nut da tang 2 - goc canh tach phien - overlay trong suot,
+tile_crack_crystal,tile,anim,4,0,1,c,128x128,P0,placeholder,GEM,Vet nut tinh the tang 3 - toa tia nhu kinh vo phat sang tim xanh,
+tile_crack_hard,tile,anim,4,0,1,c,128x128,P0,placeholder,GEM,Vet nut da cung - khe nong do cam it nhanh,
+fx_break_stone,fx,anim,6,20,1.5,c,192x192,P0,placeholder,GEM,Vo da tang 2 - phien da xam tim goc canh it bui,
+fx_break_crystal,fx,anim,6,20,1.5,c,192x192,P0,placeholder,GEM,Vo tang 3 - manh tinh the tim xanh lap lanh,
+fx_break_hard,fx,anim,6,20,1.5,c,192x192,P0,placeholder,GEM,Vo da cung - khoi da to nang + tia lua cam + bui xam,
+fx_drill_denied,fx,anim,4,20,0.75,c,96x96,P0,placeholder,GEM,Khoan khong noi - tia lua trang vang bat nguoc,
+fx_gas_burst,fx,anim,8,16,2,c,256x256,P0,placeholder,GEM,Vo tui khi doc - dam khoi xanh la bung ra,
+ui_low_oxygen,ui,ui,1,0,0,c,1920x1080,P0,placeholder,PROC,Vien man hinh ngat tho khi thieu oxy - giua trong suot,
+icon_oxygen,icon,ui,1,0,0,c,128x128,P0,placeholder,GEM,Icon binh oxy,
+icon_hp,icon,ui,1,0,0,c,128x128,P0,placeholder,GEM,Icon mau tho mo,
+icon_up_oxygen,icon,ui,1,0,0,c,128x128,P0,placeholder,GEM,Nang cap binh oxy,
+
+Tile_IceOre_01,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + cum 3 tinh the bang xanh cyan goc canh,
+Tile_IceOre_02,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + mach tinh the bang xien 45 do,
+Tile_IceOre_03,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + vuong mien 4 tinh the bang xoe ngang,
+Tile_IceOre_04,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + cum tinh the bang doi kem manh bang nho,
+Resource_Ice_Pickup,item,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Khoi tinh the bang roi ra khi dao,
+Icon_Ice,icon,ui,1,0,0,c,128x128,P0,ai,GEM,Icon quang bang trong tui tho mo,
+Icon_Water,icon,ui,1,0,0,c,128x128,P0,ai,GEM,Icon tai nguyen nuoc H2O trong kho Base,
+VFX_Ice_Break,fx,anim,6,20,1.5,c,192x192,P0,final,PROC,Hieu ung vo quang bang - manh bang va suong lanh,
+VFX_Ice_MiningParticles,fx,anim,6,20,0.75,c,96x96,P0,final,PROC,Hat manh bang va tia sang khi khoan quang bang,
+VFX_Ice_Shards,fx,anim,6,18,1,c,128x128,P1,final,PROC,Cac manh tinh the bang vang xoay,
+VFX_Ice_Sparkle,fx,anim,6,12,0.5,c,64x64,P1,final,PROC,Anh lap lanh tinh the bang,
+Anim_Ice_Melting,fx,anim,8,12,1,c,128x128,P1,final,PROC,Khoi bang tan thanh giot nuoc H2O tai Base,
+Equipment_GasValve,lab,ui,1,0,0,c,1312x1199,P1,ai,GPT,Chemistry Lab
+Equipment_Scale,lab,ui,1,0,0,c,1347x1167,P1,ai,GPT,Chemistry Lab
+Equipment_StirRod,lab,ui,1,0,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Product_KClSolution,lab,ui,1,0,0,c,256x256,P1,ai,GPT,Chemistry Lab
+ColdBar_Gradient,lab,ui,1,0,0,c,184x20,P1,final,PROC,Chemistry Lab
+Anim_Stir_4f,lab,anim,4,8,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Anim_Acid_Bubbling_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Anim_Acid_Vapor_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Anim_Ice_Reaction_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Panel_Inner,lab,ui,1,0,0,c,2172x724,P1,ai,GPT,Chemistry Lab
+Icon_Res_Herb,lab,ui,1,0,0,c,64x64,P1,ai,GPT,Chemistry Lab
+Anim_Catalyst_Glow_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Anim_Ice_Frost_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Anim_Fire_Reaction_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Anim_Cooler_Fan_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Anim_Heater_Glow_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Anim_Reaction_Success_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Anim_Overheat_Smoke_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Anim_Fire_Sparks_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+Anim_Reaction_Failed_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab

@@ -41,7 +41,8 @@ namespace Underlab.Core
         public static void RaiseWaveCleared(int wave) => WaveCleared?.Invoke(wave);
         public static void RaiseBaseHpChanged(int hp, int max) => BaseHpChanged?.Invoke(hp, max);
         public static void RaiseResourcePickedUp(ResourceType t, int n) => ResourcePickedUp?.Invoke(t, n);
-        public static void RaiseResourcesDeposited(ResourceType t, int n) => ResourcesDeposited?.Invoke(t, n);
+        public static void RaiseResourcesDeposited(ResourceType t, int n) => ResourcesDeposited?.Invoke(DepositedResource(t), n);
+        public static ResourceType DepositedResource(ResourceType type) => type == ResourceType.Ice ? ResourceType.Water : type;
         public static void RaiseCarryWeightChanged(float cur, float max) => CarryWeightChanged?.Invoke(cur, max);
         public static void RaiseDepthChanged(int d) => DepthChanged?.Invoke(d);
         public static void RaisePlayerAtBaseChanged(bool atBase) => PlayerAtBaseChanged?.Invoke(atBase);

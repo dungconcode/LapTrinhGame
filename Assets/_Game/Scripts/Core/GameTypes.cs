@@ -12,6 +12,8 @@ namespace Underlab.Core
         Sulfur = 1,    // -> đạn Axit
         Magnesium = 2, // -> đạn Lửa
         KCl = 3,       // -> đạn Băng
+        Ice = 4,
+        Water = 5,
     }
 
     /// <summary>Loại đạn của pháo base.</summary>

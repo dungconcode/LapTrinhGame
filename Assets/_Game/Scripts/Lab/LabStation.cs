@@ -1,50 +1,90 @@
+﻿using System;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
+using Underlab.Core;
 using Underlab.Defense;
 using Underlab.Mining;
 using Underlab.Player;
 
 namespace Underlab.Lab
 {
-    /// <summary>
-    /// PHÒNG THÍ NGHIỆM ở base. Bấm T khi đứng ở base trong pha đào để mở/đóng.
-    /// Đạn đặc biệt chỉ có được bằng cách tự làm thí nghiệm ở đây (xem FireExperiment...).
-    /// Khi mở: khoá di chuyển/khoan của thợ mỏ và khoá pháo; thời gian vẫn trôi (áp lực pha đào).
-    /// Tự tìm ResourceBank / Turret / DefenseShop trong scene — chỉ cần gắn component này vào 1 object.
-    /// </summary>
+    public interface IChemistryLabView
+    {
+        void Bind(LabStation station);
+    }
+
+    public enum ReactionState
+    {
+        Idle, InvalidRecipe, Ready, Reacting, TemperatureWarning, Completed, Failed, Cancelled
+    }
+
+    public enum ReactionFailure
+    {
+        UnsafeTemperature, ResourcesChanged
+    }
+
     public class LabStation : MonoBehaviour
     {
         [SerializeField] private LabConfig config;
+        [SerializeField] private ChemistryLabRecipeConfig recipeConfig;
+        [SerializeField] private ChemistryLabUI chemistryLabUiPrefab;
 
         public static bool IsOpen { get; private set; }
         public float O2Liters { get; set; }
+        public AmmoType SelectedAmmoType => CurrentRecipe?.ammoType ?? AmmoType.Normal;
+        public ChemistryLabRecipeConfig.AmmoRecipeData CurrentRecipe { get; private set; }
+        public bool RecipeValid => GetPreviewOutput() > 0;
+        public bool CatalystEnabled { get; private set; }
+        public float ReactionTemperature => (float)temperature;
+        public float ReactionProgress { get; private set; }
+        public int ReactionStage { get; private set; } = -1;
+        public ReactionState State { get; private set; }
+
+        public event Action<AmmoType> OnAmmoTypeChanged;
+        public event Action OnIngredientsChanged;
+        public event Action<bool> OnRecipeValidityChanged;
+        public event Action<float> OnTemperatureChanged;
+        public event Action<bool> OnCatalystChanged;
+        public event Action<ReactionState> OnReactionStateChanged;
+        public event Action<float> OnReactionProgressChanged;
+        public event Action<int> OnReactionStageChanged;
+        public event Action<AmmoType, int> OnReactionCompleted;
+        public event Action<ReactionFailure> OnReactionFailed;
 
         private ResourceBank bank;
         private Turret turret;
         private DefenseShop shop;
         private PlayerController player;
         private Drill drill;
-        private GameObject canvasGo;
-        private Image flashImg;
-        private float flashUntil;
-        private readonly List<ILabExperiment> experiments = new List<ILabExperiment>();
-        private readonly List<GameObject> pages = new List<GameObject>();
-        private readonly List<Button> tabs = new List<Button>();
-        private int current;
-        private TextMeshProUGUI o2Text, header;
-        private readonly Dictionary<string, int> mastery = new Dictionary<string, int>();
+        private ChemistryLabUI view;
+        private bool playerWasEnabled, drillWasEnabled;
+        private bool sessionOpen, committing, changingView, viewWarningShown, advancing;
+        private bool ownsRecipes, ownsConfig;
+        private int[] amounts = Array.Empty<int>();
+        private readonly Dictionary<ResourceType, int> oreCosts = new();
+        private double temperature, elapsed, unsafeSeconds;
+        private bool Running => State == ReactionState.Reacting || State == ReactionState.TemperatureWarning;
+        private bool Available => isActiveAndEnabled && bank && turret && shop && shop.Available && !turret.IsMounted;
+        private bool CanEdit => sessionOpen && Available && !committing;
+        private float OptimalMin => CurrentRecipe.optimalTempMin * 100f;
+        private float OptimalMax => CurrentRecipe.optimalTempMax * 100f;
+        private bool Optimal => ReactionTemperature >= OptimalMin && ReactionTemperature <= OptimalMax;
 
-        public int Mastery(string id) => mastery.TryGetValue(id, out var n) ? n : 0;
-        public void AddMastery(string id) => mastery[id] = Mastery(id) + 1;
+        // Tương thích biên dịch với các lớp Legacy và UI cũ.
+        public int Mastery(string id) => 0;
+        public void AddMastery(string id) { }
+        public void Flash(bool success) { }
 
         private void Awake()
         {
-            if (config == null) config = ScriptableObject.CreateInstance<LabConfig>();
+            ownsConfig = !config;
+            if (ownsConfig) config = ScriptableObject.CreateInstance<LabConfig>();
+            if (!recipeConfig) recipeConfig = Resources.Load<ChemistryLabRecipeConfig>("ChemistryLabRecipes");
+            ownsRecipes = !recipeConfig;
+            if (ownsRecipes) recipeConfig = ChemistryLabRecipeConfig.CreateDefaults();
             O2Liters = config.o2Capacity * 0.5f;
-            IsOpen = false;
+            LoadRecipe(AmmoType.Acid);
         }
 
         private void Start()
@@ -54,114 +94,395 @@ namespace Underlab.Lab
             shop = FindFirstObjectByType<DefenseShop>();
             player = FindFirstObjectByType<PlayerController>(FindObjectsInactive.Include);
             if (player) drill = player.GetComponent<Drill>();
-            if (bank == null || turret == null || shop == null)
-                Debug.LogWarning("[Lab] Thiếu ResourceBank/Turret/DefenseShop trong scene — phòng thí nghiệm tắt.", this);
+        }
+
+        private void OnEnable()
+        {
+            GameEvents.PhaseChanged += OnPhaseChanged;
+            GameEvents.PlayerAtBaseChanged += OnBaseChanged;
+            GameEvents.BankChanged += OnBankChanged;
         }
 
         private void OnDisable()
         {
-            if (IsOpen) SetOpen(false);
+            GameEvents.PhaseChanged -= OnPhaseChanged;
+            GameEvents.PlayerAtBaseChanged -= OnBaseChanged;
+            GameEvents.BankChanged -= OnBankChanged;
+            SetOpen(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (ownsRecipes) Destroy(recipeConfig);
+            if (ownsConfig) Destroy(config);
+        }
+
+        private void OnPhaseChanged(GamePhase phase)
+        {
+            if (phase != GamePhase.Mining) SetOpen(false);
+        }
+
+        private void OnBaseChanged(bool atBase)
+        {
+            if (!atBase) SetOpen(false);
+        }
+
+        private void OnBankChanged(ResourceType type, int balance)
+        {
+            if (sessionOpen && !committing) InventoryChanged();
+        }
+
+        private void InventoryChanged()
+        {
+            RefreshState();
+            OnIngredientsChanged?.Invoke();
         }
 
         private void Update()
         {
-            // Bình O₂ của base tự nạp dần (tạm thời, sau thay bằng điện phân nước)
+            int before = GetOxygenUnits();
             O2Liters = Mathf.Min(config.o2Capacity, O2Liters + config.o2RegenPerSecond * Time.deltaTime);
-            if (bank == null || turret == null || shop == null) return;
-
-            bool available = shop.Available && !turret.IsMounted;
-            var k = Keyboard.current;
-            if (k != null && k.tKey.wasPressedThisFrame && (available || IsOpen)) SetOpen(!IsOpen);
-            if (IsOpen && !shop.Available) SetOpen(false);   // rời base / wave tới => đóng
-            if (!IsOpen) return;
-
-            experiments[current].Tick(Time.deltaTime);
-            for (int i = 0; i < tabs.Count; i++) tabs[i].image.color = i == current ? new Color(1.25f, 1.2f, 0.75f) : Color.white;
-            o2Text.text = $"Bình O<sub>2</sub> của base: {O2Liters:0.0}/{config.o2Capacity:0} L  <color=#ffffff88>(+{config.o2RegenPerSecond:0.0} L/s)</color>";
-            flashImg.enabled = Time.time < flashUntil;
-            if (flashImg.enabled)
-            {
-                var c = flashImg.color;
-                c.a = Mathf.Clamp01((flashUntil - Time.time) / 0.4f) * 0.35f;
-                flashImg.color = c;
-            }
+            if (sessionOpen && !Available) SetOpen(false);
+            if (Keyboard.current?.tKey.wasPressedThisFrame == true && (Available || sessionOpen))
+                SetOpen(!sessionOpen);
+            if (!sessionOpen) return;
+            if (before != GetOxygenUnits()) InventoryChanged();
+            AdvanceReaction(Time.deltaTime);
         }
 
         public void SetOpen(bool open)
         {
-            if (open == IsOpen) return;
-            if (open && canvasGo == null) Build();
-            IsOpen = open;
-            canvasGo.SetActive(open);
-            if (open) shop.Open = false;
-            else foreach (var e in experiments) e.OnClose();
-            if (player) player.enabled = !open;
-            if (drill) drill.enabled = !open;
-            if (player && open) player.Body.linearVelocity = Vector2.zero;
-        }
-
-        private void ShowPage(int idx)
-        {
-            if (experiments.Count == 0) return;
-            if (idx != current) experiments[current].OnClose();   // đổi tab: khoá van, tắt lửa, trả khay
-            current = idx;
-            for (int i = 0; i < pages.Count; i++) pages[i].SetActive(i == idx);
-        }
-
-        /// <summary>Nháy màn hình xanh (thành công) / đỏ (thất bại).</summary>
-        public void Flash(bool success)
-        {
-            flashImg.color = success ? new Color(0.4f, 1f, 0.5f, 0.35f) : new Color(1f, 0.25f, 0.2f, 0.35f);
-            flashUntil = Time.time + 0.4f;
-        }
-
-        private void Build()
-        {
-            canvasGo = new GameObject("Lab UI", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 40;
-            var scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280, 720);
-            scaler.matchWidthOrHeight = 0.5f;
-
-            var dim = LabUi.Img(canvasGo.transform, "Dim", null, Vector2.zero, Vector2.zero, Vector2.zero, null, new Color(0.03f, 0.02f, 0.08f, 0.92f));
-            dim.rectTransform.anchorMin = Vector2.zero;
-            dim.rectTransform.anchorMax = Vector2.one;
-            dim.rectTransform.offsetMin = dim.rectTransform.offsetMax = Vector2.zero;
-            dim.raycastTarget = true; // chặn click xuyên xuống game
-
-            var root = LabUi.Rect(canvasGo.transform, "Root", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1280, 720), new Vector2(0.5f, 0.5f));
-            header = LabUi.Txt(root, "Header", "PHÒNG THÍ NGHIỆM", 26, LabUi.Teal, TMPro.TextAlignmentOptions.TopLeft,
-                new Vector2(0, 1), new Vector2(30, -18), new Vector2(330, 40));
-            LabUi.Txt(root, "Close", "T: đóng · thời gian vẫn trôi!", 14, LabUi.Dim, TMPro.TextAlignmentOptions.TopRight,
-                new Vector2(1, 1), new Vector2(-24, -26), new Vector2(200, 30), new Vector2(1, 1));
-            o2Text = LabUi.Txt(root, "O2", "", 15, LabUi.Dim, TMPro.TextAlignmentOptions.TopLeft,
-                new Vector2(0, 1), new Vector2(30, -600), new Vector2(700, 26));
-
-            // Mỗi thí nghiệm 1 trang + 1 tab
-            void AddPage(System.Func<Transform, ILabExperiment> make)
+            if (open == sessionOpen || (open && (IsOpen || !Available || changingView))) return;
+            if (!open)
             {
-                var page = LabUi.Rect(root, "Page" + pages.Count, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1280, 720), new Vector2(0.5f, 0.5f));
-                var exp = make(page);
-                int idx = experiments.Count;
-                experiments.Add(exp);
-                pages.Add(page.gameObject);
-                tabs.Add(LabUi.Btn(root, exp.Title, new Vector2(0, 1), new Vector2(370 + idx * 175, -16), new Vector2(165, 40), () => ShowPage(idx), null, 16));
+                sessionOpen = IsOpen = false;
+                if (player) player.enabled = playerWasEnabled;
+                if (drill) drill.enabled = drillWasEnabled;
+                if (view) view.gameObject.SetActive(false);
+                if (Running) SetState(ReactionState.Cancelled);
+                return;
             }
-            AddPage(p => new FireExperiment(p, this, config, bank, turret));
-            AddPage(p => new IceExperiment(p, this, config, bank, turret));
-            AddPage(p => new AcidExperiment(p, this, config, bank, turret));
-            ShowPage(0);
 
-            flashImg = LabUi.Img(canvasGo.transform, "Flash", null, Vector2.zero, Vector2.zero, Vector2.zero);
-            flashImg.rectTransform.anchorMin = Vector2.zero;
-            flashImg.rectTransform.anchorMax = Vector2.one;
-            flashImg.rectTransform.offsetMin = flashImg.rectTransform.offsetMax = Vector2.zero;
-            flashImg.enabled = false;
-            canvasGo.SetActive(false);
+            if (!view)
+            {
+                var prefab = chemistryLabUiPrefab ? chemistryLabUiPrefab : Resources.Load<ChemistryLabUI>("ChemistryLabUI");
+                if (!prefab || prefab is not IChemistryLabView)
+                {
+                    if (!viewWarningShown)
+                        Debug.LogWarning("[Lab] Cần prefab ChemistryLabUI có IChemistryLabView.", this);
+                    viewWarningShown = true;
+                    return;
+                }
+
+                changingView = true;
+                try
+                {
+                    view = Instantiate(prefab, transform);
+                    view.gameObject.SetActive(false);
+                    ((IChemistryLabView)view).Bind(this);
+                }
+                finally { changingView = false; }
+                if (!Available) return;
+            }
+
+            sessionOpen = IsOpen = true;
+            shop.Open = false;
+            if (player)
+            {
+                playerWasEnabled = player.enabled;
+                player.enabled = false;
+                if (player.Body) player.Body.linearVelocity = Vector2.zero;
+            }
+            if (drill)
+            {
+                drillWasEnabled = drill.enabled;
+                drill.enabled = false;
+            }
+            RefreshState();
+            if (sessionOpen) view.gameObject.SetActive(true);
+        }
+
+        public bool SelectAmmoType(AmmoType type)
+        {
+            if (!CanEdit || Running || !LoadRecipe(type)) return false;
+            RefreshState(true);
+            OnAmmoTypeChanged?.Invoke(type);
+            OnIngredientsChanged?.Invoke();
+            OnRecipeValidityChanged?.Invoke(RecipeValid);
+            OnTemperatureChanged?.Invoke(ReactionTemperature);
+            OnCatalystChanged?.Invoke(CatalystEnabled);
+            OnReactionProgressChanged?.Invoke(ReactionProgress);
+            OnReactionStageChanged?.Invoke(ReactionStage);
+            return true;
+        }
+
+        private bool LoadRecipe(AmmoType type)
+        {
+            var recipe = recipeConfig.GetRecipe(type);
+            if (recipe == null) return false;
+            CurrentRecipe = recipe;
+            amounts = new int[recipe.ingredients.Length];
+            temperature = Mathf.Clamp01(recipe.ambientTemp) * 100f;
+            CatalystEnabled = false;
+            ReactionProgress = 0f;
+            ReactionStage = -1;
+            return true;
+        }
+
+        private bool ValidIndex(int index) => index >= 0 && index < amounts.Length;
+        public int GetIngredientAmount(int index) => ValidIndex(index) ? amounts[index] : 0;
+        public int GetOreBalance(ResourceType type) => bank ? bank.Balance(type) : 0;
+        public int GetAmmoCount(AmmoType type) => type == AmmoType.Normal ? int.MaxValue :
+            turret && (uint)type < turret.Ammunition.Length ? turret.Ammunition[(int)type] : 0;
+
+        public int GetAvailableIngredientUnits(int index)
+        {
+            if (!ValidIndex(index)) return 0;
+            var ingredient = CurrentRecipe.ingredients[index];
+            return ingredient.UsesOxygen ? GetOxygenUnits() : GetOreBalance(ingredient.BankResource);
+        }
+
+        public int GetOxygenUnits()
+        {
+            float litersPerUnit = recipeConfig ? recipeConfig.oxygenLitersPerUnit : 0f;
+            return litersPerUnit > 0f
+                ? (int)Math.Clamp(Math.Floor(O2Liters / (double)litersPerUnit), 0d, int.MaxValue)
+                : 0;
+        }
+
+        public bool IncreaseIngredient(int index) =>
+            ValidIndex(index) && amounts[index] < int.MaxValue && SetIngredientAmount(index, amounts[index] + 1);
+        public bool DecreaseIngredient(int index) =>
+            ValidIndex(index) && SetIngredientAmount(index, amounts[index] - 1);
+
+        public bool SetIngredientAmount(int index, int amount)
+        {
+            if (!CanEdit || Running || !ValidIndex(index) || amount < 0 || amounts[index] == amount) return false;
+            bool wasValid = RecipeValid;
+            amounts[index] = amount;
+            RefreshState(true);
+            OnIngredientsChanged?.Invoke();
+            if (wasValid != RecipeValid) OnRecipeValidityChanged?.Invoke(RecipeValid);
+            return true;
+        }
+
+        public int GetPreviewOutput()
+        {
+            if (CurrentRecipe == null || SelectedAmmoType == AmmoType.Normal || !CurrentRecipe.craftable || amounts.Length == 0)
+                return 0;
+
+            int batches = 0;
+            for (int i = 0; i < amounts.Length; i++)
+            {
+                int required = CurrentRecipe.ingredients[i].requiredCount;
+                if (required <= 0 || amounts[i] <= 0 || amounts[i] % required != 0) return 0;
+                int count = amounts[i] / required;
+                if (i == 0) batches = count;
+                else if (count != batches) return 0;
+            }
+
+            int output = CurrentRecipe.outputPerBatch;
+            return output > 0 && batches <= int.MaxValue / output ? batches * output : 0;
+        }
+
+        private bool CanPay(int output, out float oxygen)
+        {
+            oreCosts.Clear();
+            oxygen = 0f;
+            if (!bank || !turret || output <= 0 || turret.Ammunition[(int)SelectedAmmoType] > int.MaxValue - output)
+                return false;
+
+            for (int i = 0; i < amounts.Length; i++)
+            {
+                var ingredient = CurrentRecipe.ingredients[i];
+                if (ingredient.UsesOxygen)
+                {
+                    if (!(recipeConfig.oxygenLitersPerUnit > 0f)) return false;
+                    oxygen += amounts[i] * recipeConfig.oxygenLitersPerUnit;
+                    continue;
+                }
+
+                var resource = ingredient.BankResource;
+                oreCosts.TryGetValue(resource, out int previous);
+                if (amounts[i] > bank.Balance(resource) - previous) return false;
+                oreCosts[resource] = previous + amounts[i];
+            }
+
+            return oxygen <= O2Liters;
+        }
+
+        public bool CanStartReaction() => CanEdit && !Running && !advancing
+            && State != ReactionState.Completed && MeetsStartConditions(GetPreviewOutput());
+
+        private bool MeetsStartConditions(int output) =>
+            output > 0 && Optimal && ReactionTemperature >= CurrentRecipe.minTemperature
+            && ReactionTemperature <= CurrentRecipe.maxTemperature
+            && (!CurrentRecipe.requiresCatalyst || CatalystEnabled)
+            && CurrentRecipe.reactionDuration > 0f && CanPay(output, out _);
+
+        public bool SetCatalystEnabled(bool enabled)
+        {
+            if (!CanEdit || Running || CurrentRecipe == null || !CurrentRecipe.requiresCatalyst || CatalystEnabled == enabled)
+                return false;
+            CatalystEnabled = enabled;
+            RefreshState(true);
+            OnCatalystChanged?.Invoke(enabled);
+            return true;
+        }
+
+        public bool IncreaseTemperature() => ChangeTemperature(CurrentRecipe?.heatIncreasePerClick ?? 0f);
+        public bool DecreaseTemperature() => ChangeTemperature(-(CurrentRecipe?.heatDecreasePerClick ?? 0f));
+
+        private bool ChangeTemperature(float delta)
+        {
+            if (!CanEdit || CurrentRecipe == null || !CurrentRecipe.craftable) return false;
+            float next = Mathf.Clamp(ReactionTemperature + delta, 0f, 100f);
+            if (next == ReactionTemperature) return false;
+            temperature = next;
+            if (next >= CurrentRecipe.minTemperature && next <= CurrentRecipe.maxTemperature) unsafeSeconds = 0f;
+            RefreshState(true);
+            OnTemperatureChanged?.Invoke(ReactionTemperature);
+            return true;
+        }
+
+        public bool StartReaction()
+        {
+            if (!CanStartReaction()) return false;
+            elapsed = unsafeSeconds = ReactionProgress = 0f;
+            ReactionStage = CurrentRecipe.processSteps.Length > 0 ? 0 : -1;
+            SetState(ReactionState.Reacting);
+            OnReactionProgressChanged?.Invoke(ReactionProgress);
+            OnReactionStageChanged?.Invoke(ReactionStage);
+            return true;
+        }
+
+        public bool CancelReaction()
+        {
+            if (!Running || committing) return false;
+            SetState(ReactionState.Cancelled);
+            return true;
+        }
+
+        private void AdvanceReaction(float deltaTime)
+        {
+            if (!Running || deltaTime <= 0f) return;
+            advancing = true;
+            try { TickReaction(deltaTime); }
+            finally { advancing = false; }
+        }
+
+        private void TickReaction(float deltaTime)
+        {
+            var recipe = CurrentRecipe;
+            double before = temperature;
+            double speed = recipe.reactionHeatDrift * 100f;
+            temperature = Math.Clamp(before + speed * deltaTime, 0d, 100d);
+
+            // Chỉ cộng phần thời gian thực sự nằm trong vùng tối ưu, kể cả khi nhiệt vượt ngưỡng giữa hai frame.
+            double optimalTime = TimeInRange(before, speed, deltaTime, OptimalMin, OptimalMax);
+            elapsed += optimalTime;
+            if (recipe.reactionDuration - elapsed < 0.0001f) elapsed = recipe.reactionDuration;
+            float progress = (float)(elapsed / recipe.reactionDuration);
+            int stage = recipe.processSteps.Length == 0 ? -1 :
+                Mathf.Min(Mathf.FloorToInt(progress * recipe.processSteps.Length), recipe.processSteps.Length - 1);
+            bool progressChanged = progress != ReactionProgress;
+            bool stageChanged = stage != ReactionStage;
+            ReactionProgress = progress;
+            ReactionStage = stage;
+
+            if ((float)before != ReactionTemperature) OnTemperatureChanged?.Invoke(ReactionTemperature);
+            if (!Running) return;
+            if (progressChanged) OnReactionProgressChanged?.Invoke(ReactionProgress);
+            if (!Running) return;
+            if (stageChanged) OnReactionStageChanged?.Invoke(ReactionStage);
+            if (!Running) return;
+            if (progress >= 1f)
+            {
+                CompleteReaction();
+                return;
+            }
+
+            bool safe = ReactionTemperature >= recipe.minTemperature && ReactionTemperature <= recipe.maxTemperature;
+            if (safe) unsafeSeconds = 0f;
+            else
+            {
+                double safeTime = TimeInRange(before, speed, deltaTime, recipe.minTemperature, recipe.maxTemperature);
+                unsafeSeconds = safeTime > 0f ? deltaTime - safeTime : unsafeSeconds + deltaTime;
+                if (unsafeSeconds >= Mathf.Max(0f, recipe.overheatGraceTime))
+                {
+                    FailReaction(ReactionFailure.UnsafeTemperature);
+                    return;
+                }
+            }
+            RefreshState();
+        }
+
+        private static double TimeInRange(double start, double speed, double delta, double min, double max)
+        {
+            if (speed == 0f) return start >= min && start <= max ? delta : 0f;
+            // Nhiệt chạm 0 hoặc 100 sẽ dừng ở biên hiển thị.
+            double enter = Math.Min((min - start) / speed, (max - start) / speed);
+            double exit = (speed > 0f && max >= 100f) || (speed < 0f && min <= 0f)
+                ? delta : Math.Max((min - start) / speed, (max - start) / speed);
+            return Math.Max(0f, Math.Min(delta, exit) - Math.Max(0f, enter));
+        }
+
+        private void CompleteReaction()
+        {
+            if (!CanEdit) { CancelReaction(); return; }
+            var type = SelectedAmmoType;
+            int output = GetPreviewOutput();
+            if (!CanPay(output, out float oxygen))
+            {
+                FailReaction(ReactionFailure.ResourcesChanged);
+                return;
+            }
+
+            committing = true;
+            try
+            {
+                // Công bố BankChanged sau khi cả quặng, bình oxy, đạn và trạng thái đã cập nhật.
+                if (!bank.TrySpendBatch(oreCosts, () =>
+                {
+                    O2Liters -= oxygen;
+                    turret.Ammunition[(int)type] += output;
+                    Array.Clear(amounts, 0, amounts.Length);
+                    State = ReactionState.Completed;
+                }))
+                {
+                    FailReaction(ReactionFailure.ResourcesChanged);
+                    return;
+                }
+                OnReactionStateChanged?.Invoke(State);
+                OnIngredientsChanged?.Invoke();
+                OnRecipeValidityChanged?.Invoke(false);
+                OnReactionCompleted?.Invoke(type, output);
+            }
+            finally { committing = false; }
+        }
+
+        private void FailReaction(ReactionFailure failure)
+        {
+            SetState(ReactionState.Failed);
+            OnReactionFailed?.Invoke(failure);
+        }
+
+        private void RefreshState(bool clearResult = false)
+        {
+            if (Running) SetState(Optimal ? ReactionState.Reacting : ReactionState.TemperatureWarning);
+            else if (clearResult || State < ReactionState.Completed)
+            {
+                int output = GetPreviewOutput();
+                SetState(CurrentRecipe == null || !CurrentRecipe.craftable ? ReactionState.Idle :
+                    CanEdit && MeetsStartConditions(output) ? ReactionState.Ready : ReactionState.InvalidRecipe);
+            }
+        }
+
+        private void SetState(ReactionState state)
+        {
+            if (State == state) return;
+            State = state;
+            OnReactionStateChanged?.Invoke(state);
         }
     }
 }

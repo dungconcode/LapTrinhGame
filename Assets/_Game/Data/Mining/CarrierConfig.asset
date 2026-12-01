@@ -12,40 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af315ee2d57375e49aabf7947f8e74b7, type: 3}
   m_Name: CarrierConfig
   m_EditorClassIdentifier: 
-  maxWeight: 10
+  maxWeight: 30
   weights:
   - type: 0
-    weight: 1
+    weight: 3
   - type: 1
-    weight: 1
+    weight: 2
   - type: 2
-    weight: 1.5
+    weight: 2
   - type: 3
-    weight: 1.2
-  speedByLoad:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 1
-      inSlope: 0
-      outSlope: -0.55
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 0.45
-      inSlope: -0.55
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
+    weight: 1
+  - type: 4
+    weight: 1
+    displayName: "B\u0103ng"
+    chemicalSymbol: "H\u2082O"
+  loadSlowFactor: 0.5
   thrustByLoad:
     serializedVersion: 2
     m_Curve:

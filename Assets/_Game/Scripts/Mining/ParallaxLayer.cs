@@ -17,6 +17,8 @@ namespace Underlab.Mining
         [Tooltip("Kích thước vùng phủ (đơn vị thế giới)")]
         [SerializeField] private Vector2 size = new Vector2(200f, 60f);
         [SerializeField] private Color tint = Color.white;
+        [Tooltip("Bật: hiện 1 ảnh duy nhất phóng to phủ kín vùng size (giữ tỉ lệ), không lặp")]
+        [SerializeField] private bool singleImage;
         [SerializeField] private Transform cameraTransform;
 
         private SpriteRenderer sr;
@@ -40,10 +42,22 @@ namespace Underlab.Mining
         {
             var sprite = ArtDatabase.GetSprite(artId);
             if (sprite != null) sr.sprite = sprite;
-            sr.drawMode = SpriteDrawMode.Tiled;
-            sr.tileMode = SpriteTileMode.Continuous;
-            sr.size = size;
             sr.color = tint;
+            if (singleImage && sr.sprite != null)
+            {
+                // Phóng đều 2 trục cho ảnh phủ kín size (kiểu "cover"), phần thừa tràn ra ngoài.
+                sr.drawMode = SpriteDrawMode.Simple;
+                var s = sr.sprite.bounds.size;
+                float k = Mathf.Max(size.x / s.x, size.y / s.y);
+                transform.localScale = new Vector3(k, k, 1f);
+            }
+            else
+            {
+                sr.drawMode = SpriteDrawMode.Tiled;
+                sr.tileMode = SpriteTileMode.Continuous;
+                sr.size = size;
+                transform.localScale = Vector3.one;
+            }
             UpdatePosition();
         }
 

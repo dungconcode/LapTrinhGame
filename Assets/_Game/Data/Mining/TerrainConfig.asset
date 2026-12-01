@@ -29,14 +29,32 @@ MonoBehaviour:
   layer1Hp: 2
   layer2Hp: 5
   layer3Hp: 10
+  layer1DrillLevel: 0
+  layer2DrillLevel: 1
+  layer3DrillLevel: 2
+  hardRockMinDepth: 8
+  hardRockChance: 0.012
+  hardRockSizeMin: 4
+  hardRockSizeMax: 9
+  hardRockHpMultiplier: 3
+  gasChance: 0.012
   surfaceTile: {fileID: 11400000, guid: 85fa548d164379044912dc46fd76a940, type: 2}
   layer1Tile: {fileID: 11400000, guid: 1f7d9f624285091428a36670bbfdbb00, type: 2}
   layer2Tile: {fileID: 11400000, guid: 5bc5f38ede8e3a64992465162c41e607, type: 2}
   layer3Tile: {fileID: 11400000, guid: ef6d93b9e6e85314092eafa8871a240a, type: 2}
   bedrockTile: {fileID: 11400000, guid: 63289f32728816e4096bb1f5c6b82cd5, type: 2}
+  hardRockTiles:
+  - {fileID: 11400000, guid: 1055779b7e404694795279e0a0abfa89, type: 2}
+  - {fileID: 11400000, guid: 1a09a5774886575418767085d403a368, type: 2}
+  - {fileID: 11400000, guid: 593584f134945ea46897e4b483c7e196, type: 2}
+  gasTiles:
+  - {fileID: 0}
+  - {fileID: 11400000, guid: b71afc870b680f44aaba7f89d8d4e2a4, type: 2}
+  - {fileID: 11400000, guid: dad465cc062c51c4f9c3621fb59df5aa, type: 2}
   ores:
   - type: 0
     tile: {fileID: 11400000, guid: 1489252392d664d499fbc586b4401fbd, type: 2}
+    tileVariants: []
     minDepth: 2
     maxDepth: 999
     veinChance: 0.03
@@ -46,6 +64,7 @@ MonoBehaviour:
     dropAmount: 1
   - type: 1
     tile: {fileID: 11400000, guid: 6c36fc805bf5129478ac9cbc7cb052a7, type: 2}
+    tileVariants: []
     minDepth: 10
     maxDepth: 80
     veinChance: 0.015
@@ -55,6 +74,7 @@ MonoBehaviour:
     dropAmount: 1
   - type: 2
     tile: {fileID: 11400000, guid: bd346d08b9812614186ad3d4cabcf24e, type: 2}
+    tileVariants: []
     minDepth: 30
     maxDepth: 999
     veinChance: 0.012
@@ -64,12 +84,27 @@ MonoBehaviour:
     dropAmount: 1
   - type: 3
     tile: {fileID: 11400000, guid: 951cac75fc6c1224aa45956c4167d03b, type: 2}
+    tileVariants: []
     minDepth: 50
     maxDepth: 999
     veinChance: 0.01
     veinSizeMin: 2
     veinSizeMax: 3
     extraHp: 4
+    dropAmount: 1
+  - type: 4
+    tile: {fileID: 11400000, guid: bf85d2e3538509243bd932172dfc77c4, type: 2}
+    tileVariants:
+    - {fileID: 11400000, guid: bf85d2e3538509243bd932172dfc77c4, type: 2}
+    - {fileID: 11400000, guid: d8b461c4158bcd540994e91087718601, type: 2}
+    - {fileID: 11400000, guid: c131fde001903704da6d6b529648cd19, type: 2}
+    - {fileID: 11400000, guid: 03f4e947f963ad343a253c2e75e709b8, type: 2}
+    minDepth: 4
+    maxDepth: 58
+    veinChance: 0.012
+    veinSizeMin: 2
+    veinSizeMax: 4
+    extraHp: 1
     dropAmount: 1
   caveChance: 0.004
   caveSizeMax: 6

@@ -9,7 +9,7 @@ namespace Underlab.Mining
 {
     /// <summary>
     /// A07 + A08 — Áp dụng nâng cấp phần đào.
-    /// Nghe GameEvents.UpgradePurchased(id) với id trong UpgradeIds (drill, move, carry, jetpack).
+    /// Nghe GameEvents.UpgradePurchased(id) với id trong UpgradeIds (drill, move, carry, jetpack) và PlayerVitals.OxygenUpgradeId (oxygen).
     /// Shop (Dev B) chỉ cần phát event; hỏi cấp hiện tại / cấp tối đa qua Level() / MaxLevel().
     /// Debug (chỉ Editor): F5 khoan · F6 tốc độ · F7 sức mang · F8 jetpack.
     /// </summary>
@@ -62,11 +62,17 @@ namespace Underlab.Mining
         private void Apply()
         {
             if (config == null) return;
-            if (drill != null) drill.DamageMultiplier = Value(config.drillDamage, UpgradeIds.Drill);
+            if (drill != null)
+            {
+                drill.DamageMultiplier = Value(config.drillDamage, UpgradeIds.Drill);
+                drill.Level = Level(UpgradeIds.Drill);
+            }
             if (player != null)
             {
                 player.SpeedUpgrade = Value(config.moveSpeed, UpgradeIds.Move);
                 player.ThrustUpgrade = Value(config.jetpackThrust, UpgradeIds.Jetpack);
+                if (player.TryGetComponent<PlayerVitals>(out var vitals))
+                    vitals.SetOxygenCapacity(Value(config.oxygenCapacity, PlayerVitals.OxygenUpgradeId));
             }
             if (carrier != null) carrier.CapacityBonus = Value(config.carryBonus, UpgradeIds.Carry);
         }
@@ -83,6 +89,7 @@ namespace Underlab.Mining
                 case UpgradeIds.Move: return config.moveSpeed;
                 case UpgradeIds.Carry: return config.carryBonus;
                 case UpgradeIds.Jetpack: return config.jetpackThrust;
+                case PlayerVitals.OxygenUpgradeId: return config.oxygenCapacity;
                 default: return null;
             }
         }
@@ -95,6 +102,7 @@ namespace Underlab.Mining
                 case UpgradeIds.Move: return "TỐC ĐỘ";
                 case UpgradeIds.Carry: return "SỨC MANG";
                 case UpgradeIds.Jetpack: return "JETPACK";
+                case PlayerVitals.OxygenUpgradeId: return "BÌNH OXY";
                 default: return id.ToUpperInvariant();
             }
         }

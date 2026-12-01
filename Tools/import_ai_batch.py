@@ -38,6 +38,11 @@ OVERRIDES = {
     "bld_turret_barrel": dict(pivot="lc"),   # khớp xoay ở mép trái ảnh => đặt sát trái (manifest giữ 0.15;0.5)
     "bld_turret_fire": dict(pivot="lc"),
     "tile_crack": dict(fill=1.0),
+    # đợt oxy / đá cứng (Docs/11): prompt Gemini yêu cầu đúng các lưới này
+    "tile_crack_": dict(fill=1.0, auto=False, grid="2x2"),
+    "fx_break_": dict(grid="3x2"),
+    "fx_gas_burst": dict(grid="4x2"),
+    "fx_drill_denied": dict(grid="2x2"),
     "enemy_ranged_attack": dict(auto=False, grid="3x2"),  # cục axit nối 2 frame => cắt theo lưới
     "char_player_carry": dict(cut=110, auto=False, use_grid=True),  # quầng trắng nối các frame => cắt lưới
     "boss_death": dict(auto=False, use_grid=True),  # mảnh vỡ nối các frame => cắt lưới

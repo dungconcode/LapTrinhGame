@@ -22,6 +22,7 @@ namespace Underlab.Player
         [SerializeField] private ArtSprite art;
 
         public const string DefaultWalkAnim = "char_player_walk";
+        public const string DefaultIdleAnim = "char_player_idle";
 
         /// <summary>Hệ số do tải (Carrier đặt).</summary>
         public float SpeedMultiplier { get; set; } = 1f;
@@ -30,6 +31,8 @@ namespace Underlab.Player
         public float ThrustUpgrade { get; set; } = 1f;
         /// <summary>Anim khi đi bộ — Carrier đổi sang char_player_carry khi mang nặng.</summary>
         public string WalkAnimId { get; set; } = DefaultWalkAnim;
+        /// <summary>Anim khi đứng yên — PlayerVitals đổi sang ngạt thở khi hết oxy.</summary>
+        public string IdleAnimId { get; set; } = DefaultIdleAnim;
         public float ThrustMultiplier { get; set; } = 1f;
         public Vector2 MoveInput { get; private set; }
         public int Facing { get; private set; } = 1;
@@ -124,7 +127,7 @@ namespace Underlab.Player
             }
 
             bool walking = IsGrounded && Mathf.Abs(MoveInput.x) > 0.1f;
-            art.Play(walking ? WalkAnimId : "char_player_idle");
+            art.Play(walking ? WalkAnimId : IdleAnimId);
         }
 
         private void UpdateDepth()

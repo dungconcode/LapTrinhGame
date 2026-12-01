@@ -77,8 +77,8 @@ namespace Underlab.Game.EditorTools
                     };
                 EditorUtility.SetDirty(waves);
             }
-            string[] ids = { "drill", "move", "carry", "jetpack", "lift", "blast", "turret_damage", "turret_rotate", "base_hp", "repair" };
-            string[] names = { "Khoan", "Di chuyển", "Sức mang", "Jetpack", "Thang máy", "Bom phá đá", "Sát thương pháo", "Xoay pháo", "Máu base", "Sửa base" };
+            string[] ids = { "drill", "move", "carry", "jetpack", "lift", "blast", "turret_damage", "turret_rotate", "base_hp", "repair", "oxygen" };
+            string[] names = { "Khoan", "Di chuyển", "Sức mang", "Jetpack", "Thang máy", "Bom phá đá", "Sát thương pháo", "Xoay pháo", "Máu base", "Sửa base", "Bình oxy" };
             var defs = new UpgradeDef[ids.Length];
             for (int i = 0; i < ids.Length; i++)
             {

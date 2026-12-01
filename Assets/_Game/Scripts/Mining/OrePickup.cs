@@ -61,6 +61,7 @@ namespace Underlab.Mining
                 case ResourceType.Sulfur: return "item_ore_sulfur";
                 case ResourceType.Magnesium: return "item_ore_mg";
                 case ResourceType.KCl: return "item_ore_kcl";
+                case ResourceType.Ice: return RockArt.Or("Resource_Ice_Pickup", "item_ore_kcl");
                 default: return "item_ore_iron";
             }
         }
@@ -95,9 +96,16 @@ namespace Underlab.Mining
         }
 
         /// <summary>Gọi khi được nhặt. Trả về false nếu đã bị nhặt rồi.</summary>
-        public bool Collect()
+        public bool Collect() => Collect(Amount);
+
+        public bool Collect(int amount)
         {
-            if (collected) return false;
+            if (collected || amount <= 0) return false;
+            if (amount < Amount)
+            {
+                Amount -= amount;
+                return true;
+            }
             collected = true;
             Destroy(gameObject);
             return true;

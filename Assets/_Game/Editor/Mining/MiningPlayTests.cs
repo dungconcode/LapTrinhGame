@@ -55,8 +55,7 @@ namespace Underlab.EditorTools.Mining
             carrier.TakeAll();
             carrier.Add(ResourceType.Iron, 100); // đổ tới khi đầy
             carrier.Remove(ResourceType.Iron, 1);
-            carrier.Add(ResourceType.KCl, 1);   // vd 9 + 1.2 = 10.2 => đầy
-            carrier.Remove(ResourceType.Iron, 1); // còn 9.2/10: chỗ trống 0.8 < 1 cục sắt
+            carrier.Add(ResourceType.KCl, 2);   // vd 27 + 2 = 29/30: chỗ trống 1 < 1 cục sắt (3)
             float before = carrier.Weight;
             int got = carrier.Add(ResourceType.Iron, 1);
             ok &= Check(log, got == 1, $"túi {before:0.#}/{carrier.MaxWeight:0.#} vẫn nhặt được 1 sắt");

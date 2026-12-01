@@ -39,9 +39,21 @@ namespace Underlab.EditorTools.Art
             ti.spritePixelsPerUnit = e.IsUi ? 100f : frameW / e.worldW;
             ti.mipmapEnabled = false;
             ti.alphaIsTransparency = true;
+            bool isIceOreAsset =
+                e.id.StartsWith("Tile_IceOre_", StringComparison.Ordinal) ||
+                e.id == "Resource_Ice_Pickup" ||
+                e.id == "Icon_Ice" ||
+                e.id == "Icon_Water" ||
+                e.id.StartsWith("VFX_Ice_", StringComparison.Ordinal) ||
+                e.id == "Anim_Ice_Melting";
+
+            bool isLabAsset = e.category == "lab";
             ti.filterMode = e.id.StartsWith("bld_dome_", StringComparison.Ordinal) ||
-                            e.id.StartsWith("DomeHatch_", StringComparison.Ordinal)
+                            e.id.StartsWith("DomeHatch_", StringComparison.Ordinal) ||
+                            isIceOreAsset || isLabAsset
                 ? FilterMode.Point : FilterMode.Bilinear;
+            if (isIceOreAsset || isLabAsset)
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.maxTextureSize = NextPow2(Mathf.Max(w, h));
 

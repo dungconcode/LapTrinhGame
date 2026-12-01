@@ -15,5 +15,7 @@ MonoBehaviour:
   damagePerSecond: 4
   allowDrillUp: 1
   inputThreshold: 0.5
+  deniedSparkInterval: 0.16
+  deniedTextInterval: 1.5
   dropPopSpeed: 2.5
   dropPickupDelay: 0.6

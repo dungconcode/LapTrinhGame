@@ -757,7 +757,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &659492382
 Transform:
   m_ObjectHideFlags: 0
@@ -977,9 +977,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   artId: bg_surface_sky
   follow: {x: 1, y: 0}
-  anchor: {x: 0, y: 20}
-  size: {x: 300, y: 40}
+  anchor: {x: 0, y: 8.5}
+  size: {x: 42.67, y: 24}
   tint: {r: 1, g: 1, b: 1, a: 1}
+  singleImage: 1
   cameraTransform: {fileID: 507076492}
 --- !u!212 &1192210098
 SpriteRenderer:
@@ -1157,7 +1158,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1226129643
 Transform:
   m_ObjectHideFlags: 0

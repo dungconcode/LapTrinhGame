@@ -18,14 +18,18 @@ namespace Underlab.Mining
         private Carrier carrier;
         private TextMesh fullLabel;
 
-        public static string DisplayName(ResourceType t)
+        public static string DisplayName(ResourceType t, CarrierConfig config = null)
         {
+            string configured = config ? config.GetResource(t)?.displayName : null;
+            if (!string.IsNullOrEmpty(configured)) return configured;
             switch (t)
             {
                 case ResourceType.Iron: return "Sắt";
                 case ResourceType.Sulfur: return "Lưu huỳnh";
                 case ResourceType.Magnesium: return "Mg";
                 case ResourceType.KCl: return "KCl";
+                case ResourceType.Ice: return "Băng";
+                case ResourceType.Water: return "H₂O";
                 default: return t.ToString();
             }
         }
@@ -38,6 +42,8 @@ namespace Underlab.Mining
                 case ResourceType.Sulfur: return new Color(1f, 0.92f, 0.3f);
                 case ResourceType.Magnesium: return new Color(0.92f, 0.92f, 1f);
                 case ResourceType.KCl: return new Color(1f, 0.75f, 0.85f);
+                case ResourceType.Ice:
+                case ResourceType.Water: return new Color(0.55f, 0.85f, 1f);
                 default: return Color.white;
             }
         }
@@ -55,7 +61,10 @@ namespace Underlab.Mining
 
         private void OnPickedUp(ResourceType type, int amount)
         {
-            FloatingText.Spawn($"+{amount} {DisplayName(type)}", transform.position + textOffset, DisplayColor(type));
+            string label = DisplayName(type, carrier.Config);
+            string symbol = carrier.Config.GetResource(type)?.chemicalSymbol;
+            if (!string.IsNullOrEmpty(symbol)) label += $" ({symbol})";
+            FloatingText.Spawn($"+{amount} {label}", transform.position + textOffset, DisplayColor(type));
         }
 
         private void Update()

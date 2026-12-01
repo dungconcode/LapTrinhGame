@@ -14,8 +14,10 @@ namespace Underlab.Mining
         [Tooltip("Hệ số tốc độ đi")]
         public float[] moveSpeed = { 1f, 1.15f, 1.3f, 1.45f, 1.6f };
         [Tooltip("Sức mang cộng thêm")]
-        public float[] carryBonus = { 0f, 4f, 8f, 13f, 20f };
+        public float[] carryBonus = { 0f, 12f, 24f, 39f, 60f };
         [Tooltip("Hệ số lực jetpack")]
         public float[] jetpackThrust = { 1f, 1.2f, 1.4f, 1.6f, 1.8f };
+        [Tooltip("Dung tích bình oxy")]
+        public float[] oxygenCapacity = { 100f, 140f, 190f, 250f, 320f };
     }
 }

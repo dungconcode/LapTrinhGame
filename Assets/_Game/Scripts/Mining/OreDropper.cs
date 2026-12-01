@@ -33,7 +33,7 @@ namespace Underlab.Mining
         private float holdTimer;
 
         private static readonly ResourceType[] Order =
-            { ResourceType.Iron, ResourceType.Sulfur, ResourceType.Magnesium, ResourceType.KCl };
+            { ResourceType.Iron, ResourceType.Sulfur, ResourceType.Magnesium, ResourceType.KCl, ResourceType.Ice };
 
         private void Awake()
         {

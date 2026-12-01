@@ -68,10 +68,13 @@ namespace Underlab.Mining
             foreach (var kv in items)
             {
                 if (kv.Value <= 0) continue;
+                var stored = GameEvents.DepositedResource(kv.Key);
+                if (kv.Key == ResourceType.Ice && RockArt.IceMelt is string melt)
+                    ArtFx.Spawn(melt, carrier.transform.position, 26);
                 GameEvents.RaiseResourcesDeposited(kv.Key, kv.Value);
-                FloatingText.Spawn($"+{kv.Value} {CarrierFeedback.DisplayName(kv.Key)} vào kho",
+                FloatingText.Spawn($"+{kv.Value} {CarrierFeedback.DisplayName(stored)} vào kho",
                     carrier.transform.position + textOffset + Vector3.up * (0.35f * line),
-                    CarrierFeedback.DisplayColor(kv.Key), duration: 1.3f, riseSpeed: 0.8f);
+                    CarrierFeedback.DisplayColor(stored), duration: 1.3f, riseSpeed: 0.8f);
                 line++;
                 yield return new WaitForSeconds(stagger);
             }

@@ -105,6 +105,8 @@ namespace Underlab.EditorTools.Mining
             var carrier = player.AddComponent<Carrier>();
             Set(carrier, "config", carrierConfig);
             player.AddComponent<CarrierFeedback>();
+            var vitals = player.AddComponent<PlayerVitals>();
+            Set(vitals, "config", GetOrCreate<VitalsConfig>(DataFolder + "/VitalsConfig.asset"));
             player.AddComponent<PlayerJuice>();
             var audio = player.AddComponent<MiningAudio>();
             Set(audio, "config", GetOrCreate<MiningAudioConfig>(DataFolder + "/MiningAudioConfig.asset"));
@@ -157,9 +159,8 @@ namespace Underlab.EditorTools.Mining
             // id, follow, anchor, size, tint, order
             AddLayer(bgRoot, camGo.transform, "bg_underground_far", new Vector2(0.85f, 0.85f), new Vector2(0, -150), new Vector2(150, 300), new Color(0.55f, 0.55f, 0.65f), -40);
             AddLayer(bgRoot, camGo.transform, "bg_underground_mid", new Vector2(0.6f, 0.6f), new Vector2(0, -150), new Vector2(150, 300), new Color(0.75f, 0.75f, 0.8f, 0.55f), -35); // mờ để lộ lớp xa
-            AddLayer(bgRoot, camGo.transform, "bg_surface_sky", new Vector2(1f, 0f), new Vector2(0, 20f), new Vector2(300, 40), Color.white, -30);
-            AddLayer(bgRoot, camGo.transform, "bg_surface_far", new Vector2(0.85f, 0f), new Vector2(0, 5.625f), new Vector2(300, 11.25f), Color.white, -25);
-            AddLayer(bgRoot, camGo.transform, "bg_surface_mid", new Vector2(0.6f, 0f), new Vector2(0, 5.625f), new Vector2(300, 11.25f), Color.white, -20);
+            // Mặt đất: 1 ảnh to duy nhất bám camera theo X; dải tuyết ở đáy ảnh nằm ngay trên y = 0.
+            AddLayer(bgRoot, camGo.transform, "bg_surface_sky", new Vector2(1f, 0f), new Vector2(0, 8.5f), new Vector2(42.67f, 24f), Color.white, -30, true);
 
             ArtDatabaseBuilder.EnsureFolder("Assets/_Game/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -181,6 +182,10 @@ namespace Underlab.EditorTools.Mining
             c.ores.Add(Ore(ResourceType.Sulfur, "tile_ore_sulfur", 10, 80, 0.015f, 2, 4, 2));
             c.ores.Add(Ore(ResourceType.Magnesium, "tile_ore_mg", 30, 999, 0.012f, 2, 4, 3));
             c.ores.Add(Ore(ResourceType.KCl, "tile_ore_kcl", 50, 999, 0.01f, 2, 3, 4));
+            var ice = Ore(ResourceType.Ice, "Tile_IceOre_01", 4, 58, 0.012f, 2, 4, 1);
+            if (!ice.tile) ice.tile = c.ores[c.ores.Count - 1].tile;
+            else ice.tileVariants = new[] { ice.tile, Tile("Tile_IceOre_02"), Tile("Tile_IceOre_03"), Tile("Tile_IceOre_04") };
+            c.ores.Add(ice);
 
             ArtDatabaseBuilder.EnsureFolder(DataFolder);
             AssetDatabase.CreateAsset(c, TerrainConfigPath);
@@ -221,7 +226,7 @@ namespace Underlab.EditorTools.Mining
         }
 
         private static void AddLayer(GameObject root, Transform cam, string id, Vector2 follow, Vector2 anchor,
-                                     Vector2 size, Color tint, int order)
+                                     Vector2 size, Color tint, int order, bool singleImage = false)
         {
             var go = new GameObject(id);
             go.transform.SetParent(root.transform, false);
@@ -234,6 +239,7 @@ namespace Underlab.EditorTools.Mining
             so.FindProperty("anchor").vector2Value = anchor;
             so.FindProperty("size").vector2Value = size;
             so.FindProperty("tint").colorValue = tint;
+            so.FindProperty("singleImage").boolValue = singleImage;
             so.FindProperty("cameraTransform").objectReferenceValue = cam;
             so.ApplyModifiedPropertiesWithoutUndo();
         }

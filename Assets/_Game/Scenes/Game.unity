@@ -772,7 +772,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &659492382
 Transform:
   m_ObjectHideFlags: 0
@@ -992,9 +992,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   artId: bg_surface_sky
   follow: {x: 1, y: 0}
-  anchor: {x: 0, y: 20}
-  size: {x: 300, y: 40}
+  anchor: {x: 0, y: 8.5}
+  size: {x: 42.67, y: 24}
   tint: {r: 1, g: 1, b: 1, a: 1}
+  singleImage: 1
   cameraTransform: {fileID: 507076492}
 --- !u!212 &1192210098
 SpriteRenderer:
@@ -1172,7 +1173,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1226129643
 Transform:
   m_ObjectHideFlags: 0
@@ -1280,6 +1281,7 @@ GameObject:
   - component: {fileID: 1249848578}
   - component: {fileID: 1249848583}
   - component: {fileID: 1249848582}
+  - component: {fileID: 1249848584}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1287,6 +1289,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1249848584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1249848572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91fc0a5279d8fea4f91232a11d51a93e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  config: {fileID: 11400000, guid: 65d58d259645da64d9c46a5ea54b688d, type: 2}
 --- !u!4 &1249848573
 Transform:
   m_ObjectHideFlags: 0

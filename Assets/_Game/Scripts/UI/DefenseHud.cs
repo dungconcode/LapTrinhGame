@@ -39,7 +39,7 @@ namespace Underlab.UI
         private GameObject hudGroup, menuGroup, overlayGroup, shopGroup, bossGroup, hintGroup;
         private TextMeshProUGUI waveText, hpText, hintText, bossText, overlayTitle;
         private Image hpFill, bossFill, crosshair, overlayBg;
-        private readonly TextMeshProUGUI[] bankTexts = new TextMeshProUGUI[4];
+        private readonly TextMeshProUGUI[] bankTexts = new TextMeshProUGUI[5];
         private readonly Image[] ammoSlots = new Image[4];
         private readonly TextMeshProUGUI[] ammoCounts = new TextMeshProUGUI[4];
         private Button resumeButton;
@@ -139,11 +139,15 @@ namespace Underlab.UI
             hpFill.fillMethod = Image.FillMethod.Horizontal;
             hpText = Txt(frame.transform, "HpText", "500/500", 15, Color.white, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(344, 24), new Vector2(0.5f, 0.5f));
 
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < bankTexts.Length; i++)
             {
-                var pos = new Vector2(16 + i * 88, -66);
-                Img(p, OreIcons[i], OreIcons[i], new Vector2(0, 1), pos, new Vector2(24, 24));
-                bankTexts[i] = Txt(p, OreShort[i], "0", 17, Color.white, TextAlignmentOptions.Left, new Vector2(0, 1), pos + new Vector2(28, 0), new Vector2(56, 24));
+                bool water = i == OreIcons.Length;
+                var pos = new Vector2(16 + i * 69, -66);
+                string icon = water ? (ArtDatabase.Get("Icon_Water") != null ? "Icon_Water" : "icon_oxygen") : OreIcons[i];
+                Img(p, water ? "WaterIcon" : icon, icon, new Vector2(0, 1), pos, new Vector2(24, 24));
+                bankTexts[i] = Txt(p, water ? "Water" : OreShort[i], water ? "H<sub>2</sub>O 0" : "0",
+                    water ? 14 : 17, Color.white, TextAlignmentOptions.Left, new Vector2(0, 1),
+                    pos + new Vector2(27, 0), new Vector2(water ? 52 : 42, 24));
             }
         }
 
@@ -206,10 +210,11 @@ namespace Underlab.UI
                 bank = FindFirstObjectByType<ResourceBank>();
                 if (bank == null) return;
             }
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < bankTexts.Length; i++)
             {
                 if (bankTexts[i] == null) { if (!warnedBank) Debug.LogError($"[DefenseHud] bankTexts[{i}] null", this); warnedBank = true; continue; }
-                bankTexts[i].text = bank.Balance((ResourceType)i).ToString();
+                bankTexts[i].text = i == OreIcons.Length ? $"H<sub>2</sub>O {bank.Balance(ResourceType.Water)}"
+                    : bank.Balance((ResourceType)i).ToString();
             }
         }
 
@@ -371,6 +376,7 @@ namespace Underlab.UI
                 case UpgradeIds.Jetpack: return "icon_up_jetpack";
                 case UpgradeIds.Lift: return "icon_lift";
                 case UpgradeIds.Blast: return "icon_blast";
+                case Underlab.Mining.PlayerVitals.OxygenUpgradeId: return "icon_up_oxygen";
                 case "turret_damage": return "icon_up_turret_dmg";
                 case "turret_rotate": return "icon_up_turret_rot";
                 case "base_hp": return "icon_up_base_hp";

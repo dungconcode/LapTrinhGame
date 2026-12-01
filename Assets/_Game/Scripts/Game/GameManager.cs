@@ -50,7 +50,9 @@ namespace Underlab.Game
 #if UNITY_EDITOR
             var k = Keyboard.current;
             if (k == null) return;
-            if (k.f1Key.wasPressedThisFrame) foreach (ResourceType t in System.Enum.GetValues(typeof(ResourceType))) GameEvents.RaiseResourcesDeposited(t, 10);
+            if (k.f1Key.wasPressedThisFrame)
+                foreach (ResourceType t in System.Enum.GetValues(typeof(ResourceType)))
+                    if (t != ResourceType.Ice) GameEvents.RaiseResourcesDeposited(t, 10);
             if (k.f2Key.wasPressedThisFrame) BeginWave();
             if (k.f3Key.wasPressedThisFrame) baseHealth.Restore();
             if (k.f4Key.wasPressedThisFrame && Phase < GamePhase.Victory) { spawner.Stop(); Wave = config.waves.Length - 1; Mining(); BeginWave(); }

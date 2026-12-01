@@ -10,6 +10,7 @@ namespace Underlab.Defense
         private float damage, expires;
         private int ammo;
         private bool hostile;
+        private const float GroundY = 0f;
         // Hiệu ứng khi trúng, theo chỉ số đạn (0 thường, 1 axit, 2 lửa, 3 băng)
         private static readonly string[] HitFx = { "fx_hit_normal", "fx_hit_acid", "fx_hit_fire", "fx_hit_ice" };
         public void Initialize(CombatPool owner, Vector3 position, Vector3 direction, float hitDamage, int ammoIndex, bool enemy)
@@ -28,6 +29,13 @@ namespace Underlab.Defense
         private void Update()
         {
             Vector3 from = transform.position, to = from + velocity * Time.deltaTime;
+            bool hitGround = to.y <= GroundY;
+            if (hitGround)
+            {
+                // Cắt đoạn bay tại mặt đất y = 0 để không xuyên qua đất mà vẫn bắt va chạm phía trên.
+                float t = from.y > GroundY && from.y != to.y ? Mathf.Clamp01((GroundY - from.y) / (to.y - from.y)) : 0f;
+                to = Vector3.Lerp(from, to, t);
+            }
             transform.position = to;
             if (hostile)
             {
@@ -38,6 +46,7 @@ namespace Underlab.Defense
                     if (ammo < 0) ArtFx.Spawn("fx_explosion", contact, 16, 1.2f);
                     else ArtFx.Spawn("fx_hit_acid", contact, 16, 1f);
                     gameObject.SetActive(false);
+                    return;
                 }
             }
             else
@@ -57,9 +66,10 @@ namespace Underlab.Defense
                     ArtFx.Spawn(HitFx[Mathf.Clamp(ammo, 0, HitFx.Length - 1)], to, 16, ammo == 2 ? 1.2f : 1f);
                     nearest.Hit(damage, pool.config.ammo[ammo], ammo);
                     gameObject.SetActive(false);
+                    return;
                 }
             }
-            if (Time.time >= expires) gameObject.SetActive(false);
+            if (hitGround || Time.time >= expires) gameObject.SetActive(false);
         }
     }
 }

@@ -15,6 +15,7 @@ namespace Underlab.Mining
         {
             public ResourceType type;
             public TileBase tile;
+            public TileBase[] tileVariants = Array.Empty<TileBase>();
             [Tooltip("Độ sâu (số ô) bắt đầu xuất hiện")] public int minDepth = 3;
             [Tooltip("Độ sâu (số ô) ngừng xuất hiện")] public int maxDepth = 999;
             [Tooltip("Xác suất 1 ô bắt đầu 1 mạch quặng")] [Range(0f, 0.2f)] public float veinChance = 0.02f;
@@ -49,12 +50,31 @@ namespace Underlab.Mining
         public int layer2Hp = 5;
         public int layer3Hp = 10;
 
+        [Header("Độ cứng: cấp mũi khoan tối thiểu để đào được từng tầng")]
+        [Min(0)] public int layer1DrillLevel = 0;
+        [Min(0)] public int layer2DrillLevel = 1;
+        [Min(0)] public int layer3DrillLevel = 2;
+
+        [Header("Vùng đá cứng (nằm rải trong mọi tầng, đào lâu hơn đất cùng tầng)")]
+        [Min(1)] public int hardRockMinDepth = 8;
+        [Tooltip("Xác suất 1 ô bắt đầu 1 cụm đá cứng")] [Range(0f, 0.1f)] public float hardRockChance = 0.012f;
+        [Min(1)] public int hardRockSizeMin = 4;
+        [Min(1)] public int hardRockSizeMax = 9;
+        [Tooltip("HP đá cứng = HP đất cùng tầng × hệ số này")] [Min(1f)] public float hardRockHpMultiplier = 3f;
+
+        [Header("Túi khí độc (chỉ từ tầng Giữa = tầng 2 trở xuống)")]
+        [Tooltip("Xác suất 1 ô đất là túi khí")] [Range(0f, 0.1f)] public float gasChance = 0.012f;
+
         [Header("Tile (kéo từ Assets/_Game/Art/_GeneratedTiles)")]
         public TileBase surfaceTile;
         public TileBase layer1Tile;
         public TileBase layer2Tile;
         public TileBase layer3Tile;
         public TileBase bedrockTile;
+        [Tooltip("Đá cứng theo tầng 1-2-3. Trống = dùng tile đất cùng tầng")]
+        public TileBase[] hardRockTiles = new TileBase[3];
+        [Tooltip("Túi khí theo tầng 1-2-3 (tầng 1 không dùng). Trống = giấu hẳn, nhìn như đất thường")]
+        public TileBase[] gasTiles = new TileBase[3];
 
         [Header("Quặng")]
         public List<OreRule> ores = new List<OreRule>();

@@ -1,0 +1,22 @@
+{"skeleton":{"images":""},
+"bones":[{"name":"root"}],
+"slots":[
+	{"name":"sky","bone":"root","attachment":"sky"},
+	{"name":"back 3","bone":"root","attachment":"back 3"},
+	{"name":"fog 1","bone":"root","attachment":"fog 1"},
+	{"name":"back 2","bone":"root","attachment":"back 2"},
+	{"name":"fog 2","bone":"root","attachment":"fog 2"},
+	{"name":"back 1","bone":"root","attachment":"back 1"}
+],
+"skins":{
+	"default":{
+		"back 1":{"back 1":{"x":837,"y":265.5,"width":1674,"height":531}},
+		"fog 2":{"fog 2":{"x":837,"y":365,"width":1674,"height":730}},
+		"back 2":{"back 2":{"x":837,"y":364.5,"width":1674,"height":729}},
+		"fog 1":{"fog 1":{"x":837,"y":433.5,"width":1674,"height":867}},
+		"back 3":{"back 3":{"x":837,"y":307,"width":1674,"height":614}},
+		"sky":{"sky":{"x":837,"y":471.5,"width":1674,"height":943}}
+	}
+},
+"animations":{"animation":{}}
+}

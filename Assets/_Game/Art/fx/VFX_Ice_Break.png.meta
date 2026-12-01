@@ -1,0 +1,715 @@
+fileFormatVersion: 2
+guid: c0add0afe9c25d44a9ea330a3a2293b3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4355733112665828202
+    second: VFX_Ice_Break_0
+  - first:
+      213: 8364981179759166935
+    second: VFX_Ice_Break_1
+  - first:
+      213: -5062490711211791433
+    second: VFX_Ice_Break_2
+  - first:
+      213: 2134373030300684922
+    second: VFX_Ice_Break_3
+  - first:
+      213: 2102788528173155906
+    second: VFX_Ice_Break_4
+  - first:
+      213: -7182642380515253168
+    second: VFX_Ice_Break_5
+  - first:
+      213: -8864378998436574095
+    second: VFX_Ice_Break_6
+  - first:
+      213: 6513512388703424205
+    second: VFX_Ice_Break_7
+  - first:
+      213: 9035299164311496951
+    second: VFX_Ice_Break_8
+  - first:
+      213: 4526442512805832102
+    second: VFX_Ice_Break_9
+  - first:
+      213: -6200270636624111369
+    second: VFX_Ice_Break_10
+  - first:
+      213: -4036902671949012787
+    second: VFX_Ice_Break_11
+  - first:
+      213: -566856080852333688
+    second: VFX_Ice_Break_12
+  - first:
+      213: -2398726321675488900
+    second: VFX_Ice_Break_13
+  - first:
+      213: -4900699340846955331
+    second: VFX_Ice_Break_14
+  - first:
+      213: -2346783042674894021
+    second: VFX_Ice_Break_15
+  - first:
+      213: -4756708209468952499
+    second: VFX_Ice_Break_16
+  - first:
+      213: -5708028485523259944
+    second: VFX_Ice_Break_17
+  - first:
+      213: -3440782741048079496
+    second: VFX_Ice_Break_18
+  - first:
+      213: 2047389073997105019
+    second: VFX_Ice_Break_19
+  - first:
+      213: 1593949220141401356
+    second: VFX_Ice_Break_20
+  - first:
+      213: -655423395805806866
+    second: VFX_Ice_Break_21
+  - first:
+      213: -3035342134503139362
+    second: VFX_Ice_Break_22
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VFX_Ice_Break_0
+      rect:
+        serializedVersion: 2
+        x: 882
+        y: 151
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 694952bcfc35d83c0800000000000000
+      internalID: -4355733112665828202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_1
+      rect:
+        serializedVersion: 2
+        x: 1078
+        y: 162
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d58f5c3012661470800000000000000
+      internalID: 8364981179759166935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_2
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 51
+        width: 78
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bba187358b6eb9b0800000000000000
+      internalID: -5062490711211791433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_3
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 33
+        width: 110
+        height: 109
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a721f3176f0de9d10800000000000000
+      internalID: 2134373030300684922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_4
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 15
+        width: 146
+        height: 145
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 246078b760b9e2d10800000000000000
+      internalID: 2102788528173155906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_5
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 119
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 054e8b86fc0225c90800000000000000
+      internalID: -7182642380515253168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_6
+      rect:
+        serializedVersion: 2
+        x: 821
+        y: 97
+        width: 38
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17c41c334466bf480800000000000000
+      internalID: -8864378998436574095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_7
+      rect:
+        serializedVersion: 2
+        x: 848
+        y: 120
+        width: 14
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dce06c8e105a46a50800000000000000
+      internalID: 6513512388703424205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_8
+      rect:
+        serializedVersion: 2
+        x: 994
+        y: 122
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f8ab2808b4d36d70800000000000000
+      internalID: 9035299164311496951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_9
+      rect:
+        serializedVersion: 2
+        x: 1038
+        y: 125
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a5a408bb7721de30800000000000000
+      internalID: 4526442512805832102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_10
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 66
+        width: 46
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f81cb8d4b634f9a0800000000000000
+      internalID: -6200270636624111369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_11
+      rect:
+        serializedVersion: 2
+        x: 877
+        y: 87
+        width: 49
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc067a5886a0af7c0800000000000000
+      internalID: -4036902671949012787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_12
+      rect:
+        serializedVersion: 2
+        x: 1107
+        y: 93
+        width: 18
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88bc606d56f1228f0800000000000000
+      internalID: -566856080852333688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_13
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 62
+        width: 21
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7137239e1306bed0800000000000000
+      internalID: -2398726321675488900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_14
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 53
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db483dd1ae73dfbb0800000000000000
+      internalID: -4900699340846955331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_15
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 46
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3bd378a14d8e6fd0800000000000000
+      internalID: -2346783042674894021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_16
+      rect:
+        serializedVersion: 2
+        x: 1114
+        y: 32
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d403b6ae517ccfdb0800000000000000
+      internalID: -4756708209468952499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_17
+      rect:
+        serializedVersion: 2
+        x: 781
+        y: 28
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dd3398b55209c0b0800000000000000
+      internalID: -5708028485523259944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_18
+      rect:
+        serializedVersion: 2
+        x: 907
+        y: 11
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87bc88ab352ef30d0800000000000000
+      internalID: -3440782741048079496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_19
+      rect:
+        serializedVersion: 2
+        x: 881
+        y: 0
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b770d98e389c96c10800000000000000
+      internalID: 2047389073997105019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_20
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 13
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c050a80ee58de1610800000000000000
+      internalID: 1593949220141401356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_21
+      rect:
+        serializedVersion: 2
+        x: 809
+        y: 0
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eeeb383e4e777e6f0800000000000000
+      internalID: -655423395805806866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Ice_Break_22
+      rect:
+        serializedVersion: 2
+        x: 1109
+        y: 0
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed71a2d196c40e5d0800000000000000
+      internalID: -3035342134503139362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VFX_Ice_Break_0: -4355733112665828202
+      VFX_Ice_Break_1: 8364981179759166935
+      VFX_Ice_Break_10: -6200270636624111369
+      VFX_Ice_Break_11: -4036902671949012787
+      VFX_Ice_Break_12: -566856080852333688
+      VFX_Ice_Break_13: -2398726321675488900
+      VFX_Ice_Break_14: -4900699340846955331
+      VFX_Ice_Break_15: -2346783042674894021
+      VFX_Ice_Break_16: -4756708209468952499
+      VFX_Ice_Break_17: -5708028485523259944
+      VFX_Ice_Break_18: -3440782741048079496
+      VFX_Ice_Break_19: 2047389073997105019
+      VFX_Ice_Break_2: -5062490711211791433
+      VFX_Ice_Break_20: 1593949220141401356
+      VFX_Ice_Break_21: -655423395805806866
+      VFX_Ice_Break_22: -3035342134503139362
+      VFX_Ice_Break_3: 2134373030300684922
+      VFX_Ice_Break_4: 2102788528173155906
+      VFX_Ice_Break_5: -7182642380515253168
+      VFX_Ice_Break_6: -8864378998436574095
+      VFX_Ice_Break_7: 6513512388703424205
+      VFX_Ice_Break_8: 9035299164311496951
+      VFX_Ice_Break_9: 4526442512805832102
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
