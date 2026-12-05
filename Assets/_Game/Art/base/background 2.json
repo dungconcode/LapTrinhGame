@@ -1,0 +1,14 @@
+{"skeleton":{"images":""},
+"bones":[{"name":"root"}],
+"slots":[
+	{"name":"cannon","bone":"root","attachment":"cannon"},
+	{"name":"Base","bone":"root","attachment":"Base"}
+],
+"skins":{
+	"default":{
+		"Base":{"Base":{"x":837,"y":154.5,"width":252,"height":189}},
+		"cannon":{"cannon":{"x":840,"y":271,"width":66,"height":98}}
+	}
+},
+"animations":{"animation":{}}
+}

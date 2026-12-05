@@ -33,10 +33,12 @@ namespace Underlab.EditorTools.Art
 
             int frameW = Mathf.Max(1, w / e.frames);
             var pivot = ArtManifest.PivotOf(e);
+            // Các tile hang 130x130 có viền trong suốt 1 px quanh vùng vẽ 128x128.
+            int inset = e.category == "tiles" && e.frames == 1 && w == 130 && h == 130 ? 1 : 0;
 
             ti.textureType = TextureImporterType.Sprite;
-            ti.spriteImportMode = e.frames > 1 ? SpriteImportMode.Multiple : SpriteImportMode.Single;
-            ti.spritePixelsPerUnit = e.IsUi ? 100f : frameW / e.worldW;
+            ti.spriteImportMode = e.frames > 1 || inset > 0 ? SpriteImportMode.Multiple : SpriteImportMode.Single;
+            ti.spritePixelsPerUnit = e.IsUi ? 100f : (frameW - inset * 2) / e.worldW;
             ti.mipmapEnabled = false;
             ti.alphaIsTransparency = true;
             bool isIceOreAsset =
@@ -48,11 +50,18 @@ namespace Underlab.EditorTools.Art
                 e.id == "Anim_Ice_Melting";
 
             bool isLabAsset = e.category == "lab";
+            bool isCaveAsset = e.category == "tiles" || e.category == "01. ore";
+            bool isUpgradeTreeAsset = e.category == "uiupdate";
+            bool isSettingsAsset = e.category == "ui" &&
+                (e.id == "ui_panel_settings_bg" || e.id == "ui_title_divider" ||
+                 e.id == "ui_slider_track_bg" || e.id == "ui_slider_fill" || e.id == "ui_slider_handle" ||
+                 e.id == "ui_arrow_left" || e.id == "ui_arrow_right" ||
+                 e.id == "ui_btn_normal" || e.id == "ui_btn_hover" || e.id == "ui_btn_pressed");
             ti.filterMode = e.id.StartsWith("bld_dome_", StringComparison.Ordinal) ||
                             e.id.StartsWith("DomeHatch_", StringComparison.Ordinal) ||
-                            isIceOreAsset || isLabAsset
+                            isIceOreAsset || isLabAsset || isCaveAsset || isSettingsAsset || isUpgradeTreeAsset
                 ? FilterMode.Point : FilterMode.Bilinear;
-            if (isIceOreAsset || isLabAsset)
+            if (isIceOreAsset || isLabAsset || isCaveAsset || isSettingsAsset || isUpgradeTreeAsset)
                 ti.textureCompression = TextureImporterCompression.Uncompressed;
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.maxTextureSize = NextPow2(Mathf.Max(w, h));
@@ -72,10 +81,10 @@ namespace Underlab.EditorTools.Art
             }
             ti.SetTextureSettings(settings);
 
-            if (e.frames > 1) SliceStrip(ti, e, h, frameW, pivot);
+            if (e.frames > 1 || inset > 0) SliceStrip(ti, e, h, frameW, pivot, inset);
         }
 
-        private static void SliceStrip(TextureImporter ti, ArtEntry e, int h, int frameW, Vector2 pivot)
+        private static void SliceStrip(TextureImporter ti, ArtEntry e, int h, int frameW, Vector2 pivot, int inset)
         {
             var factory = new SpriteDataProviderFactories();
             factory.Init();
@@ -94,7 +103,7 @@ namespace Underlab.EditorTools.Art
                 rects[i] = new SpriteRect
                 {
                     name = name,
-                    rect = new Rect(i * frameW, 0, frameW, h),
+                    rect = new Rect(i * frameW + inset, inset, frameW - inset * 2, h - inset * 2),
                     alignment = SpriteAlignment.Custom,
                     pivot = pivot,
                     spriteID = oldIds.TryGetValue(name, out var id) ? id : GUID.Generate(),

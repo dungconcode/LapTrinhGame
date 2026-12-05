@@ -134,6 +134,16 @@ fx_break_hard,fx,anim,6,20,1.5,c,192x192,P0,placeholder,GEM,Vo da cung - khoi da
 fx_drill_denied,fx,anim,4,20,0.75,c,96x96,P0,placeholder,GEM,Khoan khong noi - tia lua trang vang bat nguoc,
 fx_gas_burst,fx,anim,8,16,2,c,256x256,P0,placeholder,GEM,Vo tui khi doc - dam khoi xanh la bung ra,
 ui_low_oxygen,ui,ui,1,0,0,c,1920x1080,P0,placeholder,PROC,Vien man hinh ngat tho khi thieu oxy - giua trong suot,
+ui_panel_settings_bg,ui,ui,1,0,0,c,128x128,P0,final,PROC,Settings panel,12;12;12;12
+ui_title_divider,ui,ui,1,0,0,c,256x24,P0,final,PROC,Settings title ornament,
+ui_slider_track_bg,ui,ui,1,0,0,c,64x16,P0,final,PROC,Settings slider track,8;6;8;6
+ui_slider_fill,ui,ui,1,0,0,c,64x16,P0,final,PROC,Settings slider fill,8;6;8;6
+ui_slider_handle,ui,ui,1,0,0,c,16x24,P0,final,PROC,Settings slider handle,
+ui_arrow_left,ui,ui,1,0,0,c,16x16,P0,final,PROC,Settings left arrow,
+ui_arrow_right,ui,ui,1,0,0,c,16x16,P0,final,PROC,Settings right arrow,
+ui_btn_normal,ui,ui,1,0,0,c,96x32,P0,final,PROC,Settings button normal,8;8;8;8
+ui_btn_hover,ui,ui,1,0,0,c,96x32,P0,final,PROC,Settings button hover,8;8;8;8
+ui_btn_pressed,ui,ui,1,0,0,c,96x32,P0,final,PROC,Settings button pressed,8;8;8;8
 icon_oxygen,icon,ui,1,0,0,c,128x128,P0,placeholder,GEM,Icon binh oxy,
 icon_hp,icon,ui,1,0,0,c,128x128,P0,placeholder,GEM,Icon mau tho mo,
 icon_up_oxygen,icon,ui,1,0,0,c,128x128,P0,placeholder,GEM,Nang cap binh oxy,
@@ -170,3 +180,144 @@ Anim_Reaction_Success_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
 Anim_Overheat_Smoke_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
 Anim_Fire_Sparks_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
 Anim_Reaction_Failed_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+cave_cross_center_four_inner_corners,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_edge_e,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_edge_n_01,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_edge_n_02,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_edge_n_custom_oversize,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_edge_s,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_edge_w,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_end_cap_edges_esw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_end_cap_edges_nes,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_end_cap_edges_new,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_end_cap_edges_nsw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_inner_corner_nw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_inner_corner_sw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_isolated_edges_nesw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_outer_corner_ne,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_outer_corner_nw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_outer_corner_se,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_outer_corner_sw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_solid_center,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_strip_horizontal_edges_ns,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+cave_strip_vertical_edges_ew,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+Energy_ore,01. Ore,tile,1,0,0.921875,c,118x124,P0,final,,Lop quang trong suot
+Kcl,01. Ore,tile,1,0,0.929688,c,119x122,P0,final,,Lop quang trong suot
+MG,01. Ore,tile,1,0,0.960938,c,123x113,P0,final,,Lop quang trong suot
+S,01. Ore,tile,1,0,0.882812,c,113x107,P0,final,,Lop quang trong suot
+01_Spaceship_Malfunction,Underlab_Intro_Frames,static,1,0,10,center,706x234,P0,final,,Intro comic panel,
+02_Crash_Landing,Underlab_Intro_Frames,static,1,0,10,center,704x234,P0,final,,Intro comic panel,
+03_Last_Reactor,Underlab_Intro_Frames,static,1,0,10,center,1349x211,P0,final,,Intro comic panel,
+04_Mining_And_Chemistry,Underlab_Intro_Frames,static,1,0,10,center,749x275,P0,final,,Intro comic panel,
+05_Defend_Reactor,Underlab_Intro_Frames,static,1,0,10,center,581x275,P0,final,,Intro comic panel,
+Opening_Space,Underlab_Intro_Frames,static,1,0,16,c,1920x1080,P0,ai,GPT,Opening space shot,
+Gemini_Generated_Image_rfapmhrfapmhrfap,Underlab_Intro_Frames,static,1,0,16,c,2752x1536,P0,ai,Gemini,Opening shot,
+ui_upg_background,UIUpdate,ui,1,0,0,c,320x192,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_category,UIUpdate,ui,1,0,0,c,160x84,P0,final,PROC,Upgrade Tree sprite,18;18;18;18
+ui_upg_details,UIUpdate,ui,1,0,0,c,160x84,P0,final,PROC,Upgrade Tree sprite,16;16;16;16
+ui_upg_inventory,UIUpdate,ui,1,0,0,c,160x84,P0,final,PROC,Upgrade Tree sprite,16;16;16;16
+ui_upg_inventory_row,UIUpdate,ui,1,0,0,c,80x32,P0,final,PROC,Upgrade Tree sprite,10;10;10;10
+ui_upg_header,UIUpdate,ui,1,0,0,c,128x48,P0,final,PROC,Upgrade Tree sprite,10;10;10;10
+ui_upg_footer,UIUpdate,ui,1,0,0,c,128x48,P0,final,PROC,Upgrade Tree sprite,10;10;10;10
+ui_upg_keycap,UIUpdate,ui,1,0,0,c,90x48,P0,final,PROC,Upgrade Tree sprite,12;12;12;12
+ui_upg_selection,UIUpdate,ui,1,0,0,c,224x100,P0,final,PROC,Upgrade Tree sprite,22;22;22;22
+ui_upg_price_available,UIUpdate,ui,1,0,0,c,144x56,P0,final,PROC,Upgrade Tree sprite,16;16;16;16
+ui_upg_price_locked,UIUpdate,ui,1,0,0,c,144x56,P0,final,PROC,Upgrade Tree sprite,16;16;16;16
+ui_upg_scroll_track,UIUpdate,ui,1,0,0,c,18x56,P0,final,PROC,Upgrade Tree sprite,0;12;0;8
+ui_upg_root,UIUpdate,ui,1,0,0,c,112x114,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_node_owned,UIUpdate,ui,1,0,0,c,80x80,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_node_available,UIUpdate,ui,1,0,0,c,80x80,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_node_locked,UIUpdate,ui,1,0,0,c,80x80,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_scroll_thumb,UIUpdate,ui,1,0,0,c,14x48,P0,final,PROC,Upgrade Tree sprite,0;6;0;6
+ui_upg_scroll_up,UIUpdate,ui,1,0,0,c,18x14,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_scroll_down,UIUpdate,ui,1,0,0,c,18x14,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_selection_pointer,UIUpdate,ui,1,0,0,c,18x12,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_owned_check,UIUpdate,ui,1,0,0,c,24x18,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_repeat,UIUpdate,ui,1,0,0,c,32x20,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_connector_dim,UIUpdate,ui,1,0,0,c,20x8,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_connector_lit,UIUpdate,ui,1,0,0,c,20x8,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_connector_vertical,UIUpdate,ui,1,0,0,c,8x20,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_connector_joint,UIUpdate,ui,1,0,0,c,10x10,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_title_mark,UIUpdate,ui,1,0,0,c,48x52,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_root_icon_miner,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_root_icon_dome,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_root_icon_turret,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_root_icon_module,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_resource_iron,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_resource_kcl,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_resource_mg,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_resource_water,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_drill_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_drill_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_drill_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_drill_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_drill_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_drill_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_drill_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_drill_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_boot_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_boot_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_boot_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_boot_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_boot_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_boot_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_boot_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_boot_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_oxygen_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_oxygen_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_oxygen_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_oxygen_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_oxygen_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_oxygen_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_oxygen_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_oxygen_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_pack_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_pack_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_pack_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_pack_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_pack_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_pack_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_pack_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_pack_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_shield_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_shield_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_shield_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_shield_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_shield_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_shield_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_shield_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_shield_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_wrench_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_wrench_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_bolt_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_bolt_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_bolt_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_bolt_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_bolt_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_bolt_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_bolt_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_bolt_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_burst_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_burst_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_burst_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_burst_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_burst_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_burst_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_burst_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_burst_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_rotate_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_rotate_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_rotate_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_rotate_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_rotate_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_rotate_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_rotate_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_rotate_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_radar_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_radar_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_bomb_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_bomb_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_portal_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_portal_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_lift_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+ui_upg_icon_lift_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
