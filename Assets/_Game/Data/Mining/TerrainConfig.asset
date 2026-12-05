@@ -51,9 +51,35 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 11400000, guid: b71afc870b680f44aaba7f89d8d4e2a4, type: 2}
   - {fileID: 11400000, guid: dad465cc062c51c4f9c3621fb59df5aa, type: 2}
+  caveEdges:
+  - {fileID: 11400000, guid: 4a6e1ef7b72578c40b7a9af03ed37b57, type: 2}
+  - {fileID: 11400000, guid: 56c19b81af6605744ba264f16a70b664, type: 2}
+  - {fileID: 11400000, guid: c242b4e1dd20d344bbcf028561e3b285, type: 2}
+  - {fileID: 11400000, guid: 07a7f5d6c9ff79a468d36c0a33aff7bc, type: 2}
+  - {fileID: 11400000, guid: ca7f860075cba6f49a3baab043b33d8a, type: 2}
+  - {fileID: 11400000, guid: 9d030da80837db549ba452d7a12857fd, type: 2}
+  - {fileID: 11400000, guid: 5bffc9e7c44ef784597e2969b9f02278, type: 2}
+  - {fileID: 11400000, guid: 33d3719d912c12e4f86c43279dda50b1, type: 2}
+  - {fileID: 11400000, guid: e0bcf97c2f39ca4458676505f52109e8, type: 2}
+  - {fileID: 11400000, guid: f0314dbb0586fd643bdd3470b23acb0f, type: 2}
+  - {fileID: 11400000, guid: a1f2e7105a9d85d4283428acb7a318dd, type: 2}
+  - {fileID: 11400000, guid: 8bf2dd2e87280db40bffce0d276fea3c, type: 2}
+  - {fileID: 11400000, guid: 58f23ac4fee504a40b82e99538808993, type: 2}
+  - {fileID: 11400000, guid: 8d045690d5f143f42b7749dfb20121c9, type: 2}
+  - {fileID: 11400000, guid: 6bfae6f77dbf15545bad7844264ec429, type: 2}
+  - {fileID: 11400000, guid: 80d1d6124e0f1994884db5131e5c7432, type: 2}
+  northEdgeVariants:
+  - {fileID: 11400000, guid: 56c19b81af6605744ba264f16a70b664, type: 2}
+  - {fileID: 11400000, guid: b389da02f115ae841b5cf6e0371c27d7, type: 2}
+  northEdgeWithCorners: {fileID: 11400000, guid: a89732b07def83e49936190e39963524, type: 2}
+  innerCornerNorthWest: {fileID: 11400000, guid: a471140a0c50b294a806ffe931974e80, type: 2}
+  innerCornerSouthWest: {fileID: 11400000, guid: 95c9214d2ff38cf43a0a2f27dfc2588c, type: 2}
+  fourInnerCorners: {fileID: 11400000, guid: 3497a239504b08843af8edd7047f422b, type: 2}
+  minimumOreDepth: 6
   ores:
   - type: 0
     tile: {fileID: 11400000, guid: 1489252392d664d499fbc586b4401fbd, type: 2}
+    overlayTile: {fileID: 11400000, guid: b0661ee34d19417408884127300ba8b2, type: 2}
     tileVariants: []
     minDepth: 2
     maxDepth: 999
@@ -64,6 +90,7 @@ MonoBehaviour:
     dropAmount: 1
   - type: 1
     tile: {fileID: 11400000, guid: 6c36fc805bf5129478ac9cbc7cb052a7, type: 2}
+    overlayTile: {fileID: 11400000, guid: 2e6d5684bec142343ab76b0605307bef, type: 2}
     tileVariants: []
     minDepth: 10
     maxDepth: 80
@@ -74,6 +101,7 @@ MonoBehaviour:
     dropAmount: 1
   - type: 2
     tile: {fileID: 11400000, guid: bd346d08b9812614186ad3d4cabcf24e, type: 2}
+    overlayTile: {fileID: 11400000, guid: e7bbc934eedc4964db9f87e38346946c, type: 2}
     tileVariants: []
     minDepth: 30
     maxDepth: 999
@@ -84,6 +112,7 @@ MonoBehaviour:
     dropAmount: 1
   - type: 3
     tile: {fileID: 11400000, guid: 951cac75fc6c1224aa45956c4167d03b, type: 2}
+    overlayTile: {fileID: 11400000, guid: 456aa3abb12a4b14485acc2202290033, type: 2}
     tileVariants: []
     minDepth: 50
     maxDepth: 999

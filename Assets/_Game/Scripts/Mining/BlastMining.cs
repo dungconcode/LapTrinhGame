@@ -24,6 +24,10 @@ namespace Underlab.Mining
         [SerializeField] private float radius = 2.3f;
         [SerializeField] private float knockback = 8f;
 
+        private int armedCharges;
+        internal int SaveCharges => charges + armedCharges;
+        internal void RestoreCharges(int count) => charges = count;
+
         public int Charges => charges;
 
         private InputAction placeAction;
@@ -53,6 +57,7 @@ namespace Underlab.Mining
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
 #if UNITY_EDITOR
             if (Keyboard.current != null && Keyboard.current.f10Key.wasPressedThisFrame)
                 GameEvents.RaiseUpgradePurchased(UpgradeIds.Blast);
@@ -65,6 +70,7 @@ namespace Underlab.Mining
                 return;
             }
             charges--;
+            armedCharges++;
             StartCoroutine(Detonate(player.transform.position + Vector3.up * 0.25f));
         }
 
@@ -86,6 +92,7 @@ namespace Underlab.Mining
                 yield return null;
             }
             Destroy(bomb);
+            armedCharges--;
             Explode(pos);
         }
 

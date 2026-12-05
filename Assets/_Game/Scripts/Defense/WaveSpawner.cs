@@ -8,17 +8,20 @@ namespace Underlab.Defense
         public WaveConfig config;
         public CombatPool pool;
         public bool Spawning { get; private set; }
-        public void Begin(int index) { StopAllCoroutines(); StartCoroutine(Spawn(config.waves[index])); }
+        public void Begin(int index) { StopAllCoroutines(); StartCoroutine(Spawn(index)); }
         public void Stop() { StopAllCoroutines(); Spawning = false; pool.Clear(); }
-        private IEnumerator Spawn(WaveConfig.Wave wave)
+        private IEnumerator Spawn(int index)
         {
             Spawning = true;
+            var wave = config.waves[index];
+            float hpScale = config.GetHealthScale(index);
+            float speedScale = config.GetSpeedScale(index);
             int[] counts = { wave.melee, wave.flying, wave.ranged, wave.bosses };
             int side = 1;
             for (int kind = 0; kind < counts.Length; kind++)
                 for (int i = 0; i < counts[kind]; i++)
                 {
-                    pool.Spawn((EnemyKind)kind, new Vector3(side * config.spawnDistance, kind == 1 ? config.flyingHeight : 0, 0), wave.healthScale, wave.speedScale);
+                    pool.Spawn((EnemyKind)kind, new Vector3(side * config.spawnDistance, kind == 1 ? config.flyingHeight : 0, 0), hpScale, speedScale);
                     side = -side;
                     yield return new WaitForSeconds(wave.spawnDelay);
                 }

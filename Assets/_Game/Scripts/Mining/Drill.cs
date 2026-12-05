@@ -54,6 +54,7 @@ namespace Underlab.Mining
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             TerrainCell data = default;
             bool drilling = TryPickTarget(out var cell, out var animationId) && terrain.TryGetCell(cell, out data) && data.IsBreakable;
 

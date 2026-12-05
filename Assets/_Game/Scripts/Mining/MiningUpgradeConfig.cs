@@ -19,5 +19,11 @@ namespace Underlab.Mining
         public float[] jetpackThrust = { 1f, 1.2f, 1.4f, 1.6f, 1.8f };
         [Tooltip("Dung tích bình oxy")]
         public float[] oxygenCapacity = { 100f, 140f, 190f, 250f, 320f };
+
+        [Header("Teleporter (phím R)")]
+        [Tooltip("Thời gian hồi giữa 2 lần dịch chuyển (giây)")]
+        public float teleportCooldown = 60f;
+        [Tooltip("Chỉ dịch chuyển khi túi nặng không quá tỉ lệ này (0,5 = nửa túi)"), Range(0f, 1f)]
+        public float teleportMaxLoad = 0.5f;
     }
 }

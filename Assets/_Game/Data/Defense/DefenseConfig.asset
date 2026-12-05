@@ -27,29 +27,29 @@ MonoBehaviour:
   bossSummonCount: 2
   turretBoardingRadius: 0.55
   turretBoardingOffset: {x: 1.25, y: -1.95}
-  combatCameraSize: 9
+  combatCameraSize: 11.5
   enemies:
   - kind: 0
     health: 40
-    speed: 1
+    speed: 1.8
     range: 2
     attackSeconds: 1.5
     damage: 8
   - kind: 1
     health: 25
-    speed: 2
+    speed: 2.8
     range: 2
     attackSeconds: 1.5
     damage: 8
   - kind: 2
     health: 35
-    speed: 1
+    speed: 1.6
     range: 8
     attackSeconds: 1.5
     damage: 8
   - kind: 3
     health: 1600
-    speed: 0.6
+    speed: 0.95
     range: 4
     attackSeconds: 1.5
     damage: 25

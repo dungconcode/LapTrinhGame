@@ -83,6 +83,19 @@ namespace Underlab.Mining
         private void OnAtBase(bool value) => atBase = value;
 
         /// <summary>Đổi dung tích bình; phần tăng thêm được nạp đầy luôn.</summary>
+        internal float FaintTime => IsFainted ? faintTimer : 0f;
+
+        internal void RestoreVitals(float hp, float oxygen, float faintTime)
+        {
+            Hp = Mathf.Clamp(hp, 0f, MaxHp);
+            Oxygen = Mathf.Clamp(oxygen, 0f, MaxOxygen);
+            if (Hp <= 0f)
+            {
+                Faint();
+                faintTimer = faintTime;
+            }
+        }
+
         public void SetOxygenCapacity(float capacity)
         {
             capacity = Mathf.Max(1f, capacity);
@@ -166,6 +179,17 @@ namespace Underlab.Mining
             if (sprite != null) sprite.color = Color.white;
             if (art != null) art.Play("char_player_death", loop: false, restart: true);
             FloatingText.Spawn("NGẤT XỈU!", transform.position + Vector3.up * 1.4f, new Color(1f, 0.35f, 0.3f), duration: config.faintSeconds);
+        }
+
+        /// <summary>Teleporter: đưa về điểm xuất phát ở base, giữ nguyên quặng đang mang.</summary>
+        public bool TeleportHome()
+        {
+            if (IsFainted || IsSafe) return false;
+            transform.position = home;
+            player.Body.position = home;
+            player.Body.linearVelocity = Vector2.zero;
+            ArtFx.Spawn("fx_teleport", home + Vector3.up * 0.5f, 22, 1.2f);
+            return true;
         }
 
         /// <summary>Kéo về base: mất quặng đang mang, oxy đầy, hồi một phần máu.</summary>

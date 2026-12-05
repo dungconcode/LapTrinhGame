@@ -23,6 +23,17 @@ namespace Underlab.Defense
             public float healthScale = 1, speedScale = 1;
         }
         public float warningSeconds = 10, spawnDistance = 16, flyingHeight = 5;
+        [Header("Tăng theo % mỗi wave (lũy tiến từ Wave 2)")]
+        [Tooltip("% máu tăng mỗi wave (vd 10 = +10%/wave). Nhân thêm với healthScale riêng của từng wave.")]
+        [Min(0f)] public float healthPercentPerWave = 10f;
+        [Tooltip("% tốc độ tăng mỗi wave (vd 4.5 = +4.5%/wave). Nhân thêm với speedScale riêng của từng wave.")]
+        [Min(0f)] public float speedPercentPerWave = 4.5f;
         public Wave[] waves = new Wave[10];
+
+        public float GetHealthScale(int index) =>
+            Mathf.Pow(1f + healthPercentPerWave * 0.01f, Mathf.Max(0, index)) * waves[index].healthScale;
+
+        public float GetSpeedScale(int index) =>
+            Mathf.Pow(1f + speedPercentPerWave * 0.01f, Mathf.Max(0, index)) * waves[index].speedScale;
     }
 }

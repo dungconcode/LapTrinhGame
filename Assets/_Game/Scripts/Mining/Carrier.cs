@@ -56,6 +56,14 @@ namespace Underlab.Mining
         // Player vừa được bật lại (vd xuống khỏi pháo) => Unity đã xoá IgnoreCollision cũ, áp lại.
         private void OnEnable() => OrePickup.IgnoreAll(GetComponent<Collider2D>());
 
+        internal void RestoreItems(int[] counts)
+        {
+            items.Clear();
+            for (int i = 0; i < counts.Length; i++)
+                if (counts[i] > 0) items.Add((ResourceType)i, counts[i]);
+            Refresh();
+        }
+
         public CarrierConfig Config => config;
         public int Get(ResourceType t) => items.TryGetValue(t, out var n) ? n : 0;
 

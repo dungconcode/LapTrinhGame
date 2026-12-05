@@ -20,7 +20,14 @@ namespace Underlab.Mining
         [SerializeField] private Drill drill;
         [SerializeField] private Carrier carrier;
 
+        /// <summary>Id nâng cấp Teleporter (để ở đây, không sửa UpgradeIds trong Core).</summary>
+        public const string TeleporterId = "teleporter";
+
         public static MiningUpgrades Instance { get; private set; }
+        public bool HasTeleporter => Level(TeleporterId) > 0;
+        /// <summary>Giây còn lại trước khi dịch chuyển được lần nữa.</summary>
+        public float TeleportCooldown => Mathf.Max(0f, teleportReadyAt - Time.time);
+        private float teleportReadyAt;
 
         private readonly Dictionary<string, int> levels = new Dictionary<string, int>();
 
@@ -37,6 +44,22 @@ namespace Underlab.Mining
         private void OnEnable() => GameEvents.UpgradePurchased += OnPurchased;
         private void OnDisable() => GameEvents.UpgradePurchased -= OnPurchased;
 
+        internal Underlab.Game.GameSaveData.Upgrade[] CaptureLevels()
+        {
+            var result = new Underlab.Game.GameSaveData.Upgrade[levels.Count];
+            int index = 0;
+            foreach (var entry in levels)
+                result[index++] = new Underlab.Game.GameSaveData.Upgrade { id = entry.Key, level = entry.Value };
+            return result;
+        }
+
+        internal void RestoreLevels(Underlab.Game.GameSaveData.Upgrade[] saved)
+        {
+            levels.Clear();
+            foreach (var entry in saved) levels[entry.id] = entry.level;
+            Apply();
+        }
+
         public int Level(string id) => levels.TryGetValue(id, out var l) ? l : 0;
 
         /// <summary>Cấp tối đa; -1 nếu id không thuộc phần đào.</summary>
@@ -50,6 +73,15 @@ namespace Underlab.Mining
 
         private void OnPurchased(string id)
         {
+            if (id == TeleporterId)
+            {
+                if (HasTeleporter) return;
+                levels[id] = 1; // lưu cùng các cấp khác => save/load giữ được
+                if (player != null)
+                    FloatingText.Spawn("TELEPORTER! Phím R để về base", player.transform.position + Vector3.up * 1.4f,
+                        new Color(0.5f, 1f, 1f), duration: 2f);
+                return;
+            }
             if (Table(id) == null) return; // không phải upgrade phần đào
             if (!CanUpgrade(id)) return;
             levels[id] = Level(id) + 1;
@@ -107,11 +139,39 @@ namespace Underlab.Mining
             }
         }
 
-#if UNITY_EDITOR
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             var k = Keyboard.current;
             if (k == null) return;
+            if (k.rKey.wasPressedThisFrame) TryTeleport();
+#if UNITY_EDITOR
+            DebugKeys(k);
+#endif
+        }
+
+        /// <summary>Teleporter: về base ngay, giữ quặng; có thời gian hồi và giới hạn tải.</summary>
+        private void TryTeleport()
+        {
+            if (!HasTeleporter || player == null || !player.enabled || Time.timeScale <= 0f) return;
+            if (!player.TryGetComponent<PlayerVitals>(out var vitals) || vitals.IsSafe) return;
+            string warning = null;
+            if (TeleportCooldown > 0f) warning = $"Teleporter đang hồi: {TeleportCooldown:0} giây";
+            else if (carrier != null && config != null && carrier.Load01 > config.teleportMaxLoad + 0.0001f)
+                warning = $"Túi quá nặng (tối đa {config.teleportMaxLoad * 100f:0}%)";
+            if (warning != null)
+            {
+                FloatingText.Spawn(warning, player.transform.position + Vector3.up * 1.4f, new Color(1f, 0.6f, 0.4f), duration: 1.4f);
+                return;
+            }
+            if (!vitals.TeleportHome()) return;
+            teleportReadyAt = Time.time + (config != null ? config.teleportCooldown : 60f);
+            FloatingText.Spawn("DỊCH CHUYỂN VỀ BASE", player.transform.position + Vector3.up * 1.4f, new Color(0.5f, 1f, 1f), duration: 1.4f);
+        }
+
+#if UNITY_EDITOR
+        private void DebugKeys(Keyboard k)
+        {
             if (k.f5Key.wasPressedThisFrame) GameEvents.RaiseUpgradePurchased(UpgradeIds.Drill);
             if (k.f6Key.wasPressedThisFrame) GameEvents.RaiseUpgradePurchased(UpgradeIds.Move);
             if (k.f7Key.wasPressedThisFrame) GameEvents.RaiseUpgradePurchased(UpgradeIds.Carry);

@@ -53,6 +53,35 @@ namespace Underlab.Mining
                 waitLeave = null;
         }
 
+        internal static Underlab.Game.GameSaveData.Drop[] Capture(UnityEngine.SceneManagement.Scene scene)
+        {
+            var drops = new List<Underlab.Game.GameSaveData.Drop>();
+            foreach (var ore in All)
+            {
+                if (!ore || ore.collected || ore.gameObject.scene != scene) continue;
+                drops.Add(new Underlab.Game.GameSaveData.Drop
+                {
+                    position = ore.transform.position,
+                    velocity = ore.GetComponent<Rigidbody2D>().linearVelocity,
+                    resource = ore.Type,
+                    amount = ore.Amount,
+                    pickupDelay = Mathf.Max(0f, ore.pickupAt - Time.time),
+                    leaveDistance = ore.waitLeave ? ore.leaveDistance : 0f
+                });
+            }
+            return drops.ToArray();
+        }
+
+        internal static void Restore(Underlab.Game.GameSaveData.Drop drop, Collider2D player)
+        {
+            var ore = Spawn(drop.resource, drop.amount, drop.position, player, 0f, drop.pickupDelay);
+            var body = ore.GetComponent<Rigidbody2D>();
+            body.linearVelocity = drop.velocity;
+            body.angularVelocity = 0f;
+            if (player && drop.leaveDistance > 0f)
+                ore.BlockUntilLeave(player.transform, drop.leaveDistance);
+        }
+
         public static string ItemArtId(ResourceType t)
         {
             switch (t)

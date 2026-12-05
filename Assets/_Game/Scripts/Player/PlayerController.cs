@@ -80,6 +80,7 @@ namespace Underlab.Player
 
         private void Update()
         {
+            if (Time.timeScale == 0f) { MoveInput = Vector2.zero; IsThrusting = false; return; }
             MoveInput = moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
             IsThrusting = jumpAction != null && jumpAction.IsPressed();
             if (MoveInput.x > 0.1f) Facing = 1;

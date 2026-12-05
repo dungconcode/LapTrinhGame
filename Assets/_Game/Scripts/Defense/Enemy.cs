@@ -12,7 +12,7 @@ namespace Underlab.Defense
         private DefenseConfig.EnemyStats stats;
         private ArtSprite art;
         private ArtSprite statusArt;
-        private float speedScale, attackClock, patternClock, chargeUntil;
+        private float healthScale = 1f, speedScale = 1f, attackClock, patternClock, chargeUntil;
         private float poisonUntil, burnUntil, iceUntil, poisonDps, burnDps, slow = 1;
         private int pattern;
         private float hurtUntil, flashUntil;
@@ -24,7 +24,8 @@ namespace Underlab.Defense
         public void Initialize(CombatPool owner, EnemyKind kind, float hpScale, float movementScale)
         {
             pool = owner; Kind = kind; stats = pool.config.Stats(kind);
-            Maximum = Health = stats.health * hpScale; speedScale = movementScale;
+            healthScale = hpScale; speedScale = movementScale;
+            Maximum = Health = stats.health * hpScale;
             attackClock = patternClock = chargeUntil = poisonUntil = burnUntil = iceUntil = 0;
             poisonDps = burnDps = 0; slow = 1; pattern = 0; hurtUntil = flashUntil = 0;
             art = GetComponent<ArtSprite>();
@@ -96,7 +97,7 @@ namespace Underlab.Defense
                     if (pattern == 1) pool.Shoot(transform.position + Vector3.up, aim - transform.position - Vector3.up, stats.damage, -1, true);
                     if (pattern == 2)
                         for (int i = 0; i < pool.config.bossSummonCount; i++)
-                            pool.Spawn(EnemyKind.Melee, transform.position + Vector3.right * i);
+                            pool.Spawn(EnemyKind.Melee, transform.position + Vector3.right * i, healthScale, speedScale);
                 }
             }
             float distance = Kind == EnemyKind.Flying ? delta.magnitude : Mathf.Abs(delta.x);

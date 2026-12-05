@@ -8,6 +8,7 @@ namespace Underlab.Mining
 {
     public enum TileKind { Empty, Surface, Layer1, Layer2, Layer3, Ore, Bedrock }
 
+    [Serializable]
     public struct TerrainCell
     {
         public TileKind kind;
@@ -31,7 +32,7 @@ namespace Underlab.Mining
     /// x chạy từ -width/2 tới width/2 - 1. Viền trái/phải/đáy là bedrock.
     /// Drill (A03) dùng: TryGetCell / Damage / OnCellDestroyed.
     /// </summary>
-    public class TerrainGenerator : MonoBehaviour
+    public partial class TerrainGenerator : MonoBehaviour
     {
         [SerializeField] private TerrainConfig config;
         [SerializeField] private Tilemap tilemap;
@@ -67,11 +68,23 @@ namespace Underlab.Mining
 
         private void Awake()
         {
+            if (gameObject.scene.path == Underlab.Game.SaveManager.GameplayScene)
+            {
+                var saved = Underlab.Game.SaveManager.PendingLoad;
+                if (saved != null && CanLoad(saved)) { LoadMapFromSave(saved); return; }
+                if (Underlab.Game.SaveManager.PendingNewGame) { GenerateNewMap(); return; }
+            }
             if (generateOnAwake) Generate();
         }
 
         [ContextMenu("Generate")]
-        public void Generate()
+        public void Generate() => Generate(config && config.seed != 0 ? config.seed : Environment.TickCount);
+
+        public void GenerateNewMap() => Generate(Guid.NewGuid().GetHashCode());
+
+        private int mapSeed;
+
+        private void Generate(int seed)
         {
             if (config == null || tilemap == null)
             {
@@ -79,7 +92,7 @@ namespace Underlab.Mining
                 return;
             }
 
-            int seed = config.seed != 0 ? config.seed : Environment.TickCount;
+            mapSeed = seed;
             rng = new System.Random(seed);
 
             // +2 cột viền, +1 hàng đáy
@@ -97,12 +110,75 @@ namespace Underlab.Mining
             CarveCaves();
             PlaceHardRock();
             PlaceGas();
+            ReinforceSurfaceBand(true);
             CarveBaseEntrance();
             PlaceIce(seed);
             PaintAll();
+            PaintCave(seed);
             BuildEntranceFloors();
 
             Debug.Log($"[Terrain] Sinh map {config.width}x{config.depth}, seed {seed}");
+        }
+
+        internal bool CanLoad(Underlab.Game.GameSaveData data) =>
+            config && tilemap && data.width == Width && data.depth == Depth;
+
+        public void LoadMapFromSave(Underlab.Game.GameSaveData data)
+        {
+            if (!Underlab.Game.SaveManager.IsValid(data) || !CanLoad(data))
+                throw new ArgumentException("Invalid terrain save", nameof(data));
+
+            mapSeed = data.seed;
+            cells = new TerrainCell[Width + 2, Depth + 1];
+            foreach (var cell in data.terrain)
+            {
+                int row = -cell.y - 1;
+                var tile = cell.tile;
+                if (tile.kind == TileKind.Ore && !AllowsOre(cell.x, row))
+                {
+                    var ground = BaseCell(row);
+                    ground.reinforced = tile.reinforced;
+                    ground.hp = Mathf.Min(ground.maxHp, tile.hp);
+                    tile = ground;
+                }
+                cells[cell.x - MinX + 1, row] = tile;
+            }
+            ReinforceSurfaceBand(false);
+            PaintAll();
+            PaintCave(mapSeed);
+            BuildEntranceFloors();
+        }
+
+        internal void CaptureMap(Underlab.Game.GameSaveData data)
+        {
+            data.width = Width;
+            data.depth = Depth;
+            data.seed = mapSeed;
+            data.terrain = new Underlab.Game.GameSaveData.Cell[cells.Length];
+            int index = 0;
+            for (int x = 0; x < cells.GetLength(0); x++)
+            for (int y = 0; y < cells.GetLength(1); y++)
+            {
+                var position = ToCell(x, y);
+                data.terrain[index++] = new Underlab.Game.GameSaveData.Cell
+                    { x = position.x, y = position.y, tile = cells[x, y] };
+            }
+        }
+
+        private void ReinforceSurfaceBand(bool newMap)
+        {
+            if (!config.carveBaseEntrance) return;
+            int bottom = Mathf.Min(Depth, Mathf.Max(1, config.entranceChamberDepth)
+                + Mathf.Max(1, config.entranceShaftDepth));
+            for (int row = 0; row < bottom; row++)
+            for (int x = 1; x <= Width; x++)
+            {
+                ref var cell = ref cells[x, row];
+                // Map mới: lấp hang ngẫu nhiên trước khi khoét giếng. Save cũ giữ lối đã đào.
+                if (!cell.IsSolid && !newMap) continue;
+                cell = BaseCell(row);
+                cell.reinforced = true;
+            }
         }
 
         private void CarveBaseEntrance()
@@ -208,6 +284,7 @@ namespace Underlab.Mining
             var before = c;
             c = Make(TileKind.Empty, 0);
             tilemap.SetTile(cell, null);
+            RevealMinedCell(cell);
             OnCellDestroyed?.Invoke(cell, before);
             return true;
         }
@@ -276,6 +353,20 @@ namespace Underlab.Mining
             }
         }
 
+        private bool AllowsOre(int worldX, int row)
+        {
+            if (row + 1 < config.minimumOreDepth) return false;
+            if (!config.carveBaseEntrance) return true;
+            int chamberDepth = Mathf.Max(1, config.entranceChamberDepth);
+            int bottom = chamberDepth + Mathf.Max(1, config.entranceShaftDepth);
+            if (row > bottom) return true;
+            // Chừa một ô quanh hai vách, vai buồng và ngay dưới đáy giếng.
+            int chamberWidth = Mathf.Max(2, config.entranceChamberWidth);
+            int width = row <= chamberDepth ? chamberWidth : Mathf.Clamp(config.entranceShaftWidth, 1, chamberWidth);
+            int left = config.entranceCenterX - width / 2;
+            return worldX < left - 1 || worldX > left + width;
+        }
+
         private void PlaceOres()
         {
             for (int r = 0; r < config.ores.Count; r++)
@@ -292,7 +383,7 @@ namespace Underlab.Mining
                     int x = ix, y = iy;
                     for (int s = 0; s < size; s++)
                     {
-                        if (x >= 1 && x <= config.width && y >= 1 && y < config.depth)
+                        if (x >= 1 && x <= config.width && y >= 1 && y < config.depth && AllowsOre(MinX + x - 1, y))
                         {
                             var ground = BaseCell(y);
                             int baseHp = ground.maxHp;
@@ -370,6 +461,7 @@ namespace Underlab.Mining
             bool CanPlace(Vector2Int point)
             {
                 if (point.x < 1 || point.x > config.width || point.y < firstRow || point.y > lastRow) return false;
+                if (!AllowsOre(MinX + point.x - 1, point.y)) return false;
                 var cell = cells[point.x, point.y];
                 return IsPlainRock(cell) && !cell.hardRock && !cell.gas;
             }

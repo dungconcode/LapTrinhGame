@@ -1,0 +1,329 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3c4cab367990494fa089ae0eb1df823, type: 3}
+  m_Name: UpgradeTree
+  m_EditorClassIdentifier: 
+  nodes:
+  - id: drill
+    displayName: Khoan
+    description: "T\u0103ng s\xE1t th\u01B0\u01A1ng m\u0169i khoan v\xE0 m\u1EDF
+      quy\u1EC1n \u0111\xE0o t\u1EA7ng s\xE2u h\u01A1n."
+    category: 0
+    icon: drill
+    repeatable: 0
+    statLabel: "S\xE1t th\u01B0\u01A1ng khoan"
+    baseStat: "\xD71"
+    levels:
+    - costs:
+      - resource: 0
+        amount: 8
+      stat: "\xD71,5"
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 16
+      stat: "\xD72,2"
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 30
+      stat: "\xD73"
+      placeholderPrice: 1
+    - costs:
+      - resource: 0
+        amount: 50
+      stat: "\xD74"
+      placeholderPrice: 1
+  - id: move
+    displayName: "Di chuy\u1EC3n"
+    description: "\u0110i v\xE0 bay nhanh h\u01A1n, v\u1EC1 base s\u1EDBm h\u01A1n."
+    category: 0
+    icon: boot
+    repeatable: 0
+    statLabel: "T\u1ED1c \u0111\u1ED9 di chuy\u1EC3n"
+    baseStat: "\xD71"
+    levels:
+    - costs:
+      - resource: 0
+        amount: 6
+      stat: "\xD71,15"
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 12
+      stat: "\xD71,3"
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 22
+      stat: "\xD71,45"
+      placeholderPrice: 1
+    - costs:
+      - resource: 0
+        amount: 36
+      stat: "\xD71,6"
+      placeholderPrice: 1
+  - id: oxygen
+    displayName: "B\xECnh oxy"
+    description: "T\u0103ng dung t\xEDch b\xECnh, \u1EDF d\u01B0\u1EDBi l\xF2ng \u0111\u1EA5t
+      l\xE2u h\u01A1n."
+    category: 0
+    icon: oxygen
+    repeatable: 0
+    statLabel: "Dung t\xEDch oxy"
+    baseStat: 100
+    levels:
+    - costs:
+      - resource: 0
+        amount: 6
+      stat: 140
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 14
+      stat: 190
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 28
+      stat: 250
+      placeholderPrice: 1
+    - costs:
+      - resource: 0
+        amount: 45
+      stat: 320
+      placeholderPrice: 1
+  - id: carry
+    displayName: "S\u1EE9c mang"
+    description: "T\xFAi ch\u1EE9a \u0111\u01B0\u1EE3c nhi\u1EC1u kh\u1ED1i l\u01B0\u1EE3ng
+      h\u01A1n v\xE0 \u0111\u1EE1 ch\u1EADm khi mang n\u1EB7ng."
+    category: 0
+    icon: pack
+    repeatable: 0
+    statLabel: "S\u1EE9c ch\u1EE9a t\xFAi"
+    baseStat: 30
+    levels:
+    - costs:
+      - resource: 0
+        amount: 8
+      stat: 42
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 16
+      stat: 54
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 30
+      stat: 69
+      placeholderPrice: 1
+    - costs:
+      - resource: 0
+        amount: 50
+      stat: 90
+      placeholderPrice: 1
+  - id: base_hp
+    displayName: "T\u0103ng m\xE1u"
+    description: "T\u0103ng m\xE1u t\u1ED1i \u0111a c\u1EE7a c\u0103n c\u1EE9, h\u1ED3i
+      lu\xF4n ph\u1EA7n t\u0103ng th\xEAm."
+    category: 1
+    icon: shield
+    repeatable: 0
+    statLabel: "M\xE1u c\u0103n c\u1EE9"
+    baseStat: 500
+    levels:
+    - costs:
+      - resource: 0
+        amount: 10
+      stat: 600
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 20
+      stat: 700
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 35
+      stat: 800
+      placeholderPrice: 1
+    - costs:
+      - resource: 0
+        amount: 55
+      stat: 900
+      placeholderPrice: 1
+  - id: repair
+    displayName: "S\u1EEDa c\u0103n c\u1EE9"
+    description: "H\u1ED3i m\xE1u c\u0103n c\u1EE9. Mua \u0111\u01B0\u1EE3c nhi\u1EC1u
+      l\u1EA7n khi c\u0103n c\u1EE9 ch\u01B0a \u0111\u1EA7y m\xE1u."
+    category: 1
+    icon: wrench
+    repeatable: 1
+    statLabel: "H\u1ED3i m\xE1u"
+    baseStat: 
+    levels:
+    - costs:
+      - resource: 0
+        amount: 8
+      stat: "+20% m\xE1u"
+      placeholderPrice: 0
+  - id: turret_damage
+    displayName: "S\xE1t th\u01B0\u01A1ng"
+    description: "M\u1ECDi lo\u1EA1i \u0111\u1EA1n c\u1EE7a ph\xE1o g\xE2y th\xEAm
+      s\xE1t th\u01B0\u01A1ng."
+    category: 2
+    icon: burst
+    repeatable: 0
+    statLabel: "S\xE1t th\u01B0\u01A1ng \u0111\u1EA1n"
+    baseStat: +0%
+    levels:
+    - costs:
+      - resource: 0
+        amount: 8
+      stat: +25%
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 16
+      stat: +50%
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 28
+      stat: +75%
+      placeholderPrice: 1
+    - costs:
+      - resource: 0
+        amount: 45
+      stat: +100%
+      placeholderPrice: 1
+  - id: turret_firerate
+    displayName: "T\u1ED1c \u0111\u1ED9 b\u1EAFn"
+    description: "R\xFAt ng\u1EAFn nh\u1ECBp b\u1EAFn c\u1EE7a ph\xE1o, k\u1EC3 c\u1EA3
+      khi ph\xE1o t\u1EF1 b\u1EAFn."
+    category: 2
+    icon: bolt
+    repeatable: 0
+    statLabel: "Nh\u1ECBp b\u1EAFn"
+    baseStat: "0,30 gi\xE2y"
+    levels:
+    - costs:
+      - resource: 0
+        amount: 8
+      stat: "0,27 gi\xE2y"
+      placeholderPrice: 1
+    - costs:
+      - resource: 0
+        amount: 16
+      stat: "0,24 gi\xE2y"
+      placeholderPrice: 1
+    - costs:
+      - resource: 0
+        amount: 28
+      stat: "0,21 gi\xE2y"
+      placeholderPrice: 1
+    - costs:
+      - resource: 0
+        amount: 45
+      stat: "0,18 gi\xE2y"
+      placeholderPrice: 1
+  - id: turret_rotate
+    displayName: "T\u1ED1c \u0111\u1ED9 xoay"
+    description: "N\xF2ng ph\xE1o xoay nhanh h\u01A1n, d\u1EC5 theo k\u1ECBp qu\xE1i
+      bay."
+    category: 2
+    icon: rotate
+    repeatable: 0
+    statLabel: "T\u1ED1c \u0111\u1ED9 xoay"
+    baseStat: "180\xB0/gi\xE2y"
+    levels:
+    - costs:
+      - resource: 0
+        amount: 6
+      stat: "216\xB0/gi\xE2y"
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 12
+      stat: "252\xB0/gi\xE2y"
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 22
+      stat: "288\xB0/gi\xE2y"
+      placeholderPrice: 1
+    - costs:
+      - resource: 0
+        amount: 35
+      stat: "324\xB0/gi\xE2y"
+      placeholderPrice: 1
+  - id: autofire
+    displayName: "T\u1EF1 \u0111\u1ED9ng b\u1EAFn"
+    description: "Ph\xE1o t\u1EF1 b\u1EAFn qu\xE1i g\u1EA7n nh\u1EA5t b\u1EB1ng lo\u1EA1i
+      \u0111\u1EA1n \u0111ang ch\u1ECDn khi b\u1EA1n kh\xF4ng ng\u1ED3i m\xE1y t\xEDnh."
+    category: 3
+    icon: radar
+    repeatable: 0
+    statLabel: "Ph\xE1o t\u1EF1 b\u1EAFn"
+    baseStat: "Kh\xF4ng"
+    levels:
+    - costs:
+      - resource: 0
+        amount: 20
+      stat: "C\xF3"
+      placeholderPrice: 0
+  - id: blast
+    displayName: "Bom ph\xE1 \u0111\xE1"
+    description: "Th\xEAm 1 qu\u1EA3 bom (ph\xEDm C d\u01B0\u1EDBi l\xF2ng \u0111\u1EA5t).
+      Ph\xE1 c\u1EA3 \u0111\xE1 v\u01B0\u1EE3t c\u1EA5p khoan."
+    category: 3
+    icon: bomb
+    repeatable: 1
+    statLabel: Bom
+    baseStat: 
+    levels:
+    - costs:
+      - resource: 0
+        amount: 6
+      stat: "+1 qu\u1EA3"
+      placeholderPrice: 0
+  - id: teleporter
+    displayName: "D\u1ECBch chuy\u1EC3n"
+    description: "Ph\xEDm R: d\u1ECBch chuy\u1EC3n v\u1EC1 base. H\u1ED3i 60 gi\xE2y,
+      kh\xF4ng mang qu\xE1 n\u1EEDa t\xFAi."
+    category: 3
+    icon: portal
+    repeatable: 0
+    statLabel: Teleporter
+    baseStat: "Kh\xF4ng"
+    levels:
+    - costs:
+      - resource: 0
+        amount: 40
+      stat: "C\xF3"
+      placeholderPrice: 1
+  - id: lift
+    displayName: "Thang m\xE1y"
+    description: "\u0110\u1EB7t tr\u1EA1m d\u01B0\u1EDBi \u0111\u1EA5t (ph\xEDm E)
+      \u0111\u1EC3 g\u1EEDi qu\u1EB7ng l\xEAn kho."
+    category: 3
+    icon: lift
+    repeatable: 0
+    statLabel: "Thang m\xE1y"
+    baseStat: "Kh\xF4ng"
+    levels:
+    - costs:
+      - resource: 0
+        amount: 30
+      stat: "C\xF3"
+      placeholderPrice: 0

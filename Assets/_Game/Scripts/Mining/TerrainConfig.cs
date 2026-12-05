@@ -16,6 +16,7 @@ namespace Underlab.Mining
             public ResourceType type;
             public TileBase tile;
             public TileBase[] tileVariants = Array.Empty<TileBase>();
+            public TileBase overlayTile;
             [Tooltip("Độ sâu (số ô) bắt đầu xuất hiện")] public int minDepth = 3;
             [Tooltip("Độ sâu (số ô) ngừng xuất hiện")] public int maxDepth = 999;
             [Tooltip("Xác suất 1 ô bắt đầu 1 mạch quặng")] [Range(0f, 0.2f)] public float veinChance = 0.02f;
@@ -75,8 +76,18 @@ namespace Underlab.Mining
         public TileBase[] hardRockTiles = new TileBase[3];
         [Tooltip("Túi khí theo tầng 1-2-3 (tầng 1 không dùng). Trống = giấu hẳn, nhìn như đất thường")]
         public TileBase[] gasTiles = new TileBase[3];
+        [Header("Viền hang")]
+        [Tooltip("Chỉ số là tổng hướng mở: Bắc 1 / Đông 2 / Nam 4 / Tây 8.")]
+        public TileBase[] caveEdges = new TileBase[16];
+        public TileBase[] northEdgeVariants = Array.Empty<TileBase>();
+        public TileBase northEdgeWithCorners;
+        public TileBase innerCornerNorthWest;
+        public TileBase innerCornerSouthWest;
+        public TileBase fourInnerCorners;
 
         [Header("Quặng")]
+        [Min(1), Tooltip("Độ sâu tối thiểu của từng ô quặng, tính hàng dưới mặt đất là 1.")]
+        public int minimumOreDepth = 6;
         public List<OreRule> ores = new List<OreRule>();
 
         [Header("Hang trống ngẫu nhiên")]

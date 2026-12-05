@@ -26,6 +26,15 @@ namespace Underlab.Defense
             return true;
         }
 
+        internal int[] CaptureBalances() => (int[])balances.Clone();
+
+        internal void RestoreBalances(int[] counts)
+        {
+            Array.Copy(counts, balances, balances.Length);
+            foreach (ResourceType type in Enum.GetValues(typeof(ResourceType)))
+                GameEvents.RaiseBankChanged(type, Balance(type));
+        }
+
         internal bool TrySpendBatch(IReadOnlyDictionary<ResourceType, int> costs, Action commitBeforeNotifications)
         {
             foreach (var cost in costs)

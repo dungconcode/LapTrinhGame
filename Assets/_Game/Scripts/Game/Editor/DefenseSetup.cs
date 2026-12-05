@@ -18,13 +18,13 @@ namespace Underlab.Game.EditorTools
         [MenuItem("Underlab/Defense/Build Sandbox_B")]
         public static void Sandbox() => Build("Assets/_Game/Scenes/Sandbox_B.unity");
         [MenuItem("Underlab/Defense/Build Integrated Game")]
-        public static void Integrated() => Build("Assets/_Game/Scenes/Game.unity");
+        public static void Integrated() => Build(SaveManager.GameplayScene);
         [MenuItem("Underlab/Defense/Bind Turret Players")]
         public static void BindTurretPlayers()
         {
             if (EditorApplication.isPlaying) throw new System.InvalidOperationException("Stop Play Mode trước khi gán player.");
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            foreach (string path in new[] { "Assets/_Game/Scenes/Sandbox_B.unity", "Assets/_Game/Scenes/Game.unity" })
+            foreach (string path in new[] { "Assets/_Game/Scenes/Sandbox_B.unity", SaveManager.GameplayScene })
             {
                 if (!File.Exists(path)) continue;
                 var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
@@ -77,20 +77,7 @@ namespace Underlab.Game.EditorTools
                     };
                 EditorUtility.SetDirty(waves);
             }
-            string[] ids = { "drill", "move", "carry", "jetpack", "lift", "blast", "turret_damage", "turret_rotate", "base_hp", "repair", "oxygen" };
-            string[] names = { "Khoan", "Di chuyển", "Sức mang", "Jetpack", "Thang máy", "Bom phá đá", "Sát thương pháo", "Xoay pháo", "Máu base", "Sửa base", "Bình oxy" };
-            var defs = new UpgradeDef[ids.Length];
-            for (int i = 0; i < ids.Length; i++)
-            {
-                bool exists = File.Exists(Data + ids[i] + ".asset");
-                defs[i] = Config<UpgradeDef>(ids[i]);
-                if (exists) continue;
-                defs[i].id = ids[i]; defs[i].displayName = names[i];
-                if (i < 4) defs[i].ironCosts = new[] { 5, 10, 20, 35 };
-                if (ids[i] == "lift") defs[i].ironCosts = new[] { 20 };
-                if (ids[i] == "blast" || ids[i] == "repair") { defs[i].ironCosts = new[] { 5 }; defs[i].repeatable = true; }
-                EditorUtility.SetDirty(defs[i]);
-            }
+            var tree = Config<UpgradeTreeConfig>("UpgradeTree");
             var rootB = new GameObject("[Defense]");
             var baseGo = scene.GetRootGameObjects().First(go => go.GetComponent<DepositZone>());
             baseGo.name = "Base"; baseGo.transform.SetParent(rootB.transform);
@@ -105,7 +92,7 @@ namespace Underlab.Game.EditorTools
             var audioFx = rootB.AddComponent<DefenseAudio>(); audioFx.config = Config<DefenseAudioConfig>("DefenseAudioConfig"); pool.audioFx = audioFx;
             var spawner = rootB.AddComponent<WaveSpawner>(); spawner.config = waves; spawner.pool = pool;
             var game = rootB.AddComponent<GameManager>(); game.config = waves; game.baseHealth = health; game.spawner = spawner;
-            var shop = rootB.AddComponent<DefenseShop>(); shop.bank = bank; shop.baseHealth = health; shop.upgrades = defs;
+            var shop = rootB.AddComponent<DefenseShop>(); shop.bank = bank; shop.baseHealth = health; shop.tree = tree;
             var body = Visual("Turret", "bld_turret_body", rootB.transform, new Vector3(0, 2, 0));
             var barrel = Visual("Barrel", "bld_turret_barrel", body.transform, Vector3.up * .4f);
             var muzzle = new GameObject("Muzzle"); muzzle.transform.SetParent(barrel.transform); muzzle.transform.localPosition = Vector3.right * 1.5f;
@@ -123,7 +110,13 @@ namespace Underlab.Game.EditorTools
             PrefabUtility.RecordPrefabInstancePropertyModifications(turret);
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, destination);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(destination, true) };
+            if (destination == SaveManager.GameplayScene)
+                EditorBuildSettings.scenes = new[]
+                {
+                    new EditorBuildSettingsScene(SaveManager.MenuScene, true),
+                    new EditorBuildSettingsScene(SaveManager.IntroScene, true),
+                    new EditorBuildSettingsScene(SaveManager.GameplayScene, true)
+                };
             Debug.Log("[Defense] Đã dựng " + destination + " — Play để chạy 10 wave.");
         }
         private static GameObject Visual(string name, string id, Transform parent, Vector3 position)
@@ -137,7 +130,7 @@ namespace Underlab.Game.EditorTools
         public static void StripPreviewSprites()
         {
             // ArtSprite ExecuteAlways gán hình xem trước; không lưu cache PNG vào bản bàn giao.
-            foreach (string path in new[] { "Assets/_Game/Scenes/Sandbox_B.unity", "Assets/_Game/Scenes/Game.unity", "Assets/_Game/Prefabs/Defense/DefenseRoot.prefab" })
+            foreach (string path in new[] { "Assets/_Game/Scenes/Sandbox_B.unity", SaveManager.GameplayScene, "Assets/_Game/Prefabs/Defense/DefenseRoot.prefab" })
                 if (File.Exists(path)) File.WriteAllText(path, Regex.Replace(File.ReadAllText(path), @"(?m)^  m_Sprite: .+\r?$", "  m_Sprite: {fileID: 0}"));
         }
     }

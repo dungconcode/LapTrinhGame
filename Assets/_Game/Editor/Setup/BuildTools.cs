@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Text;
+using Underlab.Game;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -9,7 +10,7 @@ namespace Underlab.EditorTools
 {
     /// <summary>
     /// Build Windows 1 nút. Kết quả: Builds/Windows/Underlab.exe, báo cáo: Logs/BuildReport.txt.
-    /// Scene lấy từ Build Settings (Game.unity phải đứng đầu).
+    /// Scene lấy từ Build Settings (Main_Menu đứng đầu, có Main_Scene).
     /// </summary>
     public static class BuildTools
     {
@@ -26,9 +27,10 @@ namespace Underlab.EditorTools
         {
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             var sb = new StringBuilder();
-            if (scenes.Length == 0 || !scenes[0].EndsWith("Game.unity"))
+            if (scenes.Length < 3 || scenes[0] != SaveManager.MenuScene ||
+                !scenes.Contains(SaveManager.IntroScene) || !scenes.Contains(SaveManager.GameplayScene))
             {
-                sb.AppendLine("FAIL: Build Settings phải có Assets/_Game/Scenes/Game.unity ở vị trí đầu.");
+                sb.AppendLine("FAIL: Build Settings phải mở Main_Menu đầu tiên và bật IntroScene cùng Main_Scene.");
                 Write(sb);
                 return;
             }

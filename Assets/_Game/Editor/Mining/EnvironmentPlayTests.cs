@@ -54,13 +54,13 @@ namespace Underlab.EditorTools.Mining
             Check(Mathf.Approximately(player.SpeedMultiplier, 1f), "túi rỗng: tốc độ x1");
             carrier.Add(ResourceType.Iron, 5);      // 15
             Check(Mathf.Approximately(carrier.Weight, 15f), $"5 sắt = 15 (được {carrier.Weight})");
-            Check(Mathf.Approximately(player.SpeedMultiplier, 1f - 15f / carrier.MaxWeight * 0.5f), $"5 sắt: tốc độ x{player.SpeedMultiplier:0.###}");
+            Check(Mathf.Approximately(player.SpeedMultiplier, 1f - 15f / carrier.MaxWeight * carrier.Config.loadSlowFactor), $"5 sắt: tốc độ x{player.SpeedMultiplier:0.###}");
             carrier.Add(ResourceType.Sulfur, 1);
             carrier.Add(ResourceType.Magnesium, 1);
             carrier.Add(ResourceType.KCl, 1);
             Check(Mathf.Approximately(carrier.Weight, 20f), $"+ S 2 + Mg 2 + KCl 1 = 20 (được {carrier.Weight})");
             carrier.Add(ResourceType.Iron, 100);
-            Check(carrier.IsFull && Mathf.Approximately(player.SpeedMultiplier, 0.5f), $"túi đầy: tốc độ x{player.SpeedMultiplier:0.###}");
+            Check(carrier.IsFull && Mathf.Approximately(player.SpeedMultiplier, 1f - carrier.Config.loadSlowFactor), $"túi đầy: tốc độ x{player.SpeedMultiplier:0.###}");
             carrier.TakeAll();
 
             // ---------- 2) Bản đồ
@@ -130,7 +130,7 @@ namespace Underlab.EditorTools.Mining
                 Check(carrier.Get(ResourceType.Ice) == 1, "nhặt Băng vào Carrier");
                 carrier.Add(ResourceType.Ice, 4);
                 Check(Mathf.Approximately(carrier.Weight, 5f) &&
-                      Mathf.Approximately(player.SpeedMultiplier, 1f - 5f / carrier.MaxWeight * 0.5f),
+                      Mathf.Approximately(player.SpeedMultiplier, 1f - 5f / carrier.MaxWeight * carrier.Config.loadSlowFactor),
                     "5 Băng = 5 tải và giảm tốc theo công thức chung");
 
                 if (bank && deposit)

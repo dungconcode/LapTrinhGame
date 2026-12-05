@@ -1,6 +1,6 @@
 # Dev B — bàn giao bản greybox
 
-Mở `Assets/_Game/Scenes/Game.unity`, Play, chọn **BẮT ĐẦU**. `Sandbox_B.unity` là scene test riêng. Hai scene dùng `Prefabs/Defense/DefenseRoot.prefab`; không có DebugWaveClock. Mining A01–A13 được ghép từ `origin/a/week2-mining`.
+Mở `Assets/_Game/Scenes/Main_Menu.unity`, Play, chọn **BẮT ĐẦU** hoặc **CHƠI TIẾP** để vào `Main_Scene.unity`. `Sandbox_B.unity` là scene test riêng. Scene gameplay và sandbox dùng `Prefabs/Defense/DefenseRoot.prefab`.
 
 ## Chức năng
 
@@ -19,7 +19,7 @@ Mở `Assets/_Game/Scenes/Game.unity`, Play, chọn **BẮT ĐẦU**. `Sandbox_B
 ## Dựng lại và kiểm tra
 
 - `Underlab/Defense/Build Sandbox_B`: dựng scene test từ Sandbox_A, không ghi lại scene A.
-- `Underlab/Defense/Build Integrated Game`: dựng lại Game từ bản bàn giao A; chỉ chạy khi đang giữ token Game.unity. Lệnh cập nhật Build Settings.
+- `Underlab/Defense/Build Integrated Game` dựng lại `Main_Scene` từ bản bàn giao A. Chỉ chạy khi đang giữ token của scene gameplay. Lệnh cập nhật thứ tự hai scene trong Build Settings.
 - `Underlab/Defense/Verify Play Mode`: chạy smoke test trên scene vừa dựng; kết quả ở `Logs/DefenseVerification.txt`.
 - Batch entry point: `Underlab.Game.EditorTools.DefenseVerification.Batch` (không truyền `-quit`; runner tự thoát sau khi kiểm tra).
 

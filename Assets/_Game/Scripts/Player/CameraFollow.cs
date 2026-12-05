@@ -14,15 +14,18 @@ namespace Underlab.Player
         [SerializeField, Min(0f)] private float smoothTime = 0.15f;
         [Tooltip("Cho camera nhìn lên trời bao nhiêu ô phía trên mặt đất")]
         [SerializeField] private float skyMargin = 6f;
+        [SerializeField] private float combatCameraY = 9f;
+        [SerializeField, Min(0f)] private float verticalSmoothTime = 0.25f;
 
         private Camera cam;
-        private Vector3 velocity;
+        private float horizontalVelocity, verticalVelocity;
 
         public Transform Target { get => target; set => target = value; }
 
         private Vector3 basePos;
         private float shakeAmp, shakeTime, shakeDuration;
         private int lastBaseHp = -1;
+        private bool defensePhase;
 
         private void Awake()
         {
@@ -30,13 +33,20 @@ namespace Underlab.Player
             basePos = transform.position;
         }
 
-        private void OnEnable() => GameEvents.BaseHpChanged += OnBaseHpChanged;
+        private void OnEnable()
+        {
+            GameEvents.BaseHpChanged += OnBaseHpChanged;
+            GameEvents.PhaseChanged += OnPhaseChanged;
+        }
 
         private void OnDisable()
         {
             GameEvents.BaseHpChanged -= OnBaseHpChanged;
+            GameEvents.PhaseChanged -= OnPhaseChanged;
             lastBaseHp = -1;
         }
+
+        private void OnPhaseChanged(GamePhase phase) => defensePhase = phase == GamePhase.Defense;
 
         private void OnBaseHpChanged(int current, int maximum)
         {
@@ -60,8 +70,19 @@ namespace Underlab.Player
             var desired = (Vector3)((Vector2)target.position + offset);
             bool surfaceView = !target.gameObject.activeInHierarchy;
             if (surfaceView) desired.y += 2f;
-            desired.z = transform.position.z;
-            basePos = Clamp(Vector3.SmoothDamp(basePos, desired, ref velocity, smoothTime), surfaceView);
+            // Kẹp đích trước khi làm mượt để camera không bị kéo giật theo biên map khi đổi zoom.
+            desired = Clamp(desired, surfaceView);
+            float desiredY = surfaceView && defensePhase ? combatCameraY : desired.y;
+            float cameraY = Mathf.SmoothDamp(basePos.y, desiredY, ref verticalVelocity,
+                verticalSmoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
+            if (Mathf.Abs(cameraY - desiredY) < 0.001f)
+            {
+                cameraY = desiredY;
+                verticalVelocity = 0f;
+            }
+            basePos.x = Mathf.SmoothDamp(basePos.x, desired.x, ref horizontalVelocity, smoothTime);
+            basePos.y = cameraY;
+            basePos.z = transform.position.z;
 
             var shake = Vector3.zero;
             if (shakeTime > 0f)

@@ -6,7 +6,13 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/_Game/Scenes/Game.unity
+    path: Assets/_Game/Scenes/Main_Menu.unity
+    guid: 8ee16d54bb503db40be05995b8007fd1
+  - enabled: 1
+    path: Assets/_Game/Scenes/IntroScene.unity
+    guid: 28f946f3385f34a40be733aeb73f0960
+  - enabled: 1
+    path: Assets/_Game/Scenes/Main_Scene.unity
     guid: e7a4f837e9d5f6e49823253f7d1d70e7
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

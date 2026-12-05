@@ -234,7 +234,7 @@ namespace Underlab.Game.EditorTools
                     turret.playerRoot.transform.position = playerPosition;
                     float miningZoom = turret.aimCamera.orthographicSize;
                     Check(turret.TryMount() && turret.IsMounted && !turret.playerRoot.activeSelf, "Boarding did not hide player");
-                    Check(turret.aimCamera.orthographicSize == turret.pool.config.combatCameraSize, "Combat camera did not zoom");
+                    Check(turret.aimCamera.orthographicSize == miningZoom, "Boarding before a wave changed the camera zoom");
                     Check(!turret.TryMount(), "Boarding accepted while already mounted");
                     turret.Dismount();
                     Check(turret.aimCamera.orthographicSize == miningZoom, "Combat camera did not restore zoom");
@@ -245,7 +245,7 @@ namespace Underlab.Game.EditorTools
                     GameEvents.RaiseResourcesDeposited(ResourceType.Iron, 1000);
                     Check(shop.bank.Balance(ResourceType.Iron) == 1000, "Deposits not received");
                     Check(!shop.bank.Spend(ResourceType.Iron, -1), "Negative spend accepted");
-                    var drill = Array.Find(shop.upgrades, x => x.id == UpgradeIds.Drill);
+                    var drill = shop.Tree.Find(UpgradeIds.Drill);
                     Check(shop.Buy(drill), "Mining upgrade purchase failed");
                     Check(Underlab.Mining.MiningUpgrades.Instance.Level(UpgradeIds.Drill) == 1, "Mining did not receive upgrade event");
                     while (shop.CanBuy(drill)) Check(shop.Buy(drill), "Upgrade cap loop failed");
@@ -297,8 +297,11 @@ namespace Underlab.Game.EditorTools
                     }
                     Check(game.baseHealth.Current < initialBaseHealth, "Ranged projectile hit failed");
                     game.spawner.pool.Clear(); game.baseHealth.Restore(); hostileVerified = true;
-                    Check(UnityEngine.Object.FindFirstObjectByType<Turret>().TryMount(), "Could not board before defense wave");
+                    var turret = UnityEngine.Object.FindFirstObjectByType<Turret>();
+                    Check(turret.TryMount(), "Could not board before defense wave");
+                    float normalSize = turret.aimCamera.orthographicSize;
                     game.BeginWave();
+                    Check(turret.aimCamera.orthographicSize == normalSize, "Combat camera snapped at wave start");
                 }
                 foreach (var enemy in game.spawner.pool.Enemies)
                     if (enemy.gameObject.activeSelf) enemy.Hit(float.MaxValue);

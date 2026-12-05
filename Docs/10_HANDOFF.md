@@ -1,5 +1,7 @@
 # BÀN GIAO — 23/11/2026
 
+> **Cập nhật scene:** Mở `Main_Menu.unity` để vào menu. Gameplay nằm trong `Main_Scene.unity`, tên cũ là `Game.unity` trong các ghi chú lịch sử bên dưới.
+
 > Người code chính tạm dừng; bạn tiếp quản **toàn bộ code**. Đọc file này trước, rồi [09_EXPANSION_PLAN.md](09_EXPANSION_PLAN.md) (thiết kế chi tiết) và [../AGENTS.md](../AGENTS.md) (quy ước — Codex tự đọc).
 > **Hạn: art freeze 9/12 · nộp bản build 11/12.**
 

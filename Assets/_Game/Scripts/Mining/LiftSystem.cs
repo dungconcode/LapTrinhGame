@@ -56,6 +56,7 @@ namespace Underlab.Mining
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
 #if UNITY_EDITOR
             if (Keyboard.current != null && Keyboard.current.f9Key.wasPressedThisFrame)
                 GameEvents.RaiseUpgradePurchased(UpgradeIds.Lift);
@@ -113,8 +114,26 @@ namespace Underlab.Mining
             Say("Đã đặt thang máy", new Color(0.6f, 1f, 1f));
         }
 
+        private readonly List<Dictionary<ResourceType, int>> inTransit = new List<Dictionary<ResourceType, int>>();
+
+        internal void IncludeTransitInSave(int[] bank)
+        {
+            foreach (var load in inTransit)
+                foreach (var entry in load)
+                    bank[(int)GameEvents.DepositedResource(entry.Key)] += entry.Value;
+        }
+
+        internal Vector2 StationPosition => station ? (Vector2)station.transform.position : Vector2.zero;
+
+        internal void RestoreStation(bool isUnlocked, bool placed, Vector2 position)
+        {
+            unlocked = isUnlocked;
+            if (placed) PlaceStation(position);
+        }
+
         private IEnumerator SendCart(Dictionary<ResourceType, int> load)
         {
+            inTransit.Add(load);
             var cart = new GameObject("LiftCart");
             cart.transform.position = station.transform.position;
             var sr = cart.AddComponent<SpriteRenderer>();
@@ -127,6 +146,7 @@ namespace Underlab.Mining
                 yield return null;
             }
 
+            inTransit.Remove(load);
             var top = new Vector3(cart.transform.position.x, 0.5f, 0f);
             ArtFx.Spawn("fx_deposit", top, 25);
             int line = 0;

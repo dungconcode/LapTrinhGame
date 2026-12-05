@@ -3,6 +3,7 @@
 | File | Cho ai | Nội dung |
 |---|---|---|
 | [10_HANDOFF.md](10_HANDOFF.md) | **người code tiếp — ĐỌC ĐẦU TIÊN** | Trạng thái hiện tại, kế hoạch sắp tới theo ưu tiên, menu/tool/test, lưu ý dễ vấp |
+| [12_AI_PROJECT_GUIDE.md](12_AI_PROJECT_GUIDE.md) | AI coding agent và dev mới | Thứ tự đọc theo task, luồng runtime, cách truy reference Unity và chọn bài kiểm tra |
 | [11_GEMINI_OXY_DAT_CUNG.md](11_GEMINI_OXY_DAT_CUNG.md) | người gen ảnh | Prompt Gemini: oxy, đất cứng, vết nứt, cách vỡ, khí độc |
 | [01_ROADMAP.md](01_ROADMAP.md) | 2 dev | 4 tuần, milestone, task ID chia Dev A / Dev B, phụ thuộc, scope |
 | [02_ASSET_PIPELINE.md](02_ASSET_PIPELINE.md) | 2 dev | Hệ thống asset 3 tầng (placeholder → AI → final), manifest, cách code dùng, cách thay art |
@@ -17,8 +18,8 @@
 | [../Assets/_Game/Art/asset_manifest.csv](../Assets/_Game/Art/asset_manifest.csv) | tất cả | Danh sách ~110 asset + trạng thái (import vào Google Sheets để share nhóm art) |
 | [../Tools/ai_sheet.py](../Tools/ai_sheet.py) | 2 dev | Ảnh AI → PNG chuẩn (xoá nền, cắt grid, căn pivot) |
 
-## Bắt đầu ngay (ngày 1)
-1. Đọc ROADMAP §2 (Tuần 0) — làm cùng nhau C00–C05.
-2. Unity → menu **Underlab ▸ Art ▸ Generate Missing Placeholders**.
-3. Mỗi người tạo nhánh task đầu tiên (`a/A01-player`, `b/B01-gamemanager`) và code bằng placeholder.
-4. Song song, gen asset P0 theo `04_AI_PROMPTS.md`.
+## Vào dự án đang phát triển
+
+1. Đọc [handoff](10_HANDOFF.md), [luật sửa repo](../AGENTS.md) và [bản đồ đọc theo task](12_AI_PROJECT_GUIDE.md#đọc-theo-task).
+2. Mở Unity 6000.0.44f1, chọn `Assets/_Game/Scenes/Main_Menu.unity`, bấm Play rồi chọn **BẮT ĐẦU** hoặc **CHƠI TIẾP**. Gameplay nằm trong `Main_Scene.unity`. Dùng sandbox tương ứng khi cần cô lập Mining hoặc Defense.
+3. Tra [roadmap](01_ROADMAP.md) khi cần task ID và [workflow Git](05_GIT_WORKFLOW.md) khi cần xác định ownership.

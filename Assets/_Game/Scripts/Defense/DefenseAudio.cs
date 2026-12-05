@@ -21,6 +21,7 @@ namespace Underlab.Defense
         private void OnEnable() { GameEvents.PhaseChanged += Phase; GameEvents.WaveWarning += Warn; }
         private void OnDisable() { GameEvents.PhaseChanged -= Phase; GameEvents.WaveWarning -= Warn; AudioListener.pause = false; }
         private void Warn(int wave) => effects.PlayOneShot(warning);
+        private void Update() => music.volume = config.musicVolume * Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.music", 9) / 10f);
         private void Phase(GamePhase phase)
         {
             music.Stop();

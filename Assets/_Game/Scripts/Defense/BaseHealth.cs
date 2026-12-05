@@ -54,7 +54,16 @@ namespace Underlab.Defense
             Publish();
         }
         public void Repair() { if (Current <= 0) return; Current = Mathf.Min(Maximum, Current + config.repairAmount); Publish(); }
+        public int UpgradeRepairAmount => Mathf.CeilToInt(Maximum * config.upgradeRepairFraction);
+        public void RepairUpgrade() { if (Current <= 0) return; Current = Mathf.Min(Maximum, Current + UpgradeRepairAmount); Publish(); }
         public void Upgrade() { Maximum += config.baseHealthBonus; Current += config.baseHealthBonus; Publish(); }
+        internal void RestoreHealth(int current, int maximum)
+        {
+            Maximum = maximum;
+            Current = current;
+            Publish();
+        }
+
         public void Restore() { Current = Maximum; Publish(); }
         private void Publish()
         {

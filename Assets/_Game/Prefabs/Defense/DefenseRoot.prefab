@@ -508,18 +508,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bank: {fileID: 1385084167300765459}
   baseHealth: {fileID: 8161636519659349199}
-  upgrades:
-  - {fileID: 11400000, guid: f35f55ae8ef4a6d4683d4568d1b52bb4, type: 2}
-  - {fileID: 11400000, guid: 142967d07f33167438c364518a1e558b, type: 2}
-  - {fileID: 11400000, guid: ed38ce960643bf44580bb7b75495e06a, type: 2}
-  - {fileID: 11400000, guid: d30aba0f1b7138a45b5c3223fdde8caf, type: 2}
-  - {fileID: 11400000, guid: 0036a4b3993d61f4fb0ca055c6ddff10, type: 2}
-  - {fileID: 11400000, guid: 7d103747e6882d44b990dc3e546a1090, type: 2}
-  - {fileID: 11400000, guid: 9e5d4604e7116bc40aef7a7b84adc998, type: 2}
-  - {fileID: 11400000, guid: 061f36fbc43a3f94d8f4337d19e0059e, type: 2}
-  - {fileID: 11400000, guid: 1caa14ed15073e94c988d9ca31be646f, type: 2}
-  - {fileID: 11400000, guid: 389bbe8b68fd22341a56d598ce885b9f, type: 2}
-  - {fileID: 11400000, guid: b03548507ad42fd4790d6e03ca956c2f, type: 2}
+  tree: {fileID: 11400000, guid: 8c2a7d47ef5b3e94f9bba1bf3f8825e3, type: 2}
 --- !u!114 &4221859378481984236
 MonoBehaviour:
   m_ObjectHideFlags: 0

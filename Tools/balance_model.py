@@ -39,8 +39,8 @@ TURRET_DMG, TURRET_FIRE = 20.0, 0.3
 TURRET_DMG_UP = 0.25
 HIT_RATE = 0.6                  # % đạn trúng khi người chơi tự ngắm
 ENEMY = {  # máu, tốc độ, tầm, giây/đòn, sát thương  (DefenseConfig.enemies)
-    "melee": (40, 1.0, 2, 1.5, 8), "flying": (25, 2.0, 2, 1.5, 8),
-    "ranged": (35, 1.0, 8, 1.5, 8), "boss": (1600, 0.6, 4, 1.5, 25),
+    "melee": (40, 1.8, 2, 1.5, 8), "flying": (25, 2.8, 2, 1.5, 8),
+    "ranged": (35, 1.6, 8, 1.5, 8), "boss": (1600, 0.95, 4, 1.5, 25),
 }
 SPAWN_DIST = 16.0
 BASE_HP, BASE_HP_UP = 500, 100
@@ -63,17 +63,19 @@ CURRENT = dict(
 PROPOSED = dict(
     # Run ~18 phút: pha đào ngắn lúc đầu (ít thứ để mua), dài dần khi phải đào sâu
     mining=[60, 65, 70, 70, 75, 75, 80, 80, 85, 90],
+    hp_pct=10.0,
+    speed_pct=4.5,
     waves=[
-        (4, 0, 0, 0, 1.00, 1.00, 2.0),
-        (6, 0, 0, 0, 1.10, 1.00, 1.8),
-        (6, 2, 0, 0, 1.20, 1.05, 1.6),
-        (7, 3, 1, 0, 1.35, 1.05, 1.5),
-        (8, 3, 2, 0, 1.50, 1.10, 1.4),
-        (9, 4, 3, 0, 1.70, 1.10, 1.3),
-        (10, 5, 3, 0, 1.90, 1.15, 1.2),
-        (12, 6, 4, 0, 2.10, 1.15, 1.1),
-        (14, 7, 5, 0, 2.40, 1.20, 1.0),
-        (6, 4, 3, 1, 1.70, 1.20, 1.4),   # wave 10: BOSS + ít quái phụ (boss tự gọi thêm)
+        (4, 0, 0, 0, 1.00, 1.00, 1.8),
+        (6, 0, 0, 0, 1.00, 1.00, 1.7),
+        (6, 2, 0, 0, 1.00, 1.00, 1.5),
+        (7, 3, 1, 0, 1.00, 1.00, 1.4),
+        (8, 3, 2, 0, 1.00, 1.00, 1.3),
+        (9, 4, 3, 0, 1.00, 1.00, 1.25),
+        (10, 5, 3, 0, 1.00, 1.00, 1.15),
+        (12, 6, 4, 0, 1.00, 1.00, 1.05),
+        (14, 7, 5, 0, 1.00, 1.00, 0.95),
+        (6, 4, 3, 1, 0.72, 0.90, 1.3),   # wave 10: BOSS + ít quái phụ (boss tự gọi thêm)
     ],
     costs=dict(drill=[8, 16, 30, 50], move=[6, 12, 22, 36], carry=[8, 16, 30, 50], jetpack=[6, 12, 22, 36],
                lift=[30], turret_damage=[8, 16, 28, 45, 65], turret_rotate=[6, 12, 22, 35, 50],
@@ -176,16 +178,20 @@ def simulate(cfg, dens):
 
 def defense(cfg, rows):
     out = []
+    hp_pct = cfg.get("hp_pct", 0.0) / 100.0
+    sp_pct = cfg.get("speed_pct", 0.0) / 100.0
     for i, (m, f, r, b, hp_s, sp_s, delay) in enumerate(cfg["waves"]):
+        hp_mul = ((1 + hp_pct) ** i) * hp_s
+        sp_mul = ((1 + sp_pct) ** i) * sp_s
         lv = rows[i]["lv"]
         dps = TURRET_DMG * (1 + TURRET_DMG_UP * lv["turret_damage"]) / TURRET_FIRE * HIT_RATE
         counts = dict(melee=m, flying=f, ranged=r, boss=b)
-        total_hp = sum(ENEMY[k][0] * n * hp_s for k, n in counts.items())
+        total_hp = sum(ENEMY[k][0] * n * hp_mul for k, n in counts.items())
         n_total = m + f + r + b
         spawn_time = n_total * delay
         kill_time = total_hp / dps
         # quái tới base sau (khoảng cách - tầm)/tốc độ; ước lượng số quái "còn sống ở base" theo thời gian
-        walk = min((SPAWN_DIST - ENEMY[k][2]) / (ENEMY[k][1] * sp_s) for k, n in counts.items() if n > 0)
+        walk = min((SPAWN_DIST - ENEMY[k][2]) / (ENEMY[k][1] * sp_mul) for k, n in counts.items() if n > 0)
         pressure = max(0.0, kill_time - walk - spawn_time * 0.3)   # giây có quái đứng đánh base
         avg_attack_dps = sum(ENEMY[k][4] / ENEMY[k][3] * n for k, n in counts.items()) / max(1, n_total) * min(n_total, 3)
         base_dmg = pressure * avg_attack_dps
@@ -231,6 +237,9 @@ def apply(cfg):
     path = os.path.join(DATA, "Defense", "WaveConfig.asset")
     s = open(path, encoding="utf-8").read()
     head = s[: s.index("  waves:")]
+    head = re.sub(r"  healthPercentPerWave: .*\n", "", head)
+    head = re.sub(r"  speedPercentPerWave: .*\n", "", head)
+    head += f"  healthPercentPerWave: {cfg.get('hp_pct', 0)}\n  speedPercentPerWave: {cfg.get('speed_pct', 0)}\n"
     body = "  waves:\n"
     for (m, f, r, b, hp, sp, dl), mine in zip(cfg["waves"], cfg["mining"]):
         body += (f"  - miningSeconds: {mine}\n    spawnDelay: {dl}\n    melee: {m}\n    flying: {f}\n"

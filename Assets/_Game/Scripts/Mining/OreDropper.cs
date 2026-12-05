@@ -54,6 +54,7 @@ namespace Underlab.Mining
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             var k = Keyboard.current;
             if (k == null) return;
             // Bỏ qua frame vừa bật lại: Q cũng là phím thoát pháo (Dev B) — player được bật lại đúng frame đó.
