@@ -55,6 +55,7 @@ namespace Underlab.Lab
         private Color transientColor = Color.white;
         private float transientUntil;
 
+
         private static readonly AmmoType[] TabOrder = { AmmoType.Acid, AmmoType.Fire, AmmoType.Ice };
         private static readonly string[] TabLabels = { "Đạn Axit", "Đạn Lửa", "Đạn Băng" };
         private static readonly string[] TabIcons = { "Ammo_Acid", "Ammo_Fire", "Ammo_Ice" };
@@ -75,7 +76,8 @@ namespace Underlab.Lab
             {
                 reactionProcess.BindCatalystToggle(OnCatalystToggleClicked);
                 if (reactionProcess.TemperatureBar)
-                    reactionProcess.TemperatureBar.BindControls(OnHeatUpClicked, OnCoolDownClicked);
+                    reactionProcess.TemperatureBar.BindControls(OnHeatUpClicked, OnCoolDownClicked,
+                        temperature => station?.SetReactionTemperature(temperature));
             }
 
             if (resultPanel)
@@ -424,7 +426,7 @@ namespace Underlab.Lab
                 statusMsg = "Đang phản ứng...";
                 statusCol = LabUi.Green;
             }
-            else if (Time.time < transientUntil)
+            else if (station.State >= ReactionState.Completed && Time.time < transientUntil)
             {
                 statusMsg = transientStatus;
                 statusCol = transientColor;
@@ -434,7 +436,17 @@ namespace Underlab.Lab
                 statusMsg = "Đạn tiêu chuẩn luôn sẵn sàng";
                 statusCol = LabUi.Teal;
             }
-            else if (station.State == ReactionState.Ready)
+            else if (station.State == ReactionState.Completed)
+            {
+                statusMsg = "Phản ứng hoàn thành. Chọn nguyên liệu cho mẻ mới.";
+                statusCol = LabUi.Green;
+            }
+            else if (station.TutorialStage == LabTutorialStage.ReadFormula && station.SelectedAmmoType == AmmoType.Acid)
+            {
+                statusMsg = "Đọc tỷ lệ và xác nhận trước khi pha mẻ đầu.";
+                statusCol = LabUi.Gold;
+            }
+            else if (station.CanStartReaction())
             {
                 statusMsg = "Sẵn sàng phản ứng!";
                 statusCol = LabUi.Green;
@@ -449,22 +461,37 @@ namespace Underlab.Lab
                 statusMsg = "Cần gắn xúc tác V<sub>2</sub>O<sub>5</sub> để phản ứng";
                 statusCol = new Color(0.84f, 0.65f, 1f);
             }
-            else if (tempState != ReactionTempState.Valid)
+            else if (!station.IsReactionTemperatureReady)
             {
-                statusMsg = tempState == ReactionTempState.Overheat
+                bool tooHot = station.ReactionTemperature > Mathf.Min(recipe.optimalTempMax * 100f, recipe.maxTemperature);
+                statusMsg = tooHot
                     ? "Nhiệt quá cao — hãy giảm nhiệt vào vùng Tối ưu"
                     : "Nhiệt quá thấp — hãy tăng nhiệt vào vùng Tối ưu";
-                statusCol = tempState == ReactionTempState.Overheat ? LabUi.Red : new Color(0.45f, 0.85f, 1f);
+                statusCol = tooHot ? LabUi.Red : new Color(0.45f, 0.85f, 1f);
             }
             else
             {
-                statusMsg = "Không đủ tài nguyên để chế tạo";
+                statusMsg = "Chưa thể bắt đầu phản ứng";
+                for (int i = 0; i < recipe.ingredients.Length; i++)
+                {
+                    int selected = station.GetIngredientAmount(i);
+                    int available = station.GetAvailableIngredientUnits(i);
+                    if (selected <= available) continue;
+                    statusMsg = $"Thiếu {recipe.ingredients[i].displayName}: có {available}, cần {selected}";
+                    break;
+                }
                 statusCol = LabUi.Red;
             }
 
             resultPanel.SetProgress(station.ReactionProgress, recipe.craftable ? recipe.reactionDuration : 0f, statusMsg, statusCol);
             resultPanel.SetButtonState(running, station.CanStartReaction(), recipe.craftable ? null : "VÔ HẠN");
         }
+
+        internal RectTransform FormulaTarget => infoFormulaText.rectTransform;
+        internal RectTransform RatioTarget => infoRatioText.rectTransform;
+        internal RectTransform IngredientTarget(int index) => ingredientSlots[index].PlusTarget;
+        internal RectTransform CraftTarget => resultPanel.CraftTarget;
+        internal RectTransform CloseTarget => (RectTransform)closeButton.transform;
 
         private void RefreshReactorVisual()
         {

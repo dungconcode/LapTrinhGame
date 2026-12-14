@@ -12,6 +12,7 @@ namespace Underlab.Game
         private TerrainGenerator terrain;
         private PlayerController player;
         private Carrier carrier;
+        private DepositZone tutorialDeposit;
         private PlayerVitals vitals;
         private MiningUpgrades miningUpgrades;
         private DefenseShop saveShop;
@@ -31,6 +32,7 @@ namespace Underlab.Game
             // Điểm ghép scene lấy component, từng module tự đọc/khôi phục state của mình.
             foreach (var root in gameObject.scene.GetRootGameObjects())
             {
+                tutorialDeposit ??= root.GetComponentInChildren<DepositZone>(true);
                 terrain ??= root.GetComponentInChildren<TerrainGenerator>(true);
                 player ??= root.GetComponentInChildren<PlayerController>(true);
                 miningUpgrades ??= root.GetComponentInChildren<MiningUpgrades>(true);
@@ -46,6 +48,14 @@ namespace Underlab.Game
             }
             saveShop = turret ? turret.shop : null;
             if (saveShop) saveShop.PurchaseCompleted += SavePurchase;
+            if (lab) lab.TutorialCheckpoint += SaveLabTutorial;
+        }
+
+        internal bool ShowLabTutorialHint => lab && lab.TutorialInProgress && !LabStation.IsOpen;
+
+        private void SaveLabTutorial()
+        {
+            if (persistentRun) SaveCheckpoint();
         }
 
         private bool SaveBindingsReady => terrain && player && carrier && vitals && miningUpgrades &&
@@ -91,7 +101,11 @@ namespace Underlab.Game
             turret.RestoreBuild(data.turretDamageLevel, data.turretRotationLevel, data.ammunition, data.selectedAmmo);
             if (lift) lift.RestoreStation(data.liftUnlocked, data.hasLift, data.liftPosition);
             if (blast) blast.RestoreCharges(data.bombs);
-            if (lab) lab.O2Liters = data.labOxygen;
+            if (lab)
+            {
+                lab.O2Liters = data.labOxygen;
+                lab.RestoreTutorial(data.labTutorialStage, data.hasCompletedCraftingTutorial);
+            }
             var position = player.transform.position;
             player.transform.position = new Vector3(data.playerPosition.x, data.playerPosition.y, position.z);
             player.Body.position = data.playerPosition;
@@ -146,7 +160,9 @@ namespace Underlab.Game
                 hasLift = lift && lift.HasStation,
                 liftPosition = lift ? lift.StationPosition : Vector2.zero,
                 bombs = blast ? blast.SaveCharges : 0,
-                labOxygen = lab ? lab.O2Liters : 0f
+                labOxygen = lab ? lab.O2Liters : 0f,
+                hasCompletedCraftingTutorial = lab && lab.HasCompletedCraftingTutorial,
+                labTutorialStage = lab ? (int)lab.TutorialStage : 0
             };
             data.carried = new int[data.bank.Length];
             for (int i = 0; i < data.carried.Length; i++) data.carried[i] = carrier.Get((ResourceType)i);

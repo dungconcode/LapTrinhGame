@@ -91,6 +91,7 @@ namespace Underlab.Mining
                 case ResourceType.Magnesium: return "item_ore_mg";
                 case ResourceType.KCl: return "item_ore_kcl";
                 case ResourceType.Ice: return RockArt.Or("Resource_Ice_Pickup", "item_ore_kcl");
+                case ResourceType.Gold: return RockArt.Or("Gold_ore", "item_ore_sulfur");
                 default: return "item_ore_iron";
             }
         }
@@ -105,6 +106,7 @@ namespace Underlab.Mining
             sr.sortingOrder = 8;
             var art = go.AddComponent<ArtSprite>();
             art.Play(ItemArtId(type));
+            if (type == ResourceType.Gold) go.transform.localScale = Vector3.one * 0.55f;
 
             var rb = go.AddComponent<Rigidbody2D>();
             rb.gravityScale = 2f;

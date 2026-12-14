@@ -24,6 +24,8 @@ namespace Underlab.Game
         public bool liftUnlocked, hasLift;
         public Vector2 liftPosition;
         public float labOxygen;
+        public int labTutorialStage;
+        public bool hasCompletedCraftingTutorial;
         public int wave;
         public float remaining;
         public GamePhase phase;

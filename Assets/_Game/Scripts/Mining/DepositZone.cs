@@ -24,6 +24,7 @@ namespace Underlab.Mining
 
         private Carrier carrier;
         private bool depositing;
+        internal bool IsDepositing => depositing;
 
         private void Reset() => GetComponent<Collider2D>().isTrigger = true;
 
@@ -41,7 +42,7 @@ namespace Underlab.Mining
         }
 
         // Đứng trong base mà nhặt thêm quặng (vd quặng lăn tới) thì vẫn gửi tiếp.
-        private void OnTriggerStay2D(Collider2D other)
+        private void FixedUpdate()
         {
             if (PlayerInside && carrier != null && !carrier.IsEmpty) TryDeposit();
         }

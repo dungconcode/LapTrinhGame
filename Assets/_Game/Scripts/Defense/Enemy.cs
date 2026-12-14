@@ -8,6 +8,7 @@ namespace Underlab.Defense
         public EnemyKind Kind { get; private set; }
         public float Health { get; private set; }
         public float Maximum { get; private set; }
+        internal Vector3 HitCenter => transform.position + (Kind == EnemyKind.Flying ? Vector3.zero : Vector3.up);
         private CombatPool pool;
         private DefenseConfig.EnemyStats stats;
         private ArtSprite art;
@@ -101,11 +102,13 @@ namespace Underlab.Defense
                 }
             }
             float distance = Kind == EnemyKind.Flying ? delta.magnitude : Mathf.Abs(delta.x);
-            if (distance > stats.range)
+            float stopDistance = Kind == EnemyKind.Melee ? Mathf.Max(stats.range, pool.target.MeleeStopDistance) : stats.range;
+            if (distance > stopDistance && !Mathf.Approximately(distance, stopDistance))
             {
                 Vector3 direction = Kind == EnemyKind.Flying ? delta.normalized : Vector3.right * Mathf.Sign(delta.x);
-                transform.position += direction * (stats.speed * speedScale * statusSpeed * Time.deltaTime *
-                    (Time.time < chargeUntil ? pool.config.bossChargeMultiplier : 1));
+                float step = stats.speed * speedScale * statusSpeed * Time.deltaTime *
+                    (Time.time < chargeUntil ? pool.config.bossChargeMultiplier : 1);
+                transform.position += direction * Mathf.Min(step, distance - stopDistance);
                 if (!Hurting && !(Kind == EnemyKind.Boss && art.CurrentId == "boss_skill" && art.IsPlaying))
                     art.Play(MoveAnim);
             }

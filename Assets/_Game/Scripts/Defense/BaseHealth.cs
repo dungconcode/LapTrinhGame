@@ -18,7 +18,21 @@ namespace Underlab.Defense
             Current = Maximum;
         }
         private void Start() { if (!art) art = GetComponent<ArtSprite>(); Publish(); }
-        public void Damage(int damage) => ApplyDamage(damage);
+        public void Damage(int damage)
+        {
+            if (Current > 0 && damage > 0 && dome)
+                DamageAtGlass(damage, dome.RandomGlassPoint());
+            else
+                ApplyDamage(damage);
+        }
+
+        internal float MeleeStopDistance => dome
+            ? dome.transform.TransformVector(Vector3.right * DomeVisual.DomeRadiusX).magnitude + config.hitRadius
+            : 0f;
+
+        internal float GroundEnemyY => dome
+            ? Mathf.Max(0f, dome.transform.TransformPoint(DomeVisual.ArcCenter).y)
+            : 0f;
 
         public void DamageFromEnemy(int damage, Vector3 source)
         {
@@ -41,8 +55,9 @@ namespace Underlab.Defense
         {
             if (Current > 0 && damage > 0 && dome)
             {
-                ArtFx.Spawn("fx_drill_spark", contact, 20, .75f);
-                ArtFx.Spawn("fx_hit_ice", contact, 19, .55f);
+                dome.AddImpactCrack(contact, damage);
+                ArtFx.Spawn("fx_drill_spark", contact, DomeVisual.CrackSortingOrder, .75f);
+                ArtFx.Spawn("fx_hit_ice", contact, DomeVisual.CrackSortingOrder, .55f);
             }
             ApplyDamage(damage);
         }

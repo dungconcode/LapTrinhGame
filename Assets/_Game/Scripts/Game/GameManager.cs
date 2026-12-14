@@ -17,10 +17,14 @@ namespace Underlab.Game
         public bool Paused { get; private set; }
         internal System.Func<bool> ClosePauseSettings { get; set; }
         private bool warned;
-        private void OnEnable() => GameEvents.BaseHpChanged += OnHealth;
+        private void OnEnable()
+        {
+            GameEvents.BaseHpChanged += OnHealth;
+        }
         private void OnDisable()
         {
             GameEvents.BaseHpChanged -= OnHealth;
+            if (lab) lab.TutorialCheckpoint -= SaveLabTutorial;
             if (saveShop) saveShop.PurchaseCompleted -= SavePurchase;
             Time.timeScale = 1;
         }
@@ -31,7 +35,15 @@ namespace Underlab.Game
             AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.master", 10) / 10f);
             InitializeSaveFlow();
         }
-        public void StartRun() { if (Started) return; Time.timeScale = 1; Started = true; Wave = 0; Mining(); }
+        public void StartRun()
+        {
+            if (Started) return;
+            Time.timeScale = 1;
+            Started = true;
+            Wave = 0;
+            if (IsGameplayScene && lab) lab.BeginTutorial();
+            Mining();
+        }
         private void Mining()
         {
             Remaining = config.waves[Wave].miningSeconds; warned = false;
@@ -55,6 +67,9 @@ namespace Underlab.Game
         private void Update()
         {
             if (loadingScene || ApplyPendingRun()) return;
+            if (Started && !Paused && Phase == GamePhase.Mining && lab &&
+                (!tutorialDeposit || !tutorialDeposit.IsDepositing)) lab.TryBeginCraftingTutorial();
+            if (lab && lab.TutorialInProgress) return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && Started && Phase < GamePhase.Victory &&
                 (!Paused || ClosePauseSettings?.Invoke() != true)) TogglePause();
             if (!Started || Paused) return;

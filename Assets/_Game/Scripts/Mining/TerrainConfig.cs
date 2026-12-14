@@ -40,6 +40,8 @@ namespace Underlab.Mining
         [Min(1)] public int entranceShaftDepth = 3;
         [Min(.6f)] public float entranceHatchWidth = 1.4f;
         [Min(.01f)] public float entranceFloorThickness = .125f;
+        [Tooltip("Cao độ Y của mặt sàn tầng trên trong Base (khớp với DomeFrame khi hạ Base xuống).")]
+        public float entranceTopFloorY = -0.31f;
 
         [Header("Tầng đất (độ sâu bắt đầu, tính bằng ô)")]
         public int layer2Depth = 30;
@@ -88,6 +90,8 @@ namespace Underlab.Mining
         [Header("Quặng")]
         [Min(1), Tooltip("Độ sâu tối thiểu của từng ô quặng, tính hàng dưới mặt đất là 1.")]
         public int minimumOreDepth = 6;
+        [Tooltip("Prefab Particle System lấp lánh hiển thị khi ô quặng Vàng lộ ra.")]
+        public GameObject goldSparklePrefab;
         public List<OreRule> ores = new List<OreRule>();
 
         [Header("Hang trống ngẫu nhiên")]

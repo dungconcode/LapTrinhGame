@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -24,7 +24,7 @@ namespace Underlab.Lab
         UnsafeTemperature, ResourcesChanged
     }
 
-    public class LabStation : MonoBehaviour
+    public partial class LabStation : MonoBehaviour
     {
         [SerializeField] private LabConfig config;
         [SerializeField] private ChemistryLabRecipeConfig recipeConfig;
@@ -37,6 +37,8 @@ namespace Underlab.Lab
         public bool RecipeValid => GetPreviewOutput() > 0;
         public bool CatalystEnabled { get; private set; }
         public float ReactionTemperature => (float)temperature;
+        public bool IsReactionTemperatureReady => CurrentRecipe != null && Optimal &&
+            ReactionTemperature >= CurrentRecipe.minTemperature && ReactionTemperature <= CurrentRecipe.maxTemperature;
         public float ReactionProgress { get; private set; }
         public int ReactionStage { get; private set; } = -1;
         public ReactionState State { get; private set; }
@@ -65,7 +67,12 @@ namespace Underlab.Lab
         private readonly Dictionary<ResourceType, int> oreCosts = new();
         private double temperature, elapsed, unsafeSeconds;
         private bool Running => State == ReactionState.Reacting || State == ReactionState.TemperatureWarning;
-        private bool Available => isActiveAndEnabled && bank && turret && shop && shop.Available && !turret.IsMounted;
+        private bool Available => isActiveAndEnabled && bank && turret && shop && CanUseWorkbench;
+        private bool CanUseWorkbench =>
+#if UNITY_EDITOR
+            editorTutorial ||
+#endif
+            (shop.Available && !turret.IsMounted);
         private bool CanEdit => sessionOpen && Available && !committing;
         private float OptimalMin => CurrentRecipe.optimalTempMin * 100f;
         private float OptimalMax => CurrentRecipe.optimalTempMax * 100f;
@@ -108,6 +115,7 @@ namespace Underlab.Lab
             GameEvents.PhaseChanged -= OnPhaseChanged;
             GameEvents.PlayerAtBaseChanged -= OnBaseChanged;
             GameEvents.BankChanged -= OnBankChanged;
+            StopTutorialOverlay();
             SetOpen(false);
         }
 
@@ -140,6 +148,17 @@ namespace Underlab.Lab
 
         private void Update()
         {
+            if (TutorialInProgress)
+            {
+                if (Keyboard.current?.tKey.wasPressedThisFrame == true)
+                {
+                    if (TutorialStage == LabTutorialStage.OpenLab) SetOpen(true);
+                    else if (TutorialStage == LabTutorialStage.Close) SetOpen(false);
+                }
+                if (Running) AdvanceReaction(Time.unscaledDeltaTime);
+                return;
+            }
+            if (Time.timeScale == 0f) return;
             int before = GetOxygenUnits();
             O2Liters = Mathf.Min(config.o2Capacity, O2Liters + config.o2RegenPerSecond * Time.deltaTime);
             if (sessionOpen && !Available) SetOpen(false);
@@ -152,6 +171,7 @@ namespace Underlab.Lab
 
         public void SetOpen(bool open)
         {
+            if (!open && TutorialInProgress && TutorialStage != LabTutorialStage.Close) return;
             if (open == sessionOpen || (open && (IsOpen || !Available || changingView))) return;
             if (!open)
             {
@@ -160,6 +180,7 @@ namespace Underlab.Lab
                 if (drill) drill.enabled = drillWasEnabled;
                 if (view) view.gameObject.SetActive(false);
                 if (Running) SetState(ReactionState.Cancelled);
+                if (TutorialStage == LabTutorialStage.Close) FinishTutorial();
                 return;
             }
 
@@ -186,6 +207,7 @@ namespace Underlab.Lab
             }
 
             sessionOpen = IsOpen = true;
+            if (TutorialStage == LabTutorialStage.OpenLab) OpenTutorialRecipe();
             shop.Open = false;
             if (player)
             {
@@ -204,7 +226,7 @@ namespace Underlab.Lab
 
         public bool SelectAmmoType(AmmoType type)
         {
-            if (!CanEdit || Running || !LoadRecipe(type)) return false;
+            if (TutorialInProgress || !CanEdit || Running || !LoadRecipe(type)) return false;
             RefreshState(true);
             OnAmmoTypeChanged?.Invoke(type);
             OnIngredientsChanged?.Invoke();
@@ -258,8 +280,11 @@ namespace Underlab.Lab
         public bool SetIngredientAmount(int index, int amount)
         {
             if (!CanEdit || Running || !ValidIndex(index) || amount < 0 || amounts[index] == amount) return false;
+            if (TutorialInProgress && (TutorialStage != LabTutorialStage.Mix || index != MixSlot ||
+                amount != amounts[index] + 1 || amount > Required(index))) return false;
             bool wasValid = RecipeValid;
             amounts[index] = amount;
+            CheckTutorialMix();
             RefreshState(true);
             OnIngredientsChanged?.Invoke();
             if (wasValid != RecipeValid) OnRecipeValidityChanged?.Invoke(RecipeValid);
@@ -312,17 +337,17 @@ namespace Underlab.Lab
         }
 
         public bool CanStartReaction() => CanEdit && !Running && !advancing
+            && (!TutorialInProgress || TutorialStage == LabTutorialStage.Craft)
             && State != ReactionState.Completed && MeetsStartConditions(GetPreviewOutput());
 
         private bool MeetsStartConditions(int output) =>
-            output > 0 && Optimal && ReactionTemperature >= CurrentRecipe.minTemperature
-            && ReactionTemperature <= CurrentRecipe.maxTemperature
+            output > 0 && IsReactionTemperatureReady
             && (!CurrentRecipe.requiresCatalyst || CatalystEnabled)
             && CurrentRecipe.reactionDuration > 0f && CanPay(output, out _);
 
         public bool SetCatalystEnabled(bool enabled)
         {
-            if (!CanEdit || Running || CurrentRecipe == null || !CurrentRecipe.requiresCatalyst || CatalystEnabled == enabled)
+            if (TutorialInProgress || !CanEdit || Running || CurrentRecipe == null || !CurrentRecipe.requiresCatalyst || CatalystEnabled == enabled)
                 return false;
             CatalystEnabled = enabled;
             RefreshState(true);
@@ -333,10 +358,12 @@ namespace Underlab.Lab
         public bool IncreaseTemperature() => ChangeTemperature(CurrentRecipe?.heatIncreasePerClick ?? 0f);
         public bool DecreaseTemperature() => ChangeTemperature(-(CurrentRecipe?.heatDecreasePerClick ?? 0f));
 
-        private bool ChangeTemperature(float delta)
+        private bool ChangeTemperature(float delta) => SetReactionTemperature(ReactionTemperature + delta);
+
+        public bool SetReactionTemperature(float value)
         {
-            if (!CanEdit || CurrentRecipe == null || !CurrentRecipe.craftable) return false;
-            float next = Mathf.Clamp(ReactionTemperature + delta, 0f, 100f);
+            if (TutorialInProgress || !CanEdit || CurrentRecipe == null || !CurrentRecipe.craftable || !float.IsFinite(value)) return false;
+            float next = Mathf.Clamp(value, 0f, 100f);
             if (next == ReactionTemperature) return false;
             temperature = next;
             if (next >= CurrentRecipe.minTemperature && next <= CurrentRecipe.maxTemperature) unsafeSeconds = 0f;
@@ -358,7 +385,7 @@ namespace Underlab.Lab
 
         public bool CancelReaction()
         {
-            if (!Running || committing) return false;
+            if (TutorialInProgress || !Running || committing) return false;
             SetState(ReactionState.Cancelled);
             return true;
         }
@@ -457,6 +484,7 @@ namespace Underlab.Lab
                 OnIngredientsChanged?.Invoke();
                 OnRecipeValidityChanged?.Invoke(false);
                 OnReactionCompleted?.Invoke(type, output);
+                if (TutorialStage == LabTutorialStage.Craft) TutorialStage = LabTutorialStage.Close;
             }
             finally { committing = false; }
         }
@@ -469,12 +497,23 @@ namespace Underlab.Lab
 
         private void RefreshState(bool clearResult = false)
         {
+            bool resetProgress = clearResult && State >= ReactionState.Completed;
+            if (resetProgress)
+            {
+                elapsed = unsafeSeconds = ReactionProgress = 0f;
+                ReactionStage = -1;
+            }
             if (Running) SetState(Optimal ? ReactionState.Reacting : ReactionState.TemperatureWarning);
             else if (clearResult || State < ReactionState.Completed)
             {
                 int output = GetPreviewOutput();
                 SetState(CurrentRecipe == null || !CurrentRecipe.craftable ? ReactionState.Idle :
                     CanEdit && MeetsStartConditions(output) ? ReactionState.Ready : ReactionState.InvalidRecipe);
+            }
+            if (resetProgress)
+            {
+                OnReactionProgressChanged?.Invoke(ReactionProgress);
+                OnReactionStageChanged?.Invoke(ReactionStage);
             }
         }
 

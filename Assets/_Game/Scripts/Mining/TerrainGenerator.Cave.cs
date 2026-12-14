@@ -16,9 +16,14 @@ namespace Underlab.Mining
         private int caveArtSeed;
         private readonly Queue<Vector3Int> caveFrontier = new Queue<Vector3Int>();
         private readonly HashSet<Vector3Int> caveRepaint = new HashSet<Vector3Int>();
+        private readonly Dictionary<Vector3Int, GameObject> goldSparkles = new Dictionary<Vector3Int, GameObject>();
+        private Transform goldSparkleRoot;
+
+        private void OnDestroy() => ClearAllGoldSparkles();
 
         private void PaintCave(int seed)
         {
+            ClearAllGoldSparkles();
             var terrainRenderer = tilemap.GetComponent<TilemapRenderer>();
             bool enabled = config.caveEdges != null && config.caveEdges.Length == 16 && config.caveEdges[0];
             if (!enabled)
@@ -80,7 +85,7 @@ namespace Underlab.Mining
         }
 
         private bool IsOpenForArt(Vector3Int cell) =>
-            cell.y >= (config.carveBaseEntrance ? -1 : 0) ||
+            (!config.carveBaseEntrance && cell.y >= 0) ||
             (ToIndex(cell, out int x, out int y) && revealedCave[x, y]);
 
         private void EnqueueOpening(Vector3Int cell)
@@ -118,14 +123,19 @@ namespace Underlab.Mining
             caveRepaint.Clear();
         }
 
+        private int SurfaceBandRows => config.carveBaseEntrance
+            ? Mathf.Min(Depth, Mathf.Max(1, config.entranceChamberDepth) + Mathf.Max(1, config.entranceShaftDepth))
+            : 0;
+
         private void PaintCaveCell(Vector3Int position)
         {
             if (!ToIndex(position, out int x, out int y)) return;
-            // Giữ collider mặt đất cho player, để nền tuyết hiện qua hàng hình đầu.
-            if (revealedCave[x, y] || (config.carveBaseEntrance && y == 0))
+            // Giữ collider vùng không đào được ở dải nền trên (rows 0..SurfaceBandRows-1) nhưng không vẽ tile che background mặt đất.
+            if (revealedCave[x, y] || (config.carveBaseEntrance && y < SurfaceBandRows))
             {
                 caveVisuals.SetTile(position, null);
                 oreVisuals.SetTile(position, null);
+                SetGoldSparkle(position, false);
                 return;
             }
 
@@ -168,6 +178,7 @@ namespace Underlab.Mining
 
             TileBase ore = null;
             transform = Matrix4x4.identity;
+            bool goldRevealed = false;
             if (cell.kind == TileKind.Ore && sides != 0)
             {
                 if (cell.ore == ResourceType.Ice)
@@ -176,9 +187,60 @@ namespace Underlab.Mining
                 {
                     ore = config.ores.Find(rule => rule.type == cell.ore)?.overlayTile;
                     transform = Matrix4x4.Rotate(Quaternion.Euler(0f, 0f, 90f * (variation >> 8 & 3u)));
+                    if (cell.ore == ResourceType.Gold) goldRevealed = true;
                 }
             }
             SetArtTile(oreVisuals, position, ore, transform);
+            SetGoldSparkle(position, goldRevealed);
+        }
+
+        private void SetGoldSparkle(Vector3Int position, bool visible)
+        {
+            if (!visible)
+            {
+                if (goldSparkles.TryGetValue(position, out var existing))
+                {
+                    goldSparkles.Remove(position);
+                    if (existing) Destroy(existing);
+                }
+                return;
+            }
+
+            if (goldSparkles.ContainsKey(position)) return;
+            if (!config || !config.goldSparklePrefab) return;
+
+            if (!goldSparkleRoot)
+            {
+                var parent = tilemap ? tilemap.transform.parent : transform;
+                var found = parent ? parent.Find("GoldSparkles") : null;
+                if (found) goldSparkleRoot = found;
+                else
+                {
+                    var container = new GameObject("GoldSparkles");
+                    container.transform.SetParent(parent, false);
+                    goldSparkleRoot = container.transform;
+                }
+            }
+
+            var vfx = Instantiate(config.goldSparklePrefab, tilemap.GetCellCenterWorld(position), Quaternion.identity, goldSparkleRoot);
+            vfx.name = $"GoldSparkle_{position.x}_{position.y}";
+            var oreRenderer = oreVisuals ? oreVisuals.GetComponent<TilemapRenderer>() : tilemap.GetComponent<TilemapRenderer>();
+            if (oreRenderer)
+            {
+                foreach (var psr in vfx.GetComponentsInChildren<ParticleSystemRenderer>(true))
+                {
+                    psr.sortingLayerID = oreRenderer.sortingLayerID;
+                    psr.sortingOrder = oreRenderer.sortingOrder + 1;
+                }
+            }
+            goldSparkles[position] = vfx;
+        }
+
+        private void ClearAllGoldSparkles()
+        {
+            foreach (var kv in goldSparkles)
+                if (kv.Value) Destroy(kv.Value);
+            goldSparkles.Clear();
         }
 
         private Matrix4x4 CaveSeamTransform(Vector3Int position)

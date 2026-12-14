@@ -21,7 +21,9 @@ namespace Underlab.Defense
             for (int kind = 0; kind < counts.Length; kind++)
                 for (int i = 0; i < counts[kind]; i++)
                 {
-                    pool.Spawn((EnemyKind)kind, new Vector3(side * config.spawnDistance, kind == 1 ? config.flyingHeight : 0, 0), hpScale, speedScale);
+                    var enemyKind = (EnemyKind)kind;
+                    float height = enemyKind == EnemyKind.Flying ? config.flyingHeight : pool.target.GroundEnemyY;
+                    pool.Spawn(enemyKind, new Vector3(side * config.spawnDistance, height, 0), hpScale, speedScale);
                     side = -side;
                     yield return new WaitForSeconds(wave.spawnDelay);
                 }

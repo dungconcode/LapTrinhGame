@@ -236,6 +236,44 @@ MonoBehaviour:
     - {fileID: 475732145, guid: 52c36b6c1bb8c8d489a677f0c4940cf8, type: 3}
     - {fileID: 1933334453, guid: 52c36b6c1bb8c8d489a677f0c4940cf8, type: 3}
     - {fileID: 1573415981, guid: 52c36b6c1bb8c8d489a677f0c4940cf8, type: 3}
+  - id: base
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 1845b67d32bb5fe4aa49237074ff88c3, type: 3}
+  - id: chan_cannon
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: da1aa884cfb04e849bddb765e0cf7208, type: 3}
+  - id: nong_cannon
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 2abefb4418495e649888b510cce1fdec, type: 3}
+  - id: dome_glass_mask
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: bcf383f3006c79247a3d71055c2e28fc, type: 3}
+  - id: dome_crack_impact
+    fps: 0
+    status: final
+    frames:
+    - {fileID: -2098092836, guid: c3f538d64359d0540963a42cfe1ce5f1, type: 3}
+    - {fileID: -2123679948, guid: c3f538d64359d0540963a42cfe1ce5f1, type: 3}
+    - {fileID: -2009325760, guid: c3f538d64359d0540963a42cfe1ce5f1, type: 3}
+    - {fileID: 597386536, guid: c3f538d64359d0540963a42cfe1ce5f1, type: 3}
+  - id: base_hatch_left
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 4734484676258954993e363af2fee307, type: 3}
+  - id: base_hatch_right
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 6f6cddd9ca1489745bc66d75379327ba, type: 3}
   - id: bld_lift
     fps: 0
     status: ai
@@ -1303,6 +1341,11 @@ MonoBehaviour:
     status: final
     frames:
     - {fileID: 21300000, guid: 6be61b7fa7127224da4a31b2a66de20b, type: 3}
+  - id: Gold_ore
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 4826edd6a350b3844b198911bdf13315, type: 3}
   - id: Kcl
     fps: 0
     status: final

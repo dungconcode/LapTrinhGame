@@ -1,0 +1,303 @@
+fileFormatVersion: 2
+guid: d575e2ac580cee04caa073c7f223a3ab
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7982641425631077588
+    second: vfx_acid_muzzle_sheet_6f_0
+  - first:
+      213: 8638725847670716239
+    second: vfx_acid_muzzle_sheet_6f_1
+  - first:
+      213: 7999909244074604120
+    second: vfx_acid_muzzle_sheet_6f_2
+  - first:
+      213: -5938563383331225878
+    second: vfx_acid_muzzle_sheet_6f_3
+  - first:
+      213: 2102952910127226122
+    second: vfx_acid_muzzle_sheet_6f_4
+  - first:
+      213: 4171140464036502913
+    second: vfx_acid_muzzle_sheet_6f_5
+  - first:
+      213: 7452577799981559462
+    second: vfx_acid_muzzle_sheet_6f_6
+  - first:
+      213: -1311955610734007166
+    second: vfx_acid_muzzle_sheet_6f_7
+  - first:
+      213: -8855836778046191484
+    second: vfx_acid_muzzle_sheet_6f_8
+  - first:
+      213: -7261496212525579821
+    second: vfx_acid_muzzle_sheet_6f_9
+  - first:
+      213: -8209818502665227370
+    second: vfx_acid_muzzle_sheet_6f_10
+  - first:
+      213: -605049117417077451
+    second: vfx_acid_muzzle_sheet_6f_11
+  - first:
+      213: -972275016326241808
+    second: vfx_acid_muzzle_sheet_6f_12
+  - first:
+      213: -2108227823010435553
+    second: vfx_acid_muzzle_sheet_6f_13
+  - first:
+      213: 3688022777828159287
+    second: vfx_acid_muzzle_sheet_6f_14
+  - first:
+      213: 5422327263054630834
+    second: vfx_acid_muzzle_sheet_6f_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: vfx_acid_muzzle_sheet_6f_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.18}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7e30d606bce1ea4c8bdd5d733c7472f
+      internalID: -7982641425631077588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_acid_muzzle_sheet_6f_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.18}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba7ef59574f590b4284a7d29ede3385e
+      internalID: 8638725847670716239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_acid_muzzle_sheet_6f_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.18}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 666f334307210374f8a28086451cf99e
+      internalID: 7999909244074604120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_acid_muzzle_sheet_6f_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.18}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 724886c494f2b1448badf03d26e4918c
+      internalID: -5938563383331225878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_acid_muzzle_sheet_6f_4
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.18}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d34d370464cbe84588bd45bd8cc7e68
+      internalID: 2102952910127226122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: vfx_acid_muzzle_sheet_6f_5
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 0
+        width: 256
+        height: 256
+      alignment: 9
+      pivot: {x: 0.5, y: 0.18}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 563bb73132835de4895d6b144de680af
+      internalID: 4171140464036502913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3038cf5b412d58d49bf22ccb21d7171f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      vfx_acid_muzzle_sheet_6f_0: -7982641425631077588
+      vfx_acid_muzzle_sheet_6f_1: 8638725847670716239
+      vfx_acid_muzzle_sheet_6f_2: 7999909244074604120
+      vfx_acid_muzzle_sheet_6f_3: -5938563383331225878
+      vfx_acid_muzzle_sheet_6f_4: 2102952910127226122
+      vfx_acid_muzzle_sheet_6f_5: 4171140464036502913
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -24,6 +24,7 @@ namespace Underlab.Mining
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
 #if UNITY_EDITOR
             if (Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame && phase == GamePhase.Mining)
                 timer = 0.01f;

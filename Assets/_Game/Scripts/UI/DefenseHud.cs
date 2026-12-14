@@ -16,7 +16,7 @@ namespace Underlab.UI
     /// HUD phòng thủ + menu/tạm dừng/thắng/thua — uGUI, dùng bộ UI SVG (ui_*, icon_*).
     /// Cây nâng cấp (phím E ở base) do UpgradeTreeView dựng trong nhóm "Shop".
     /// Tự dựng toàn bộ lúc Awake; tên field public giữ nguyên để prefab DefenseRoot không mất tham chiếu.
-    /// Khung tham chiếu 1280x720 (Turret bỏ qua click ở 110px dưới cùng => thanh đạn nằm trong dải đó).
+    /// Khung tham chiếu 1280x720.
     /// </summary>
     public class DefenseHud : MonoBehaviour
     {
@@ -227,6 +227,8 @@ namespace Underlab.UI
             if (!game.Paused && !ended)
             {
                 if (turret.IsMounted) text = "PHÒNG THỦ  ·  chuột trái: bắn  ·  1–4: chọn đạn  ·  Q: rời máy tính";
+                else if (shop.Available && !shop.Open && game.ShowLabTutorialHint)
+                    text = "HƯỚNG DẪN PHA CHẾ  ·  Bấm T để mở phòng thí nghiệm";
                 else if (turret.CanMount) text = "CHUỘT TRÁI để sử dụng máy tính";
                 else if (shop.Available && !shop.Open) text = "E: cửa hàng nâng cấp   ·   T: phòng thí nghiệm";
             }

@@ -14,6 +14,7 @@ namespace Underlab.Core
         KCl = 3,       // -> đạn Băng
         Ice = 4,
         Water = 5,
+        Gold = 6,      // quặng Vàng (Tầng Giữa, độ sâu 16-30)
     }
 
     /// <summary>Loại đạn của pháo base.</summary>

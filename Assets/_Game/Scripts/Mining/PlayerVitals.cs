@@ -114,6 +114,7 @@ namespace Underlab.Mining
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
 #if UNITY_EDITOR
             if (Keyboard.current != null && Keyboard.current.f11Key.wasPressedThisFrame) LoseOxygen(25f);
 #endif

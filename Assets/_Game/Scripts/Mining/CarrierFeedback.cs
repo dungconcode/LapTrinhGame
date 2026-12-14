@@ -30,6 +30,7 @@ namespace Underlab.Mining
                 case ResourceType.KCl: return "KCl";
                 case ResourceType.Ice: return "Băng";
                 case ResourceType.Water: return "H₂O";
+                case ResourceType.Gold: return "Vàng";
                 default: return t.ToString();
             }
         }
@@ -44,6 +45,7 @@ namespace Underlab.Mining
                 case ResourceType.KCl: return new Color(1f, 0.75f, 0.85f);
                 case ResourceType.Ice:
                 case ResourceType.Water: return new Color(0.55f, 0.85f, 1f);
+                case ResourceType.Gold: return new Color(1f, 0.84f, 0.2f);
                 default: return Color.white;
             }
         }

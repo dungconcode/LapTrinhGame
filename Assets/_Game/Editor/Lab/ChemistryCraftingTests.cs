@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -174,6 +174,52 @@ namespace Underlab.EditorTools.Lab
                 Tick(5f);
                 Check(lab.State == ReactionState.Cancelled && !lab.StartReaction() && completions == 3 &&
                     bank.Balance(ResourceType.Magnesium) == 4 && lab.O2Liters == fullOxygen - 48f, "defense cancels without spending");
+
+                GameEvents.RaisePhaseChanged(GamePhase.Mining);
+                GameEvents.RaisePlayerAtBaseChanged(true);
+                Call(lab, "BeginTutorial");
+                Call(lab, "TryBeginCraftingTutorial");
+                Check(lab.TutorialStage == LabTutorialStage.WaitForIngredients, "sulfur alone waits");
+                GameEvents.RaisePlayerAtBaseChanged(false);
+                GameEvents.RaiseResourcesDeposited(ResourceType.Ice, 3);
+                Call(lab, "TryBeginCraftingTutorial");
+                Check(lab.TutorialStage == LabTutorialStage.WaitForIngredients, "stock available away from base waits");
+                GameEvents.RaisePlayerAtBaseChanged(true);
+                Call(lab, "TryBeginCraftingTutorial");
+                Check(lab.TutorialStage == LabTutorialStage.OpenLab && Time.timeScale == 0, "tutorial freezes world");
+                var tutorial = lab.GetComponentInChildren<TutorialOverlayController>();
+                var gate = tutorial.GetComponentInChildren<UnityEngine.UI.Image>(true);
+                var filter = Array.Find(tutorial.GetComponentsInChildren<MonoBehaviour>(true),
+                    entry => entry is ICanvasRaycastFilter && entry.GetType().Name == "TutorialRaycastGate") as ICanvasRaycastFilter;
+                Check(gate && filter != null && filter.IsRaycastLocationValid(Vector2.zero, null),
+                    "opening step blocks mouse");
+                lab.SetOpen(true);
+                Call(tutorial, "LateUpdate");
+                Check(lab.TutorialStage == LabTutorialStage.ReadFormula && !lab.StartReaction() &&
+                    !lab.SelectAmmoType(AmmoType.Fire), "formula locks other actions");
+                lab.SetOpen(false);
+                Check(LabStation.IsOpen, "cannot close before finishing");
+                Call(lab, "AcknowledgeTutorialFormula");
+                Call(tutorial, "LateUpdate");
+                var plus = (RectTransform)tutorial.GetType().GetMethod("AllowedTarget", PrivateInstance).Invoke(tutorial, null);
+                var plusCenter = RectTransformUtility.WorldToScreenPoint(null, plus.TransformPoint(plus.rect.center));
+                Check(!filter.IsRaycastLocationValid(plusCenter, null) &&
+                    filter.IsRaycastLocationValid(plusCenter + new Vector2(Screen.width, Screen.height), null),
+                    "only highlighted ingredient button passes raycasts");
+                Check(!lab.IncreaseIngredient(2) && lab.IncreaseIngredient(0) &&
+                    !lab.IncreaseIngredient(0) && lab.IncreaseIngredient(2), "ordered manual inputs");
+                Check(lab.TutorialStage == LabTutorialStage.Craft && lab.GetPreviewOutput() == 1 &&
+                    lab.StartReaction() && !lab.CancelReaction(), "max batch and mandatory craft");
+                Tick(5);
+                Check(lab.TutorialStage == LabTutorialStage.Close && lab.GetAmmoCount(AmmoType.Acid) == 3,
+                    "reward committed before close");
+                lab.SetOpen(false);
+                Call(lab, "TryBeginCraftingTutorial");
+                Check(lab.TutorialStage == LabTutorialStage.Done && Time.timeScale == 1, "close resumes and cannot repeat");
+                Call(lab, "RestoreTutorial", 1, true);
+                Check(lab.TutorialStage == LabTutorialStage.Done, "completed flag survives load");
+                Call(lab, "BeginTutorial");
+                Check(lab.TutorialStage == LabTutorialStage.WaitForIngredients, "new game resets tutorial");
 
                 Debug.Log($"[ChemistryCrafting] PASS {passed}/{passed}");
             }

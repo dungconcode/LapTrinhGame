@@ -36,6 +36,13 @@ bld_dome_shaft,bld,sprite,1,0,2,tc,256x384,P0,final,PROC,Truc ham rong 2 o sau 3
 bld_turret_body,bld,sprite,1,0,1.5,c,192x192,P0,ai,GPT,Be xoay cua phao,
 bld_turret_barrel,bld,sprite,1,0,2,0.15;0.5,256x128,P0,ai,GPT,Nong phao nam ngang chia sang PHAI - pivot o duoi nong (diem xoay),
 bld_turret_fire,bld,anim,3,20,2,0.15;0.5,256x128,P1,ai,GPT,Nong giat lui khi ban,
+base,base,sprite,1,0,5,0.5;0.454,250x185,P0,final,,Mai vom base moi (gom tang ham),
+chan_cannon,base,sprite,1,0,0.72,bc,36x26,P0,final,,De phao truot tren mai vom - huong LEN,
+nong_cannon,base,sprite,1,0,0.38,bc,19x42,P0,final,,Nong phao moi - huong LEN,
+dome_glass_mask,base,sprite,1,0,5,0.5;0.454,250x185,P0,final,PROC,Mat na hinh mai vom kinh khop base.png de cat vet nut,
+dome_crack_impact,base,anim,4,0,1.6,c,512x128,P0,final,PROC,4 cap vet nut kinh theo diem va cham style ve mang,
+base_hatch_left,base,sprite,1,0,0.625,rc,160x40,P0,final,PROC,Canh cua sap trai style ve mang khop base.png,
+base_hatch_right,base,sprite,1,0,0.625,lc,160x40,P0,final,PROC,Canh cua sap phai style ve mang khop base.png,
 bld_lift,bld,sprite,1,0,1,bc,128x256,P1,ai,GEM,Khung truc thang may - lap theo chieu doc,
 bld_lift_cart,bld,sprite,1,0,1,bc,128x128,P1,ai,GEM,Gio/xe cho quang cua thang may,
 bld_teleporter,bld,anim,6,10,2,bc,256x256,P2,ai,GPT,May dich chuyen - vong nang luong xoay,
@@ -202,6 +209,7 @@ cave_solid_center,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
 cave_strip_horizontal_edges_ns,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
 cave_strip_vertical_edges_ew,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
 Energy_ore,01. Ore,tile,1,0,0.921875,c,118x124,P0,final,,Lop quang trong suot
+Gold_ore,01. Ore,tile,1,0,0.9453125,c,121x120,P0,final,,Lop quang vang trong suot
 Kcl,01. Ore,tile,1,0,0.929688,c,119x122,P0,final,,Lop quang trong suot
 MG,01. Ore,tile,1,0,0.960938,c,123x113,P0,final,,Lop quang trong suot
 S,01. Ore,tile,1,0,0.882812,c,113x107,P0,final,,Lop quang trong suot

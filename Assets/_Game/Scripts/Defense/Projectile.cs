@@ -5,30 +5,120 @@ namespace Underlab.Defense
 {
     public class Projectile : MonoBehaviour
     {
+        [Header("Visual & Physics")]
+        [Tooltip("Góc bù hướng sprite gốc của đạn (-90 nếu sprite hướng lên +Y, 0 nếu hướng sang +X).")]
+        public float spriteAngleOffset = -90f;
+        [Tooltip("Tốc độ riêng của prefab đạn (<= 0 sẽ dùng tốc độ từ Turret/DefenseConfig).")]
+        public float speedOverride = 0f;
+        [Tooltip("Prefab hiệu ứng nổ/trúng mục tiêu tương ứng với loại đạn này.")]
+        public GameObject hitVfxPrefab;
+
         private CombatPool pool;
         private Vector3 velocity;
+        private Vector3? traceStart;
         private float damage, expires;
         private int ammo;
         private bool hostile;
+        private Camera boundsCamera;
+        private TurretVfxSprite vfxSprite;
+        private ArtSprite artSprite;
         private const float GroundY = 0f;
-        // Hiệu ứng khi trúng, theo chỉ số đạn (0 thường, 1 axit, 2 lửa, 3 băng)
+        private const float OffscreenPadding = 2.5f;
+
+        // Hiệu ứng dự phòng khi chưa gắn hitVfxPrefab (0 thường, 1 axit, 2 lửa, 3 băng)
         private static readonly string[] HitFx = { "fx_hit_normal", "fx_hit_acid", "fx_hit_fire", "fx_hit_ice" };
-        public void Initialize(CombatPool owner, Vector3 position, Vector3 direction, float hitDamage, int ammoIndex, bool enemy)
+
+        private void Awake()
         {
-            pool = owner; transform.position = position; velocity = direction.normalized * owner.config.projectileSpeed;
-            damage = hitDamage; ammo = ammoIndex; hostile = enemy;
-            expires = Time.time + owner.config.projectileLifetime;
-            transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
-            GetComponent<ArtSprite>().Play(hostile ? (ammoIndex < 0 ? "boss_projectile" : "proj_enemy") : pool.config.ammo[ammo].artId);
+            EnsurePhysics();
+            vfxSprite = GetComponent<TurretVfxSprite>();
+            artSprite = GetComponent<ArtSprite>();
         }
+
+        private void EnsurePhysics()
+        {
+            var rb = GetComponent<Rigidbody2D>();
+            if (!rb) rb = gameObject.AddComponent<Rigidbody2D>();
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            rb.gravityScale = 0f;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+
+            var col = GetComponent<Collider2D>();
+            if (!col)
+            {
+                var circle = gameObject.AddComponent<CircleCollider2D>();
+                circle.radius = 0.25f;
+                col = circle;
+            }
+            col.isTrigger = true;
+        }
+
+        public void Initialize(CombatPool owner, Vector3 position, Vector3 direction, float hitDamage, int ammoIndex, bool enemy,
+            Vector3? firstTraceStart = null, float speed = -1f, float? angleOffsetOverride = null, GameObject hitVfxOverride = null)
+        {
+            EnsurePhysics();
+            if (!vfxSprite) vfxSprite = GetComponent<TurretVfxSprite>();
+            if (!artSprite) artSprite = GetComponent<ArtSprite>();
+
+            pool = owner;
+            transform.position = position;
+            Vector3 dir = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.up;
+            float finalSpeed = speedOverride > 0f ? speedOverride : (speed > 0f ? speed : owner.config.projectileSpeed);
+            velocity = dir * finalSpeed;
+            damage = hitDamage;
+            ammo = ammoIndex;
+            hostile = enemy;
+            traceStart = firstTraceStart;
+            expires = Time.time + owner.config.projectileLifetime;
+            boundsCamera = Camera.main;
+
+            if (hitVfxOverride) hitVfxPrefab = hitVfxOverride;
+
+            float offset = angleOffsetOverride ?? (vfxSprite ? spriteAngleOffset : 0f);
+            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + offset);
+
+            if (vfxSprite && vfxSprite.frames != null && vfxSprite.frames.Length > 0)
+            {
+                vfxSprite.Restart();
+            }
+            else if (artSprite)
+            {
+                artSprite.Play(hostile ? (ammoIndex < 0 ? "boss_projectile" : "proj_enemy") : pool.config.ammo[ammo].artId);
+            }
+        }
+
         private static float SegmentDistance(Vector3 a, Vector3 b, Vector3 point)
         {
             Vector3 delta = b - a;
             return Vector3.Distance(a + delta * Mathf.Clamp01(Vector3.Dot(point - a, delta) / Mathf.Max(delta.sqrMagnitude, .00001f)), point);
         }
+
+        private void SpawnHitVfx(Vector3 contact)
+        {
+            if (hitVfxPrefab)
+            {
+                var fx = Instantiate(hitVfxPrefab, contact, Quaternion.identity);
+                fx.SetActive(true);
+                return;
+            }
+            ArtFx.Spawn(HitFx[Mathf.Clamp(ammo, 0, HitFx.Length - 1)], contact, 16, ammo == 2 ? 1.2f : 1f);
+        }
+
+        private bool IsOffScreen(Vector3 pos)
+        {
+            if (!boundsCamera || !boundsCamera.orthographic) return false;
+            float halfH = boundsCamera.orthographicSize + OffscreenPadding;
+            float halfW = boundsCamera.orthographicSize * boundsCamera.aspect + OffscreenPadding;
+            Vector3 cam = boundsCamera.transform.position;
+            return pos.x < cam.x - halfW || pos.x > cam.x + halfW || pos.y > cam.y + halfH || pos.y < cam.y - halfH;
+        }
+
         private void Update()
         {
-            Vector3 from = transform.position, to = from + velocity * Time.deltaTime;
+            // Quái đứng sát có thể nằm ngay giữa gốc nòng và miệng nòng khi vừa khai hỏa.
+            Vector3 from = traceStart ?? transform.position;
+            Vector3 to = transform.position + velocity * Time.deltaTime;
+            traceStart = null;
             bool hitGround = to.y <= GroundY;
             if (hitGround)
             {
@@ -52,24 +142,25 @@ namespace Underlab.Defense
             else
             {
                 // Kiểm tra cả đoạn đường để đạn nhanh không xuyên qua quái.
-                Enemy nearest = null; float along = float.MaxValue;
+                Enemy nearest = null;
+                float along = float.MaxValue;
                 foreach (var e in pool.Enemies)
                 {
                     if (!e.gameObject.activeSelf) continue;
-                    Vector3 center = e.transform.position + (e.Kind == EnemyKind.Flying ? Vector3.zero : Vector3.up);
+                    Vector3 center = e.HitCenter;
                     if (SegmentDistance(from, to, center) > pool.config.hitRadius * (e.Kind == EnemyKind.Boss ? 3 : 1)) continue;
                     float d = (center - from).sqrMagnitude;
                     if (d < along) { nearest = e; along = d; }
                 }
                 if (nearest)
                 {
-                    ArtFx.Spawn(HitFx[Mathf.Clamp(ammo, 0, HitFx.Length - 1)], to, 16, ammo == 2 ? 1.2f : 1f);
+                    SpawnHitVfx(to);
                     nearest.Hit(damage, pool.config.ammo[ammo], ammo);
                     gameObject.SetActive(false);
                     return;
                 }
             }
-            if (hitGround || Time.time >= expires) gameObject.SetActive(false);
+            if (hitGround || Time.time >= expires || IsOffScreen(to)) gameObject.SetActive(false);
         }
     }
 }

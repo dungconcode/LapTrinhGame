@@ -245,8 +245,9 @@ namespace Underlab.Mining
                     part.SetParent(floors, false);
                 }
                 part.gameObject.layer = tilemap.gameObject.layer;
+                float surfaceY = level == 0 ? config.entranceTopFloorY : -Mathf.Max(1, config.entranceChamberDepth);
                 part.localPosition = new Vector3(config.entranceCenterX + (side == 0 ? -1 : 1) * (opening + ledge) * .5f,
-                    -level * Mathf.Max(1, config.entranceChamberDepth) - thickness * .5f, 0);
+                    surfaceY - thickness * .5f, 0);
                 var collider = part.GetComponent<BoxCollider2D>();
                 collider.enabled = ledge > 0;
                 collider.size = new Vector2(Mathf.Max(.01f, ledge), thickness);
@@ -284,6 +285,7 @@ namespace Underlab.Mining
             var before = c;
             c = Make(TileKind.Empty, 0);
             tilemap.SetTile(cell, null);
+            SetGoldSparkle(cell, false);
             RevealMinedCell(cell);
             OnCellDestroyed?.Invoke(cell, before);
             return true;

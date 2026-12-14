@@ -16,16 +16,28 @@ MonoBehaviour:
   weights:
   - type: 0
     weight: 3
+    displayName: 
+    chemicalSymbol: 
   - type: 1
     weight: 2
+    displayName: 
+    chemicalSymbol: 
   - type: 2
     weight: 2
+    displayName: 
+    chemicalSymbol: 
   - type: 3
     weight: 1
+    displayName: 
+    chemicalSymbol: 
   - type: 4
     weight: 1
     displayName: "B\u0103ng"
     chemicalSymbol: "H\u2082O"
+  - type: 6
+    weight: 4
+    displayName: "V\xE0ng"
+    chemicalSymbol: Au
   loadSlowFactor: 0.55
   thrustByLoad:
     serializedVersion: 2

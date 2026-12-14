@@ -2,6 +2,7 @@ using System;
 using TMPro;
 using Underlab.Art;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Underlab.Lab
@@ -19,7 +20,7 @@ namespace Underlab.Lab
     /// Text giá trị nhiệt (0..100°), Warning Icon, 3 nhãn vùng và 2 nút Tăng/Giảm nhiệt.
     /// Nhiệt độ lấy trực tiếp từ Backend API (LabStation.ReactionTemperature).
     /// </summary>
-    public class LabTemperatureBar : MonoBehaviour
+    public class LabTemperatureBar : MonoBehaviour, IPointerDownHandler, IDragHandler
     {
         [Header("Layers")]
         [SerializeField] private RectTransform barTrack;
@@ -50,6 +51,8 @@ namespace Underlab.Lab
 
         private Image gradientImage;
         private Sprite defaultGradient;
+        private Action<float> setTemperature;
+        private bool canAdjust;
 
         public void SetColdGradient(bool useColdGradient)
         {
@@ -65,8 +68,9 @@ namespace Underlab.Lab
             gradientImage.sprite = coldGradient ? coldGradient : defaultGradient;
         }
 
-        public void BindControls(Action onHeatUp, Action onCoolDown)
+        public void BindControls(Action onHeatUp, Action onCoolDown, Action<float> onSetTemperature)
         {
+            setTemperature = onSetTemperature;
             if (heatUpButton)
             {
                 heatUpButton.onClick.RemoveAllListeners();
@@ -77,6 +81,18 @@ namespace Underlab.Lab
                 coolDownButton.onClick.RemoveAllListeners();
                 coolDownButton.onClick.AddListener(() => onCoolDown?.Invoke());
             }
+        }
+
+        public void OnPointerDown(PointerEventData eventData) => AdjustFromPointer(eventData);
+        public void OnDrag(PointerEventData eventData) => AdjustFromPointer(eventData);
+
+        private void AdjustFromPointer(PointerEventData eventData)
+        {
+            if (!canAdjust || !barTrack || eventData.button != PointerEventData.InputButton.Left) return;
+            var camera = eventData.pressEventCamera;
+            if (!RectTransformUtility.RectangleContainsScreenPoint(barTrack, eventData.pressPosition, camera)) return;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(barTrack, eventData.position, camera, out var point))
+                setTemperature?.Invoke(100f * Mathf.InverseLerp(barTrack.rect.xMin, barTrack.rect.xMax, point.x));
         }
 
         public void ConfigureZone(float minNorm, float maxNorm)
@@ -153,6 +169,7 @@ namespace Underlab.Lab
 
         public void SetInteractable(bool canAdjust)
         {
+            this.canAdjust = canAdjust;
             if (heatUpButton) heatUpButton.interactable = canAdjust;
             if (coolDownButton) coolDownButton.interactable = canAdjust;
         }

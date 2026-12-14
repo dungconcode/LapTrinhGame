@@ -1,13 +1,15 @@
 {"skeleton":{"images":""},
 "bones":[{"name":"root"}],
 "slots":[
-	{"name":"cannon","bone":"root","attachment":"cannon"},
-	{"name":"Base","bone":"root","attachment":"Base"}
+	{"name":"nong_cannon","bone":"root","attachment":"nong_cannon"},
+	{"name":"chan_cannon","bone":"root","attachment":"chan_cannon"},
+	{"name":"base","bone":"root","attachment":"base"}
 ],
 "skins":{
 	"default":{
-		"Base":{"Base":{"x":837,"y":154.5,"width":252,"height":189}},
-		"cannon":{"cannon":{"x":840,"y":271,"width":66,"height":98}}
+		"base":{"base":{"x":837,"y":157.5,"width":250,"height":185}},
+		"chan_cannon":{"chan_cannon":{"x":837,"y":251,"width":36,"height":26}},
+		"nong_cannon":{"nong_cannon":{"x":837.5,"y":277,"width":19,"height":42}}
 	}
 },
 "animations":{"animation":{}}

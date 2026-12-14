@@ -19,6 +19,7 @@ namespace Underlab.Lab
         [SerializeField] private Button minusButton;
         [SerializeField] private Button plusButton;
 
+        internal RectTransform PlusTarget => (RectTransform)plusButton.transform;
         public int SelectedAmount { get; private set; }
         public int AvailableAmount { get; private set; }
 

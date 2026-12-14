@@ -1,21 +1,89 @@
+using System;
+using System.Collections.Generic;
 using Underlab.Core;
 using Underlab.Game;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
+using UnityEngine.UI;
 
 namespace Underlab.Defense
 {
     public class Turret : MonoBehaviour
     {
-        public Transform barrel, muzzle;
+        [Serializable]
+        public class AmmoVisualSet
+        {
+            public string label;
+            public Projectile bulletPrefab;
+            public GameObject muzzleFlashPrefab;
+            public GameObject hitVfxPrefab;
+            [Min(0.02f)] public float muzzleFlashDuration = 0.08f;
+            [Tooltip("Góc bù hướng sprite đạn (-90 nếu sprite hướng lên +Y).")]
+            public float bulletAngleOffset = -90f;
+        }
+
+        [HideInInspector] public Transform barrel;
+        [FormerlySerializedAs("muzzle")]
+        public Transform firePoint;
         public Camera aimCamera;
         public CombatPool pool;
         public DefenseShop shop;
         public GameManager game;
         public InputActionAsset inputActions;
         public GameObject playerRoot;
+
+        [Header("Weapons & VFX (0: Năng lượng, 1: Axit, 2: Lửa, 3: Băng)")]
+        public AmmoVisualSet[] ammoVisuals = new AmmoVisualSet[4];
+        [Tooltip("Tốc độ đạn (<= 0 sẽ dùng DefenseConfig.projectileSpeed).")]
+        [Min(0f)] public float bulletSpeed = 24f;
+        [Tooltip("Tốc độ bắn cơ bản (viên/giây; <= 0 sẽ dùng DefenseConfig.fireSeconds).")]
+        [Min(0f)] public float fireRate = 0f;
+
+        [Header("Dome Rail Movement")]
+        [Tooltip("Tâm mái vòm (tọa độ local theo DefenseRoot nếu có parent, ngược lại là world).")]
+        public Vector2 domeCenter = new Vector2(0f, -0.24f);
+        [Min(0.1f)] public float radiusX = 2.28f;
+        [Min(0.1f)] public float radiusY = 1.83f;
+        [Range(0f, 180f)] public float minAngle = 10f;
+        [Range(0f, 180f)] public float maxAngle = 170f;
+        [Tooltip("Tốc độ trượt tối đa trên ray (độ/giây).")]
+        [Min(1f)] public float moveSpeed = 120f;
+        [Tooltip("Gia tốc trượt tạo cảm giác đầm tay (độ/giây²).")]
+        [Min(1f)] public float acceleration = 480f;
+        [Tooltip("Hệ số giảm tốc độ trượt khi đang giữ nút bắn.")]
+        [Range(0.05f, 1f)] public float firingSpeedMultiplier = 0.35f;
+        [Tooltip("Góc bù hướng sprite súng mặc định (-90 nếu sprite hướng lên +Y).")]
+        public float spriteAngleOffset = -90f;
+        [Tooltip("Ngưỡng di chuyển chuột (px) để chuyển từ bàn phím sang bám chuột.")]
+        [Min(0.5f)] public float mouseMoveThreshold = 2.5f;
+
+        [Header("Recoil & Camera")]
+        [SerializeField, Min(0f)] private float cameraZoomSmoothTime = 0.25f;
+        [SerializeField, Min(0f)] private float recoilDistance = 0.14f;
+        [FormerlySerializedAs("recoilReturnSpeed")]
+        [SerializeField, Min(1f)] private float recoilRecoverySpeed = 16f;
+
+        public Transform muzzle { get => firePoint; set => firePoint = value; }
         public bool IsMounted { get; private set; }
-        public Vector2 BoardingPosition => (Vector2)transform.position + pool.config.turretBoardingOffset;
+        public float CurrentAngle => currentAngle;
+        public Vector2 DomeCenterWorld => transform.parent
+            ? (Vector2)transform.parent.TransformPoint(domeCenter)
+            : domeCenter;
+
+        // Giữ nguyên vị trí ghế máy tính cố định trong dome (hạ đồng bộ theo DomeOffsetY) khi pháo trượt dọc ray.
+        public Vector2 BoardingPosition
+        {
+            get
+            {
+                Vector2 anchor = transform.parent
+                    ? (Vector2)transform.parent.TransformPoint(new Vector3(0f, 2f + DomeVisual.DomeOffsetY, 0f))
+                    : initialWorldAnchor;
+                return anchor + pool.config.turretBoardingOffset;
+            }
+        }
+
         public bool CanMount
         {
             get
@@ -29,27 +97,52 @@ namespace Underlab.Defense
                     Vector2.Distance(playerRoot.transform.position, BoardingPosition) <= pool.config.turretBoardingRadius;
             }
         }
+
         public AmmoType Selected { get; private set; }
         public readonly int[] Ammunition = new int[4];
+
         private InputActionAsset controls;
         private InputAction attack;
         private float cooldown;
         private float previousCameraSize;
         private float cameraZoomVelocity;
         private bool combatZoom, controlsCameraZoom;
-        [SerializeField, Min(0f)] private float cameraZoomSmoothTime = 0.25f;
         private int damageLevel, rotationLevel;
         private bool waitingForRelease;
-        private Underlab.Art.ArtSprite barrelArt;
+        private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
+        private PointerEventData uiPointer;
+
+        private float currentAngle = 90f;
+        private float angularVelocity;
+        private bool usingMouseAim;
+        private Vector2 lastMouseScreenPos;
+        private bool hasMouseSnapshot;
+        private Vector2 initialWorldAnchor;
+        private Vector3 barrelRestLocalPos;
+        private float currentRecoil;
+        private float aimAngle = 90f;
+        private GameObject activeMuzzleFlash;
+
         private void Awake()
         {
-            controls = Instantiate(inputActions);
-            attack = controls.FindAction("Player/Attack", true);
-            // Nòng giật (bld_turret_fire) chạy 1 lần rồi về hình nòng thường. DefenseVisual (-200) đã tạo ArtSprite trước.
-            barrelArt = barrel ? barrel.GetComponent<Underlab.Art.ArtSprite>() : null;
-            if (barrelArt) barrelArt.OnFinished += id => { if (id == "bld_turret_fire") barrelArt.Play("bld_turret_barrel"); };
+            initialWorldAnchor = transform.position;
+            if (barrel) barrelRestLocalPos = barrel.localPosition;
+            if (inputActions)
+            {
+                controls = Instantiate(inputActions);
+                attack = controls.FindAction("Player/Attack", true);
+            }
+            currentAngle = Mathf.Clamp(90f, minAngle, maxAngle);
+            ApplyRailPose();
         }
-        private void OnEnable() { controls?.Enable(); GameEvents.UpgradePurchased += Purchased; GameEvents.PhaseChanged += PhaseChanged; }
+
+        private void OnEnable()
+        {
+            controls?.Enable();
+            GameEvents.UpgradePurchased += Purchased;
+            GameEvents.PhaseChanged += PhaseChanged;
+        }
+
         private void OnDisable()
         {
             Dismount();
@@ -60,16 +153,49 @@ namespace Underlab.Defense
             GameEvents.UpgradePurchased -= Purchased;
             GameEvents.PhaseChanged -= PhaseChanged;
         }
-        private void OnDestroy() { if (controls) Destroy(controls); }
+
+        private void OnDestroy()
+        {
+            if (controls) Destroy(controls);
+        }
+
+        private void OnValidate()
+        {
+            radiusX = Mathf.Max(0.1f, radiusX);
+            radiusY = Mathf.Max(0.1f, radiusY);
+            minAngle = Mathf.Clamp(minAngle, 0f, 180f);
+            maxAngle = Mathf.Clamp(maxAngle, minAngle, 180f);
+            currentAngle = Mathf.Clamp(currentAngle, minAngle, maxAngle);
+            if (ammoVisuals == null || ammoVisuals.Length != 4)
+            {
+                var resized = new AmmoVisualSet[4];
+                string[] labels = { "Pháo Năng Lượng (0)", "Pháo Axit (1)", "Pháo Lửa (2)", "Pháo Băng (3)" };
+                for (int i = 0; i < 4; i++)
+                    resized[i] = (ammoVisuals != null && i < ammoVisuals.Length && ammoVisuals[i] != null)
+                        ? ammoVisuals[i]
+                        : new AmmoVisualSet { label = labels[i] };
+                ammoVisuals = resized;
+            }
+        }
+
         private void PhaseChanged(GamePhase phase)
         {
             if (phase == GamePhase.Victory || phase == GamePhase.GameOver) Dismount();
             else SetCombatZoom(IsMounted && phase == GamePhase.Defense);
         }
+
         public bool TryMount()
         {
             if (IsMounted || !CanMount) return false;
-            IsMounted = true; waitingForRelease = true;
+            IsMounted = true;
+            waitingForRelease = true;
+            usingMouseAim = Mouse.current != null;
+            hasMouseSnapshot = false;
+            if (Mouse.current != null)
+            {
+                lastMouseScreenPos = Mouse.current.position.ReadValue();
+                hasMouseSnapshot = true;
+            }
             var body = playerRoot.GetComponent<Rigidbody2D>();
             if (body) { body.linearVelocity = Vector2.zero; body.angularVelocity = 0; }
             // Ẩn nhân vật và giữ vị trí ghế làm điểm trở lại.
@@ -81,6 +207,7 @@ namespace Underlab.Defense
             SetCombatZoom(game.Phase == GamePhase.Defense);
             return true;
         }
+
         private void SetCombatZoom(bool active)
         {
             if (active && !controlsCameraZoom)
@@ -91,6 +218,7 @@ namespace Underlab.Defense
             }
             combatZoom = active;
         }
+
         private void UpdateCameraZoom()
         {
             if (!controlsCameraZoom || !aimCamera) return;
@@ -105,13 +233,19 @@ namespace Underlab.Defense
             }
             aimCamera.orthographicSize = size;
         }
+
         public void Dismount()
         {
             if (!IsMounted) return;
-            IsMounted = false; waitingForRelease = false;
+            IsMounted = false;
+            waitingForRelease = false;
+            angularVelocity = 0f;
+            usingMouseAim = false;
+            hasMouseSnapshot = false;
             SetCombatZoom(false);
             if (playerRoot) playerRoot.SetActive(true);
         }
+
         internal int DamageLevel => damageLevel;
         internal int RotationLevel => rotationLevel;
 
@@ -126,25 +260,48 @@ namespace Underlab.Defense
         /// <summary>Cấp Tốc độ bắn / Tự động bắn đọc thẳng từ cây nâng cấp (đã lưu trong save qua DefenseShop).</summary>
         internal int FireRateLevel => shop ? shop.Level(UpgradeTreeIds.TurretFireRate) : 0;
         public bool AutoFire => shop && shop.Owns(UpgradeTreeIds.AutoFire);
-        public float FireInterval => pool.config.fireSeconds * Mathf.Max(.2f, 1f - FireRateLevel * pool.config.fireRateUpgrade);
-        private float RotationSpeed => pool.config.rotationSpeed * (1 + rotationLevel * pool.config.rotationUpgrade);
+
+        public float FireInterval
+        {
+            get
+            {
+                float baseInterval = fireRate > 0f
+                    ? 1f / fireRate
+                    : (pool && pool.config ? pool.config.fireSeconds : 0.3f);
+                float upgradeScale = pool && pool.config
+                    ? Mathf.Max(.2f, 1f - FireRateLevel * pool.config.fireRateUpgrade)
+                    : 1f;
+                return baseInterval * upgradeScale;
+            }
+        }
+
+        private float UpgradeSpeedMultiplier => 1f + rotationLevel * (pool && pool.config ? pool.config.rotationUpgrade : 0.2f);
+        private float EffectiveMoveSpeed => moveSpeed * UpgradeSpeedMultiplier;
+        private float EffectiveAcceleration => acceleration * UpgradeSpeedMultiplier;
 
         private void Purchased(string id)
         {
             if (id == UpgradeTreeIds.TurretDamage) damageLevel++;
             if (id == UpgradeTreeIds.TurretRotate) rotationLevel++;
         }
+
         public void Select(int index) => Selected = (AmmoType)Mathf.Clamp(index, 0, 3);
+
         /// <summary>Chế đạn nhanh đã bỏ: mọi đạn đặc biệt giờ phải TỰ LÀM THÍ NGHIỆM (Underlab.Lab).</summary>
         public bool Craft(int index) => false;
+
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             UpdateCameraZoom();
-            if (!game.Started || game.Paused || game.Phase == GamePhase.Victory || game.Phase == GamePhase.GameOver) return;
+            UpdateRecoil();
+            if (!game || !game.Started || game.Paused || game.Phase == GamePhase.Victory || game.Phase == GamePhase.GameOver) return;
             cooldown -= Time.deltaTime;
+
             // Tự động bắn chạy cả khi người chơi đang đào, ở shop hay phòng thí nghiệm; ngồi máy tính thì tạm nghỉ.
             if (!IsMounted && AutoFire) AutoFireTick();
             if (Underlab.Lab.LabStation.IsOpen) return; // đang làm thí nghiệm: chuột/phím dành cho phòng thí nghiệm
+
             var keyboard = Keyboard.current;
             if (IsMounted && keyboard != null && keyboard.qKey.wasPressedThisFrame) { Dismount(); return; }
             if (keyboard != null)
@@ -156,61 +313,316 @@ namespace Underlab.Defense
                 if (!IsMounted && keyboard.eKey.wasPressedThisFrame && shop.Available) shop.Open = !shop.Open;
             }
             if (shop.Open || Mouse.current == null) return;
+
             float uiScale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
             if (!IsMounted)
             {
                 if (Mouse.current.position.y.ReadValue() >= 110 * uiScale && Mouse.current.leftButton.wasPressedThisFrame) TryMount();
                 return;
             }
-            // Nhả chuột sau khi dùng máy tính rồi bấm lại mới bắn.
+
+            // Hỗ trợ giữ chuột trái (Player/Attack) hoặc Space để bắn liên tục.
+            bool spacePressed = keyboard != null && keyboard.spaceKey.isPressed;
+            bool mousePressed = attack != null && attack.IsPressed() && !IsOverUiButton();
+            bool isFiring = false;
             if (waitingForRelease)
             {
-                if (!attack.IsPressed()) waitingForRelease = false;
-                return;
+                if ((attack == null || !attack.IsPressed()) && !spacePressed) waitingForRelease = false;
             }
-            if (!aimCamera) return;
-            Vector3 pointer = aimCamera.ScreenToWorldPoint(new Vector3(Mouse.current.position.x.ReadValue(), Mouse.current.position.y.ReadValue(), -aimCamera.transform.position.z));
-            Vector3 delta = pointer - barrel.position;
-            float angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
-            barrel.rotation = Quaternion.RotateTowards(barrel.rotation, Quaternion.Euler(0, 0, angle), RotationSpeed * Time.deltaTime);
+            else
+            {
+                isFiring = mousePressed || spacePressed;
+            }
+
+            UpdateRailControl(keyboard, isFiring);
+
+            if (!isFiring || cooldown > 0f) return;
             int index = (int)Selected;
-            if (Mouse.current.position.y.ReadValue() < 110 * uiScale) return;
-            if (!attack.IsPressed() || cooldown > 0 || (index != 0 && Ammunition[index] <= 0)) return;
+            if (index != 0 && Ammunition[index] <= 0) return;
             Fire(index);
         }
 
-        /// <summary>Pháo tự xoay về quái gần nhất trong tầm và bắn đạn đang chọn; hết đạn đó thì dùng đạn thường.</summary>
+        private bool IsOverUiButton()
+        {
+            var events = EventSystem.current;
+            if (!events) return false;
+            uiPointer ??= new PointerEventData(events);
+            uiPointer.position = Mouse.current.position.ReadValue();
+            events.RaycastAll(uiPointer, uiHits);
+            foreach (var hit in uiHits)
+                if (hit.gameObject.GetComponentInParent<Button>()) return true;
+            return false;
+        }
+
+        private void UpdateRailControl(Keyboard keyboard, bool isFiring)
+        {
+            float dt = Time.deltaTime;
+            float maxSpeed = EffectiveMoveSpeed * (isFiring ? firingSpeedMultiplier : 1f);
+            float accel = EffectiveAcceleration;
+
+            // Đọc phím A/Left (tăng góc sang trái về 180°) và D/Right (giảm góc sang phải về 0°).
+            float keyDir = 0f;
+            if (keyboard != null)
+            {
+                if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) keyDir += 1f;
+                if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) keyDir -= 1f;
+            }
+
+            Vector2 mouseScreen = Mouse.current.position.ReadValue();
+            if (!hasMouseSnapshot)
+            {
+                lastMouseScreenPos = mouseScreen;
+                hasMouseSnapshot = true;
+            }
+            float mouseDelta = Vector2.Distance(mouseScreen, lastMouseScreenPos);
+            lastMouseScreenPos = mouseScreen;
+
+            // Bấm A/D ưu tiên bàn phím; chuột di chuyển vượt ngưỡng khi không giữ A/D thì bám chuột.
+            if (Mathf.Abs(keyDir) > 0.01f)
+            {
+                usingMouseAim = false;
+            }
+            else if (mouseDelta >= mouseMoveThreshold)
+            {
+                usingMouseAim = true;
+            }
+
+            if (usingMouseAim && aimCamera)
+            {
+                Vector3 pointer = aimCamera.ScreenToWorldPoint(new Vector3(mouseScreen.x, mouseScreen.y, -aimCamera.transform.position.z));
+                pointer.z = transform.position.z;
+                pointer.y = Mathf.Max(0f, pointer.y);
+                float targetAngle = AngleForWorldTarget(pointer);
+                StepAngleToward(targetAngle, maxSpeed, accel, dt);
+                ApplyRailPose(pointer);
+            }
+            else
+            {
+                float targetVelocity = keyDir * maxSpeed;
+                angularVelocity = Mathf.MoveTowards(angularVelocity, targetVelocity, accel * dt);
+                IntegrateAngle(dt);
+                ApplyRailPose();
+            }
+        }
+
+        /// <summary>Tính góc ray [minAngle, maxAngle] từ tâm mái vòm tới một điểm trong thế giới.</summary>
+        private float AngleForWorldTarget(Vector3 worldTarget)
+        {
+            Vector2 delta = (Vector2)worldTarget - DomeCenterWorld;
+            if (delta.sqrMagnitude < 0.0001f) return currentAngle;
+            if (delta.y < 0f) return delta.x < 0f ? maxAngle : minAngle;
+            float angle = Mathf.Atan2(delta.y / radiusY, delta.x / radiusX) * Mathf.Rad2Deg;
+            return Mathf.Clamp(angle, minAngle, maxAngle);
+        }
+
+        /// <summary>Trượt mượt có gia tốc và hãm quán tính về góc mục tiêu, không vượt tốc độ tối đa.</summary>
+        private void StepAngleToward(float targetAngle, float maxSpeed, float accel, float dt)
+        {
+            float diff = targetAngle - currentAngle;
+            float absDiff = Mathf.Abs(diff);
+            if (absDiff < 0.05f && Mathf.Abs(angularVelocity) < 1f)
+            {
+                currentAngle = targetAngle;
+                angularVelocity = 0f;
+                return;
+            }
+
+            // Vận tốc phanh an toàn v = sqrt(2 * a * d) để dừng mượt đúng góc đích, không vọt lố.
+            float brakeSpeed = Mathf.Sqrt(2f * accel * absDiff);
+            float desiredSpeed = Mathf.Min(maxSpeed, brakeSpeed) * Mathf.Sign(diff);
+            angularVelocity = Mathf.MoveTowards(angularVelocity, desiredSpeed, accel * dt);
+            IntegrateAngle(dt);
+        }
+
+        private void IntegrateAngle(float dt)
+        {
+            currentAngle += angularVelocity * dt;
+            if (currentAngle <= minAngle)
+            {
+                currentAngle = minAngle;
+                if (angularVelocity < 0f) angularVelocity = 0f;
+            }
+            else if (currentAngle >= maxAngle)
+            {
+                currentAngle = maxAngle;
+                if (angularVelocity > 0f) angularVelocity = 0f;
+            }
+        }
+
+        /// <summary>Turret bám theo viền vòm và luôn bắn thẳng theo hướng mặt Turret (pháp tuyến hướng ra ngoài).</summary>
+        private void ApplyRailPose(Vector3? worldTarget = null)
+        {
+            float rad = currentAngle * Mathf.Deg2Rad;
+            float outwardDeg = OutwardNormalAngle(rad);
+            aimAngle = outwardDeg;
+            transform.rotation = Quaternion.Euler(0f, 0f, outwardDeg + spriteAngleOffset);
+            UpdateMuzzlePose();
+        }
+
+        private float OutwardNormalAngle(float rad)
+        {
+            // Pháp tuyến hướng ra ngoài của elip (rx*cos(a), ry*sin(a)) là (ry*cos(a), rx*sin(a)).
+            float nx = radiusY * Mathf.Cos(rad);
+            float ny = radiusX * Mathf.Sin(rad);
+            return Mathf.Atan2(ny, nx) * Mathf.Rad2Deg;
+        }
+
+        private void UpdateRecoil()
+        {
+            if (currentRecoil > 0f)
+            {
+                currentRecoil = Mathf.MoveTowards(currentRecoil, 0f, recoilRecoverySpeed * Time.deltaTime);
+                UpdateMuzzlePose();
+            }
+        }
+
+        private void UpdateMuzzlePose()
+        {
+            transform.position = RailPointWorld(currentAngle) - (Vector3)FireDirection * currentRecoil;
+        }
+
+        private Vector2 FireDirection
+        {
+            get
+            {
+                float rad = aimAngle * Mathf.Deg2Rad;
+                return new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+            }
+        }
+
+        /// <summary>Pháo tự trượt về phía quái gần nhất trong tầm và bắn đạn đang chọn; hết đạn đó thì dùng đạn thường.</summary>
         private void AutoFireTick()
         {
             Vector3 aim = default;
             float best = pool.config.autoFireRange * pool.config.autoFireRange;
             bool found = false;
+            Vector2 center = DomeCenterWorld;
             foreach (var e in pool.Enemies)
             {
                 if (!e.gameObject.activeSelf || e.Health <= 0) continue;
-                // Cùng tâm trúng đạn với Projectile.
-                Vector3 center = e.transform.position + (e.Kind == EnemyKind.Flying ? Vector3.zero : Vector3.up);
-                float distance = ((Vector2)(center - barrel.position)).sqrMagnitude;
+                Vector3 enemyCenter = e.HitCenter;
+                float distance = ((Vector2)enemyCenter - center).sqrMagnitude;
                 if (distance >= best) continue;
-                best = distance; aim = center; found = true;
+                best = distance;
+                aim = enemyCenter;
+                found = true;
             }
             if (!found) return;
-            Vector3 delta = aim - barrel.position;
-            float angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
-            barrel.rotation = Quaternion.RotateTowards(barrel.rotation, Quaternion.Euler(0, 0, angle), RotationSpeed * Time.deltaTime);
-            if (cooldown > 0 || Mathf.Abs(Mathf.DeltaAngle(barrel.eulerAngles.z, angle)) > pool.config.autoFireAimTolerance) return;
+
+            float targetAngle = AngleForWorldTarget(aim);
+            StepAngleToward(targetAngle, EffectiveMoveSpeed, EffectiveAcceleration, Time.deltaTime);
+            ApplyRailPose(aim);
+
+            if (cooldown > 0f || Mathf.Abs(targetAngle - currentAngle) > pool.config.autoFireAimTolerance) return;
+            if (Vector2.Angle(FireDirection, aim - MuzzlePosition) > pool.config.autoFireAimTolerance) return;
             int index = (int)Selected;
             Fire(index != 0 && Ammunition[index] <= 0 ? 0 : index);
+        }
+
+        private AmmoVisualSet GetVisualSet(int index)
+        {
+            if (ammoVisuals == null || index < 0 || index >= ammoVisuals.Length) return null;
+            return ammoVisuals[index];
+        }
+
+        private void SpawnMuzzleFlash(AmmoVisualSet visual, Vector3 firePos)
+        {
+            if (activeMuzzleFlash) Destroy(activeMuzzleFlash);
+
+            if (visual != null && visual.muzzleFlashPrefab)
+            {
+                Transform anchor = firePoint ? firePoint : transform;
+                activeMuzzleFlash = Instantiate(visual.muzzleFlashPrefab, anchor, false);
+                activeMuzzleFlash.transform.localPosition = Vector3.zero;
+                activeMuzzleFlash.transform.localRotation = Quaternion.identity;
+                var vfx = activeMuzzleFlash.GetComponent<TurretVfxSprite>();
+                if (vfx)
+                {
+                    vfx.destroyOnFinish = true;
+                    vfx.Restart(vfx.frames != null && vfx.frames.Length > 1 ? -1f : visual.muzzleFlashDuration);
+                }
+                else
+                {
+                    Destroy(activeMuzzleFlash, Mathf.Max(0.05f, visual.muzzleFlashDuration));
+                }
+                return;
+            }
+
+            // Fallback về ArtFx cũ nếu chưa gắn prefab muzzle flash.
+            var flash = Underlab.Art.ArtFx.Spawn("fx_muzzle_flash", firePos, 16, 0.9f, rotationZ: aimAngle);
+            activeMuzzleFlash = flash;
+            if (activeMuzzleFlash) activeMuzzleFlash.transform.SetParent(transform, true);
         }
 
         private void Fire(int index)
         {
             if (index != 0) Ammunition[index]--;
             cooldown = FireInterval;
+            currentRecoil = recoilDistance;
+            UpdateMuzzlePose();
             if (pool.audioFx) pool.audioFx.Shot();
-            Underlab.Art.ArtFx.Spawn("fx_muzzle_flash", muzzle.position, 16, 0.9f, rotationZ: barrel.eulerAngles.z);
-            if (barrelArt) barrelArt.Play("bld_turret_fire", loop: false, restart: true);
-            pool.Shoot(muzzle.position, barrel.right, pool.config.ammo[index].damage * (1 + damageLevel * pool.config.damageUpgrade), index, false);
+
+            AmmoVisualSet visual = GetVisualSet(index);
+            Vector3 firePos = MuzzlePosition;
+            SpawnMuzzleFlash(visual, firePos);
+
+            Vector2 fireDirection = FireDirection;
+            // Giữ đoạn kiểm tra va chạm ban đầu thẳng từ thân Turret tới miệng nòng.
+            Vector3 traceStart = transform.position;
+            float dmg = pool.config.ammo[index].damage * (1 + damageLevel * pool.config.damageUpgrade);
+            float speed = bulletSpeed > 0f ? bulletSpeed : pool.config.projectileSpeed;
+
+            pool.Shoot(
+                firePos,
+                fireDirection,
+                dmg,
+                index,
+                false,
+                traceStart,
+                visual != null ? visual.bulletPrefab : null,
+                speed,
+                visual != null ? (float?)visual.bulletAngleOffset : null,
+                visual != null ? visual.hitVfxPrefab : null);
+        }
+
+        private Vector3 MuzzlePosition => firePoint ? firePoint.position : transform.position;
+
+        private void OnDrawGizmosSelected()
+        {
+            Vector3 center = DomeCenterWorld;
+            const int segments = 48;
+
+            // Vẽ đường ray cung elip trong khoảng [minAngle, maxAngle].
+            Gizmos.color = new Color(0.2f, 0.9f, 1f, 0.95f);
+            Vector3 prev = RailPointWorld(minAngle);
+            for (int i = 1; i <= segments; i++)
+            {
+                float a = Mathf.Lerp(minAngle, maxAngle, (float)i / segments);
+                Vector3 next = RailPointWorld(a);
+                Gizmos.DrawLine(prev, next);
+                prev = next;
+            }
+
+            // Vẽ tâm dome và 2 tia góc giới hạn minAngle / maxAngle.
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(center, 0.1f);
+            Gizmos.DrawLine(center, RailPointWorld(minAngle));
+            Gizmos.DrawLine(center, RailPointWorld(maxAngle));
+
+            // Vẽ hướng bắn hiện tại của nòng pháo.
+            float previewAngle = Application.isPlaying ? currentAngle : Mathf.Clamp(90f, minAngle, maxAngle);
+            Vector3 pos = Application.isPlaying ? MuzzlePosition : MuzzlePosition;
+            Vector3 dir = Application.isPlaying ? (Vector3)FireDirection : Vector3.up;
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(pos, 0.08f);
+            Gizmos.DrawLine(pos, pos + dir * 1.1f);
+        }
+
+        private Vector3 RailPointWorld(float angleDeg)
+        {
+            float rad = angleDeg * Mathf.Deg2Rad;
+            Vector2 center = DomeCenterWorld;
+            return new Vector3(center.x + radiusX * Mathf.Cos(rad), center.y + radiusY * Mathf.Sin(rad), transform.position.z);
         }
     }
 }

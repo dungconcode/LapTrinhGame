@@ -23,6 +23,7 @@ namespace Underlab.Lab
 
         [Header("Action Button")]
         [SerializeField] private Button actionButton;
+        internal RectTransform CraftTarget => (RectTransform)actionButton.transform;
         [SerializeField] private Image actionButtonImage;
         [SerializeField] private TextMeshProUGUI actionButtonText;
         [SerializeField] private Sprite greenButtonSprite;

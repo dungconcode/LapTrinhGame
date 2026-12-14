@@ -36,6 +36,11 @@ namespace Underlab.UI
         private void ShowContinue(bool available)
         {
             continueButton.gameObject.SetActive(available);
+            if (newGameButton && newGameButton.parent && newGameButton.parent.GetComponent<HorizontalLayoutGroup>())
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(newGameButton.parent as RectTransform);
+                return;
+            }
             if (available) return;
             newGameButton.anchoredPosition = new Vector2(0f, newGameButton.anchoredPosition.y);
             enterHint.anchoredPosition = new Vector2(0f, enterHint.anchoredPosition.y);
