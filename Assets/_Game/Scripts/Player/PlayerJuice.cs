@@ -10,9 +10,9 @@ namespace Underlab.Player
     ///  - Nhún khi tiếp đất (mạnh theo tốc độ rơi) + bụi
     ///  - Duỗi người khi bắt đầu bay jetpack, rung nhẹ khi đang khoan
     ///  - Rung camera nhẹ mỗi lần vỡ 1 ô đất
-    /// Cách làm: tạo object con "Visual" vẽ lại sprite của Player rồi ẩn renderer gốc
-    /// => co giãn được hình mà collider giữ nguyên. Không cần sửa prefab/scene.
+    /// Squash/stretch & jitter áp trực tiếp lên gốc hiển thị của SkeletonRenderer (đã bỏ Ghost fade cũ).
     /// </summary>
+    [DefaultExecutionOrder(15)]
     [RequireComponent(typeof(PlayerController))]
     public class PlayerJuice : MonoBehaviour
     {
@@ -29,8 +29,11 @@ namespace Underlab.Player
         private PlayerController player;
         private Drill drill;
         private CameraFollow cam;
-        private SpriteRenderer source, visual;
+        private SkeletonAnimator skeleton;
+        private SkeletonRenderer skelRenderer;
         private Vector2 scale = Vector2.one, scaleVel;
+        private bool wasCrouching;
+        private float nextFootDust;
         private bool wasGrounded = true, wasThrusting;
         private float lastFallSpeed;
 
@@ -38,19 +41,9 @@ namespace Underlab.Player
         {
             player = GetComponent<PlayerController>();
             drill = GetComponent<Drill>();
-            source = GetComponent<SpriteRenderer>();
             if (Camera.main != null) cam = Camera.main.GetComponent<CameraFollow>();
-
-            if (source != null)
-            {
-                var go = new GameObject("Visual");
-                go.transform.SetParent(transform, false);
-                visual = go.AddComponent<SpriteRenderer>();
-                visual.sortingLayerID = source.sortingLayerID;
-                visual.sortingOrder = source.sortingOrder;
-                visual.sharedMaterial = source.sharedMaterial;
-                source.enabled = false; // ArtSprite vẫn đổi sprite trên renderer gốc, Visual chép lại mỗi frame
-            }
+            skeleton = player.Skeleton;
+            skelRenderer = skeleton != null ? skeleton.Renderer : GetComponent<SkeletonRenderer>();
         }
 
         private void OnEnable()
@@ -86,15 +79,28 @@ namespace Underlab.Player
                     float k = Mathf.Clamp01(speed / 12f);
                     Kick(new Vector2(landSquash * k, -landSquash * k));
                     ArtFx.Spawn("fx_block_break", transform.position + Vector3.up * 0.05f, 9, 0.45f + 0.3f * k);
+                    Fx.LandDust(transform.position + Vector3.up * 0.05f, k);
                 }
                 Landed?.Invoke(speed);
                 lastFallSpeed = 0f;
             }
             wasGrounded = player.IsGrounded;
 
-            // Bắt đầu bay
-            if (player.IsThrusting && !wasThrusting) Kick(new Vector2(-0.12f, 0.15f));
-            wasThrusting = player.IsThrusting;
+            // Bắt đầu bay: nhún khi lấy đà, kéo dãn khi lửa bắt đầu đẩy
+            if (player.IsCrouching && !wasCrouching) Kick(new Vector2(0.12f, -0.2f));
+            wasCrouching = player.IsCrouching;
+            if (player.ThrustActive && !wasThrusting)
+            {
+                Kick(new Vector2(-0.14f, 0.2f));
+                if (player.IsGrounded) Fx.JetBurst(transform.position + Vector3.up * 0.05f);
+            }
+            // Bụi chân khi chạy nhanh trên đất
+            if (player.IsGrounded && Mathf.Abs(player.Body.linearVelocity.x) > 2.5f && Time.time >= nextFootDust)
+            {
+                nextFootDust = Time.time + 0.16f;
+                Fx.FootDust(transform.position + Vector3.up * 0.04f, player.Facing);
+            }
+            wasThrusting = player.ThrustActive;
 
             // Lò xo đưa scale về (1,1)
             Vector2 force = (Vector2.one - scale) * springStiffness - scaleVel * springDamping;
@@ -104,17 +110,17 @@ namespace Underlab.Player
 
         private void LateUpdate()
         {
-            if (visual == null || source == null) return;
-            visual.sprite = source.sprite;
-            visual.flipX = source.flipX;
-            visual.color = source.color;
+            if (skeleton == null) skeleton = player.Skeleton;
+            if (skeleton == null && skelRenderer == null) skelRenderer = GetComponent<SkeletonRenderer>();
+            if (skeleton == null && skelRenderer == null) return;
 
-            // Scale quanh chân (pivot sprite ở đáy) => nhún không bị lún xuống đất
-            visual.transform.localScale = new Vector3(scale.x, scale.y, 1f);
             Vector3 jitter = Vector3.zero;
             if (drill != null && drill.IsDrilling)
                 jitter = (Vector3)(UnityEngine.Random.insideUnitCircle * drillJitter);
-            visual.transform.localPosition = jitter;
+
+            // Scale quanh chân (gốc rig ở y=0) áp lên cả Rig 3/4 lẫn Rig 1/2
+            if (skeleton != null) skeleton.SetRootScaleAndOffset(scale, jitter);
+            else skelRenderer.SetRootScaleAndOffset(scale, jitter);
         }
 
         /// <summary>Đẩy scale lệch đi rồi lò xo tự kéo về (x dương = béo ra, y âm = lùn xuống).</summary>

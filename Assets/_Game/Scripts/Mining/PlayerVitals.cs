@@ -178,7 +178,8 @@ namespace Underlab.Mining
             SetControl(false);
             player.Body.linearVelocity = Vector2.zero;
             if (sprite != null) sprite.color = Color.white;
-            if (art != null) art.Play("char_player_death", loop: false, restart: true);
+            if (player.Skeleton != null) player.Skeleton.Play("char_player_death", loop: false, restart: true);
+            else if (art != null) art.Play("char_player_death", loop: false, restart: true);
             FloatingText.Spawn("NGẤT XỈU!", transform.position + Vector3.up * 1.4f, new Color(1f, 0.35f, 0.3f), duration: config.faintSeconds);
         }
 

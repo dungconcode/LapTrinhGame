@@ -1,4 +1,5 @@
 using UnityEngine;
+using Underlab.Art;
 using Underlab.Core;
 using Underlab.Mining;
 
@@ -37,12 +38,14 @@ namespace Underlab.Player
         {
             GameEvents.BaseHpChanged += OnBaseHpChanged;
             GameEvents.PhaseChanged += OnPhaseChanged;
+            Fx.ShakeRequested += Shake;
         }
 
         private void OnDisable()
         {
             GameEvents.BaseHpChanged -= OnBaseHpChanged;
             GameEvents.PhaseChanged -= OnPhaseChanged;
+            Fx.ShakeRequested -= Shake;
             lastBaseHp = -1;
         }
 

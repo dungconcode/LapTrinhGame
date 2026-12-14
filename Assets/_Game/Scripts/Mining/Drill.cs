@@ -34,12 +34,14 @@ namespace Underlab.Mining
 
         private PlayerController player;
         private Collider2D playerCollider;
+        private SkeletonAnimator playerSkeleton;
         private ArtSprite playerArt;
 
         private void Awake()
         {
             player = GetComponent<PlayerController>();
             playerCollider = GetComponent<Collider2D>();
+            playerSkeleton = player != null ? player.Skeleton : GetComponent<SkeletonAnimator>();
             playerArt = GetComponent<ArtSprite>();
             if (terrain == null) terrain = FindFirstObjectByType<TerrainGenerator>();
             ShowCrack(false);
@@ -134,6 +136,7 @@ namespace Underlab.Mining
             Vector3 contact = Vector3.Lerp(body, center, 0.55f);
             float angle = Mathf.Abs(dir.x) >= Mathf.Abs(dir.y) ? 0f : (dir.y > 0f ? 90f : -90f);
             ArtFx.Spawn(RockArt.MiningSpark(data), contact, 21, 0.8f, flipX: angle == 0f && dir.x < 0f, rotationZ: angle);
+            Fx.DrillSpark(contact, dir, DirtColor(data));
         }
 
         private float nextDenied, nextDeniedText;
@@ -155,11 +158,30 @@ namespace Underlab.Mining
             }
         }
 
+        /// <summary>Màu bụi/mảnh vụn theo tầng đất (khớp tông tile).</summary>
+        private static Color DirtColor(TerrainCell data) => data.kind switch
+        {
+            TileKind.Surface => new Color(0.62f, 0.45f, 0.36f),
+            TileKind.Layer1  => new Color(0.55f, 0.4f, 0.32f),
+            TileKind.Layer2  => new Color(0.42f, 0.33f, 0.36f),
+            TileKind.Layer3  => new Color(0.4f, 0.26f, 0.3f),
+            _                => new Color(0.45f, 0.38f, 0.36f),
+        };
+
+        private static Color OreColor(Underlab.Core.ResourceType ore) => ore switch
+        {
+            Underlab.Core.ResourceType.Iron      => new Color(1f, 0.62f, 0.4f),
+            Underlab.Core.ResourceType.Sulfur    => new Color(1f, 0.92f, 0.3f),
+            Underlab.Core.ResourceType.Magnesium => new Color(0.92f, 0.95f, 1f),
+            _                                    => new Color(0.95f, 0.5f, 0.9f),
+        };
+
         private void Break(Vector3Int cell, TerrainCell data)
         {
             ShowCrack(false);
             var center = terrain.CellCenter(cell);
             ArtFx.Spawn(RockArt.Break(RockArt.MaterialOf(data)), center, 20);
+            Fx.BlockBreak(center, DirtColor(data), data.kind == TileKind.Ore, OreColor(data.ore));
 
             if (data.kind == TileKind.Ore)
                 OrePickup.Spawn(data.ore, data.oreAmount, center, playerCollider, config.dropPopSpeed, config.dropPickupDelay);
@@ -192,8 +214,18 @@ namespace Underlab.Mining
                 IsDrilling = drilling;
                 player.AnimLocked = drilling;
             }
-            // Kiểm tra cả khi đang khoan để đổi anim ngay khi đổi hướng; Play giữ frame nếu id không đổi.
-            if (drilling && playerArt != null) playerArt.Play(animationId);
+            // Kiểm tra cả khi đang khoan để đổi anim ngay khi đổi hướng; Play giữ chu kỳ nếu id không đổi.
+            if (!drilling) return;
+            if (playerSkeleton != null)
+            {
+                playerSkeleton.Speed = 1f;
+                playerSkeleton.Play(animationId);
+            }
+            else if (playerArt != null)
+            {
+                playerArt.Speed = 1f;
+                playerArt.Play(animationId);
+            }
         }
     }
 }

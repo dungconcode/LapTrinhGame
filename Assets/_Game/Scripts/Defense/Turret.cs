@@ -561,10 +561,10 @@ namespace Underlab.Defense
             currentRecoil = recoilDistance;
             UpdateMuzzlePose();
             if (pool.audioFx) pool.audioFx.Shot();
-
             AmmoVisualSet visual = GetVisualSet(index);
             Vector3 firePos = MuzzlePosition;
             SpawnMuzzleFlash(visual, firePos);
+            Underlab.Art.Fx.Muzzle(firePos, aimAngle, index);
 
             Vector2 fireDirection = FireDirection;
             // Giữ đoạn kiểm tra va chạm ban đầu thẳng từ thân Turret tới miệng nòng.

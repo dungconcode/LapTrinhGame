@@ -58,6 +58,7 @@ namespace Underlab.Defense
                 dome.AddImpactCrack(contact, damage);
                 ArtFx.Spawn("fx_drill_spark", contact, DomeVisual.CrackSortingOrder, .75f);
                 ArtFx.Spawn("fx_hit_ice", contact, DomeVisual.CrackSortingOrder, .55f);
+                Fx.GlassHit(contact);
             }
             ApplyDamage(damage);
         }

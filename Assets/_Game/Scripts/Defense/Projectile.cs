@@ -77,6 +77,10 @@ namespace Underlab.Defense
             float offset = angleOffsetOverride ?? (vfxSprite ? spriteAngleOffset : 0f);
             transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + offset);
 
+            SetupTrail(hostile
+                ? (ammoIndex < 0 ? new Color(0.8f, 0.5f, 1f) : new Color(0.5f, 1f, 0.3f))
+                : Fx.AmmoColor[Mathf.Clamp(ammo, 0, Fx.AmmoColor.Length - 1)]);
+
             if (vfxSprite && vfxSprite.frames != null && vfxSprite.frames.Length > 0)
             {
                 vfxSprite.Restart();
@@ -87,6 +91,24 @@ namespace Underlab.Defense
             }
         }
 
+        // Vệt đạn theo màu loại đạn; pool tái dùng object => xoá vệt cũ khi bắn lại
+        private TrailRenderer trail;
+        private static Material trailMat;
+        private void SetupTrail(Color c)
+        {
+            if (trail == null)
+            {
+                trail = gameObject.AddComponent<TrailRenderer>();
+                if (trailMat == null) trailMat = new Material(Shader.Find("Sprites/Default"));
+                trail.sharedMaterial = trailMat;
+                trail.time = 0.12f; trail.minVertexDistance = 0.05f;
+                trail.widthCurve = new AnimationCurve(new Keyframe(0f, 0.14f), new Keyframe(1f, 0f));
+                trail.sortingOrder = 15;
+            }
+            trail.startColor = new Color(c.r, c.g, c.b, 0.85f);
+            trail.endColor = new Color(c.r, c.g, c.b, 0f);
+            trail.Clear();
+        }
         private static float SegmentDistance(Vector3 a, Vector3 b, Vector3 point)
         {
             Vector3 delta = b - a;
@@ -133,8 +155,8 @@ namespace Underlab.Defense
                 {
                     pool.target.DamageAtGlass(Mathf.CeilToInt(damage), contact);
                     // axit của quái bắn xa / mảnh pha lê của boss văng vào base
-                    if (ammo < 0) ArtFx.Spawn("fx_explosion", contact, 16, 1.2f);
-                    else ArtFx.Spawn("fx_hit_acid", contact, 16, 1f);
+                    if (ammo < 0) { ArtFx.Spawn("fx_explosion", contact, 16, 1.2f); Fx.CrystalShatter(contact); }
+                    else { ArtFx.Spawn("fx_hit_acid", contact, 16, 1f); Fx.AcidSplash(contact); }
                     gameObject.SetActive(false);
                     return;
                 }
@@ -155,6 +177,7 @@ namespace Underlab.Defense
                 if (nearest)
                 {
                     SpawnHitVfx(to);
+                    Fx.EnemyHit(to, ammo, velocity);
                     nearest.Hit(damage, pool.config.ammo[ammo], ammo);
                     gameObject.SetActive(false);
                     return;

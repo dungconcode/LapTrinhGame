@@ -1,4 +1,5 @@
 using UnityEngine;
+using Underlab.Art;
 
 namespace Underlab.Player
 {
@@ -18,5 +19,9 @@ namespace Underlab.Player
 
         [Header("Va chạm")]
         [Tooltip("Khoảng kiểm tra chạm đất")] public float groundCheckDistance = 0.06f;
+
+        [Header("Rig xương (Spine runtime)")]
+        [Tooltip("Cấu hình rig 3/4, thời gian trộn tư thế và biên độ lò xo procedural")]
+        public SkeletonConfig skeletonConfig;
     }
 }
