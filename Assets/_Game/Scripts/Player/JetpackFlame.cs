@@ -1,36 +1,51 @@
 using UnityEngine;
+using Underlab.Art;
 
 namespace Underlab.Player
 {
     /// <summary>
     /// Lửa jetpack bằng ParticleSystem (thay cho lửa vẽ sẵn trong sprite): mượt, để lại vệt khi bay.
     /// Tự tạo lúc chạy — PlayerController tự AddComponent nếu Player chưa có.
-    /// Phun ra từ miệng balo khi IsThrusting; lật theo hướng nhìn.
+    /// Lấy vị trí thực tế của bone "bone3" trên rig 3/4 làm miệng ống phun (tự theo nhịp nhún, nghiêng người & lật hướng).
     /// </summary>
+    [DefaultExecutionOrder(20)]
     [RequireComponent(typeof(PlayerController))]
     public class JetpackFlame : MonoBehaviour
     {
-        [Tooltip("Miệng ống phun so với chân player khi nhìn sang PHẢI (ô)")]
-        [SerializeField] private Vector2 nozzle = new Vector2(-0.24f, 0.55f);
+        [Tooltip("Tên xương miệng ống phun trên rig 3/4")]
+        [SerializeField] private string nozzleBoneName = "bone3";
+        [Tooltip("Vị trí dự phòng nếu không dùng rig xương (ô)")]
+        [SerializeField] private Vector2 fallbackNozzle = new Vector2(-0.24f, 0.55f);
         [SerializeField] private float rate = 90f;
         [SerializeField] private Color hot = new Color(1f, 1f, 1f, 1f);
         [SerializeField] private Color mid = new Color(0.22f, 0.88f, 0.95f, 0.9f);
         [SerializeField] private Color cool = new Color(0.1f, 0.3f, 0.95f, 0f);
 
         private PlayerController player;
+        private SkeletonRenderer skelRenderer;
         private ParticleSystem core, glow;
         private bool wasOn;
 
         private void Awake()
         {
             player = GetComponent<PlayerController>();
+            skelRenderer = player.Skeleton != null ? player.Skeleton.Renderer : GetComponent<SkeletonRenderer>();
+
             var mat = new Material(Shader.Find("Sprites/Default")) { mainTexture = SoftDot(32) };
             int order = 0;
-            var sr = GetComponentInChildren<SpriteRenderer>();
-            if (sr != null) order = sr.sortingOrder - 1;
-            // glow: hạt to, mờ, sống lâu; core: hạt nhỏ, sáng, nhanh
-            glow = Build("JetGlow", mat, order, 0.45f, 0.3f, 0.5f, 2.5f, 0.35f, rate * 0.5f, 0.45f);
-            core = Build("JetCore", mat, order + 1, 0.22f, 0.12f, 0.22f, 5.5f, 0.12f, rate, 1f);
+            if (skelRenderer != null)
+            {
+                order = skelRenderer.SortingOrder - 1;
+            }
+            else
+            {
+                var sr = GetComponentInChildren<SpriteRenderer>();
+                if (sr != null) order = sr.sortingOrder - 1;
+            }
+
+            // glow: hạt to, mờ, sống lâu; core: hạt nhỏ, sáng, nhanh (nằm ngay sau lưng nhân vật)
+            glow = Build("JetGlow", mat, order - 1, 0.45f, 0.3f, 0.5f, 2.5f, 0.35f, rate * 0.5f, 0.45f);
+            core = Build("JetCore", mat, order,     0.22f, 0.12f, 0.22f, 5.5f, 0.12f, rate, 1f);
         }
 
         private ParticleSystem Build(string name, Material mat, int order, float life, float sizeMin, float sizeMax,
@@ -80,8 +95,12 @@ namespace Underlab.Player
 
         private void LateUpdate()
         {
+            if (skelRenderer == null && player.Skeleton != null)
+                skelRenderer = player.Skeleton.Renderer;
+
             bool on = player.ThrustActive && player.isActiveAndEnabled;
-            var pos = new Vector3(nozzle.x * player.Facing, nozzle.y, 0f);
+            Vector3 pos = GetNozzleLocalPosition();
+
             if (on && !wasOn)
             {
                 // bùng lửa lúc mới phun
@@ -93,6 +112,21 @@ namespace Underlab.Player
             Set(glow, on, pos);
             // nhịp lấy đà: lửa dày gấp đôi
             var e = core.emission; e.rateOverTime = player.IsTakingOff ? rate * 2.2f : rate;
+        }
+
+        private Vector3 GetNozzleLocalPosition()
+        {
+            var skel = player != null ? player.Skeleton : null;
+            if (skel != null && !string.IsNullOrEmpty(nozzleBoneName))
+                return transform.InverseTransformPoint(skel.GetBoneWorldPosition(nozzleBoneName, "bone2"));
+
+            if (skelRenderer != null && skelRenderer.Pose != null && !string.IsNullOrEmpty(nozzleBoneName))
+            {
+                var bone = skelRenderer.Pose.FindBone(nozzleBoneName);
+                if (bone != null)
+                    return transform.InverseTransformPoint(skelRenderer.GetBoneWorldPosition(nozzleBoneName));
+            }
+            return new Vector3(fallbackNozzle.x * player.Facing, fallbackNozzle.y, 0f);
         }
 
         private static void Set(ParticleSystem ps, bool on, Vector3 local)

@@ -204,6 +204,19 @@ class Skeleton:
             s.refresh_children(c)
 
     def apply_ik(s, c):
+        if len(c["bones"]) == 1:
+            # IK 1 xương: xoay xương hướng về target (Spine apply1)
+            bone, target = s.by[c["bones"][0]], s.by[c["target"]]
+            pp = bone.parent
+            idt = 1 / (pp.a * pp.d - pp.b * pp.c)
+            x, y = target.wx - pp.wx, target.wy - pp.wy
+            tx = (x * pp.d - y * pp.b) * idt - bone.ax
+            ty = (y * pp.a - x * pp.c) * idt - bone.ay
+            rot = math.degrees(math.atan2(ty, tx)) - bone.ashx - bone.arot
+            if bone.asx < 0: rot += 180
+            bone.update(bone.ax, bone.ay, bone.arot + wrap180(rot) * c.get("mix", 1), bone.asx, bone.asy, bone.ashx, bone.ashy)
+            s.refresh_children(bone)
+            return
         parent, child = s.by[c["bones"][0]], s.by[c["bones"][1]]
         target = s.by[c["target"]]
         bend = 1 if c.get("bendPositive", True) else -1

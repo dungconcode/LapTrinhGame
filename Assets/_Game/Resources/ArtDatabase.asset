@@ -296,8 +296,8 @@ MonoBehaviour:
     frames:
     - {fileID: 21300000, guid: 4a30b86c92581814082bfecd8e6cf2df, type: 3}
   - id: enemy_melee_walk
-    fps: 10
-    status: ai
+    fps: 16
+    status: final
     frames:
     - {fileID: -1998908535, guid: fa5cbf4fa57ed844b9f6e4158f0a34eb, type: 3}
     - {fileID: 1983890561, guid: fa5cbf4fa57ed844b9f6e4158f0a34eb, type: 3}
@@ -305,32 +305,47 @@ MonoBehaviour:
     - {fileID: 1540892217, guid: fa5cbf4fa57ed844b9f6e4158f0a34eb, type: 3}
     - {fileID: -853729070, guid: fa5cbf4fa57ed844b9f6e4158f0a34eb, type: 3}
     - {fileID: 331329833, guid: fa5cbf4fa57ed844b9f6e4158f0a34eb, type: 3}
+    - {fileID: -1072394652, guid: fa5cbf4fa57ed844b9f6e4158f0a34eb, type: 3}
+    - {fileID: 578978, guid: fa5cbf4fa57ed844b9f6e4158f0a34eb, type: 3}
   - id: enemy_melee_attack
     fps: 10
-    status: ai
+    status: final
     frames:
     - {fileID: -377670357, guid: 370c7829c752ce24ab8302bcd05ebdb8, type: 3}
     - {fileID: 1001030756, guid: 370c7829c752ce24ab8302bcd05ebdb8, type: 3}
     - {fileID: -448134152, guid: 370c7829c752ce24ab8302bcd05ebdb8, type: 3}
     - {fileID: 1651966299, guid: 370c7829c752ce24ab8302bcd05ebdb8, type: 3}
+    - {fileID: 1629028514, guid: 370c7829c752ce24ab8302bcd05ebdb8, type: 3}
+    - {fileID: 430539878, guid: 370c7829c752ce24ab8302bcd05ebdb8, type: 3}
+    - {fileID: 1145283247, guid: 370c7829c752ce24ab8302bcd05ebdb8, type: 3}
+    - {fileID: 1857559252, guid: 370c7829c752ce24ab8302bcd05ebdb8, type: 3}
+    - {fileID: 1460231777, guid: 370c7829c752ce24ab8302bcd05ebdb8, type: 3}
+    - {fileID: -1242613311, guid: 370c7829c752ce24ab8302bcd05ebdb8, type: 3}
   - id: enemy_melee_hurt
     fps: 10
-    status: ai
+    status: final
     frames:
     - {fileID: -238547584, guid: 3eb7d342d44761044a18f94c032a0021, type: 3}
     - {fileID: 1035840149, guid: 3eb7d342d44761044a18f94c032a0021, type: 3}
+    - {fileID: -1453920019, guid: 3eb7d342d44761044a18f94c032a0021, type: 3}
+    - {fileID: -986080179, guid: 3eb7d342d44761044a18f94c032a0021, type: 3}
   - id: enemy_melee_death
-    fps: 12
-    status: ai
+    fps: 8
+    status: final
     frames:
     - {fileID: -992704092, guid: 05cdb3d2f73e8de4dbbf4b9cb60225a6, type: 3}
     - {fileID: -705875822, guid: 05cdb3d2f73e8de4dbbf4b9cb60225a6, type: 3}
     - {fileID: 350583045, guid: 05cdb3d2f73e8de4dbbf4b9cb60225a6, type: 3}
     - {fileID: 1021396961, guid: 05cdb3d2f73e8de4dbbf4b9cb60225a6, type: 3}
     - {fileID: 1151026907, guid: 05cdb3d2f73e8de4dbbf4b9cb60225a6, type: 3}
+    - {fileID: 233075092, guid: 05cdb3d2f73e8de4dbbf4b9cb60225a6, type: 3}
+    - {fileID: 1661659903, guid: 05cdb3d2f73e8de4dbbf4b9cb60225a6, type: 3}
+    - {fileID: -686956516, guid: 05cdb3d2f73e8de4dbbf4b9cb60225a6, type: 3}
+    - {fileID: 225373472, guid: 05cdb3d2f73e8de4dbbf4b9cb60225a6, type: 3}
+    - {fileID: -689617999, guid: 05cdb3d2f73e8de4dbbf4b9cb60225a6, type: 3}
   - id: enemy_flying_fly
-    fps: 12
-    status: ai
+    fps: 10
+    status: final
     frames:
     - {fileID: 2092486254, guid: fc0d16ba170b6e849978d824cd9a0ec3, type: 3}
     - {fileID: -1888612158, guid: fc0d16ba170b6e849978d824cd9a0ec3, type: 3}
@@ -338,32 +353,46 @@ MonoBehaviour:
     - {fileID: -1441196701, guid: fc0d16ba170b6e849978d824cd9a0ec3, type: 3}
     - {fileID: 1700427967, guid: fc0d16ba170b6e849978d824cd9a0ec3, type: 3}
     - {fileID: -181807363, guid: fc0d16ba170b6e849978d824cd9a0ec3, type: 3}
+    - {fileID: -666456911, guid: fc0d16ba170b6e849978d824cd9a0ec3, type: 3}
+    - {fileID: 1360888733, guid: fc0d16ba170b6e849978d824cd9a0ec3, type: 3}
   - id: enemy_flying_attack
-    fps: 12
-    status: ai
+    fps: 14
+    status: final
     frames:
     - {fileID: 84064463, guid: 2bb2eae3086a84d41bd0f32dde8f0332, type: 3}
     - {fileID: 1743090407, guid: 2bb2eae3086a84d41bd0f32dde8f0332, type: 3}
     - {fileID: -1326644506, guid: 2bb2eae3086a84d41bd0f32dde8f0332, type: 3}
     - {fileID: 1029176666, guid: 2bb2eae3086a84d41bd0f32dde8f0332, type: 3}
+    - {fileID: 329317493, guid: 2bb2eae3086a84d41bd0f32dde8f0332, type: 3}
+    - {fileID: -1813041969, guid: 2bb2eae3086a84d41bd0f32dde8f0332, type: 3}
+    - {fileID: -1176390590, guid: 2bb2eae3086a84d41bd0f32dde8f0332, type: 3}
+    - {fileID: -1448654092, guid: 2bb2eae3086a84d41bd0f32dde8f0332, type: 3}
   - id: enemy_flying_hurt
     fps: 10
-    status: ai
+    status: final
     frames:
     - {fileID: 835808755, guid: 33e4731ad0e11df4694f57b227da0a05, type: 3}
     - {fileID: -1700937798, guid: 33e4731ad0e11df4694f57b227da0a05, type: 3}
+    - {fileID: -707657936, guid: 33e4731ad0e11df4694f57b227da0a05, type: 3}
+    - {fileID: 942220588, guid: 33e4731ad0e11df4694f57b227da0a05, type: 3}
+    - {fileID: 1286301573, guid: 33e4731ad0e11df4694f57b227da0a05, type: 3}
   - id: enemy_flying_death
-    fps: 12
-    status: ai
+    fps: 9
+    status: final
     frames:
     - {fileID: 1207575102, guid: f5ae7e079bcd6cc44b7be204d0dc9efb, type: 3}
     - {fileID: 1487257456, guid: f5ae7e079bcd6cc44b7be204d0dc9efb, type: 3}
     - {fileID: 1441722931, guid: f5ae7e079bcd6cc44b7be204d0dc9efb, type: 3}
     - {fileID: -1514286487, guid: f5ae7e079bcd6cc44b7be204d0dc9efb, type: 3}
     - {fileID: -933274756, guid: f5ae7e079bcd6cc44b7be204d0dc9efb, type: 3}
+    - {fileID: 1787043014, guid: f5ae7e079bcd6cc44b7be204d0dc9efb, type: 3}
+    - {fileID: -347112748, guid: f5ae7e079bcd6cc44b7be204d0dc9efb, type: 3}
+    - {fileID: 78325505, guid: f5ae7e079bcd6cc44b7be204d0dc9efb, type: 3}
+    - {fileID: 1239744528, guid: f5ae7e079bcd6cc44b7be204d0dc9efb, type: 3}
+    - {fileID: 233431461, guid: f5ae7e079bcd6cc44b7be204d0dc9efb, type: 3}
   - id: enemy_ranged_walk
-    fps: 10
-    status: ai
+    fps: 9
+    status: final
     frames:
     - {fileID: -49757557, guid: 78147df70d3dafd4c963de894d2153fc, type: 3}
     - {fileID: 1404201034, guid: 78147df70d3dafd4c963de894d2153fc, type: 3}
@@ -371,30 +400,44 @@ MonoBehaviour:
     - {fileID: -243713339, guid: 78147df70d3dafd4c963de894d2153fc, type: 3}
     - {fileID: 1487307780, guid: 78147df70d3dafd4c963de894d2153fc, type: 3}
     - {fileID: -492042908, guid: 78147df70d3dafd4c963de894d2153fc, type: 3}
+    - {fileID: 1560439337, guid: 78147df70d3dafd4c963de894d2153fc, type: 3}
+    - {fileID: -401760136, guid: 78147df70d3dafd4c963de894d2153fc, type: 3}
+    - {fileID: 938768039, guid: 78147df70d3dafd4c963de894d2153fc, type: 3}
+    - {fileID: -1875724044, guid: 78147df70d3dafd4c963de894d2153fc, type: 3}
+    - {fileID: 2057782529, guid: 78147df70d3dafd4c963de894d2153fc, type: 3}
+    - {fileID: 1152926407, guid: 78147df70d3dafd4c963de894d2153fc, type: 3}
   - id: enemy_ranged_attack
-    fps: 10
-    status: ai
+    fps: 12
+    status: final
     frames:
     - {fileID: -888936168, guid: d89c097bfa8f7d142b43c24389349cd3, type: 3}
     - {fileID: 2107389756, guid: d89c097bfa8f7d142b43c24389349cd3, type: 3}
     - {fileID: -784009822, guid: d89c097bfa8f7d142b43c24389349cd3, type: 3}
     - {fileID: -995066841, guid: d89c097bfa8f7d142b43c24389349cd3, type: 3}
     - {fileID: 971469033, guid: d89c097bfa8f7d142b43c24389349cd3, type: 3}
+    - {fileID: 1901481541, guid: d89c097bfa8f7d142b43c24389349cd3, type: 3}
   - id: enemy_ranged_hurt
-    fps: 10
-    status: ai
+    fps: 8
+    status: final
     frames:
     - {fileID: 337540303, guid: c9270e6eb68d355409831e035426f34a, type: 3}
     - {fileID: -1071964964, guid: c9270e6eb68d355409831e035426f34a, type: 3}
+    - {fileID: 2136266418, guid: c9270e6eb68d355409831e035426f34a, type: 3}
+    - {fileID: -690374193, guid: c9270e6eb68d355409831e035426f34a, type: 3}
   - id: enemy_ranged_death
-    fps: 12
-    status: ai
+    fps: 7
+    status: final
     frames:
     - {fileID: 1559356241, guid: 8fe248f4a8f201e41a559009c04359cd, type: 3}
     - {fileID: -910272995, guid: 8fe248f4a8f201e41a559009c04359cd, type: 3}
     - {fileID: -2001337030, guid: 8fe248f4a8f201e41a559009c04359cd, type: 3}
     - {fileID: -1220974304, guid: 8fe248f4a8f201e41a559009c04359cd, type: 3}
     - {fileID: -163954633, guid: 8fe248f4a8f201e41a559009c04359cd, type: 3}
+    - {fileID: -961579515, guid: 8fe248f4a8f201e41a559009c04359cd, type: 3}
+    - {fileID: -3817625, guid: 8fe248f4a8f201e41a559009c04359cd, type: 3}
+    - {fileID: 612442523, guid: 8fe248f4a8f201e41a559009c04359cd, type: 3}
+    - {fileID: 1128085581, guid: 8fe248f4a8f201e41a559009c04359cd, type: 3}
+    - {fileID: 76305379, guid: 8fe248f4a8f201e41a559009c04359cd, type: 3}
   - id: boss_idle
     fps: 6
     status: ai

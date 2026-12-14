@@ -1,0 +1,210 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ae893d5af77bb14fb0d1669dfe39813, type: 3}
+  m_Name: SkeletonConfig
+  m_EditorClassIdentifier: 
+  skeletonJson: {fileID: 4900000, guid: 283e86f4e77172e4397f658e0149c8af, type: 3}
+  partSprites:
+  - {fileID: 21300000, guid: cc27cd1f7e958184386f8d57038a6746, type: 3}
+  - {fileID: 21300000, guid: c14f5328db42a254283eee8bb97eea46, type: 3}
+  - {fileID: 21300000, guid: 7f84543f0569cc34fbab0ea1268183f7, type: 3}
+  - {fileID: 21300000, guid: 79803660c9e665e47950b2de6cf42b6a, type: 3}
+  - {fileID: 21300000, guid: e22387237b1f5234ba27f398643a3fc9, type: 3}
+  - {fileID: 21300000, guid: f8c4d6f41b36a9142b46e4e770abd237, type: 3}
+  - {fileID: 21300000, guid: e737f9a1e3280da4482271afe68047c3, type: 3}
+  - {fileID: 21300000, guid: 8ef9688b696580249867c06394daef46, type: 3}
+  - {fileID: 21300000, guid: 71b21796cebcb9e48b007e3aa7f156e4, type: 3}
+  - {fileID: 21300000, guid: 42d385decc843c0439dff2fee106cb59, type: 3}
+  - {fileID: 21300000, guid: 6f035e1681b24124997d1288439c68d7, type: 3}
+  - {fileID: 21300000, guid: e10442ef131c3dc459fbbf6592f27fae, type: 3}
+  - {fileID: 21300000, guid: 65339024b7d39de49b2fe4421e492750, type: 3}
+  - {fileID: 21300000, guid: d60e8a357ef0c9c488cdbf02a84afd6f, type: 3}
+  - {fileID: 21300000, guid: af9774d6ee08a1b4ca9a64a5306cb4fe, type: 3}
+  - {fileID: 21300000, guid: a5ff67f88f79950428497f9041842477, type: 3}
+  useSideRigForWalk: 1
+  sideSkeletonJson: {fileID: 4900000, guid: de66f28ce67978440be47810a83540ec, type: 3}
+  sidePartSprites:
+  - {fileID: 21300000, guid: 4cfef424975d16d4d9a9029c9c354ba4, type: 3}
+  - {fileID: 21300000, guid: 135c320cd48db9f40919a359075c97ea, type: 3}
+  - {fileID: 21300000, guid: 03af5422f235ce345a1b544f01e25d21, type: 3}
+  - {fileID: 21300000, guid: 7a29c408d227f7544b70f4dd529cbd91, type: 3}
+  - {fileID: 21300000, guid: 7c297caf35c34e7418526eb73c10a9fe, type: 3}
+  - {fileID: 21300000, guid: 46f512ac3003d8644aac0fc18795a9cb, type: 3}
+  - {fileID: 21300000, guid: f2c0e73ede428c242b50daeeb890cc55, type: 3}
+  - {fileID: 21300000, guid: 4e1b513ffbfad74459f9f117fa6ef5df, type: 3}
+  - {fileID: 21300000, guid: eeb2630093ef4bb4a914cd9aa1a05ce3, type: 3}
+  - {fileID: 21300000, guid: 83152fca3237ec54590829ade0cb7445, type: 3}
+  - {fileID: 21300000, guid: 42af8b35129521f4e927bdf2bf1f813f, type: 3}
+  - {fileID: 21300000, guid: 5f1c279787073f14983797e64e1fe146, type: 3}
+  - {fileID: 21300000, guid: 7862b528dba336342af451ec02193716, type: 3}
+  - {fileID: 21300000, guid: 73331727fe8488042ac2e39a45ccd4bc, type: 3}
+  - {fileID: 21300000, guid: 701f3607233d27f459ff1a2948542f14, type: 3}
+  - {fileID: 21300000, guid: 0ac7bd834516ef243b4f6a0ef8e92dea, type: 3}
+  - {fileID: 21300000, guid: a65746f28a3472a4490dde34f237ff24, type: 3}
+  - {fileID: 21300000, guid: 574abe839b59cf646a83d76f114c905c, type: 3}
+  rigSwitchFadeDuration: 0.08
+  animations:
+  - gameId: char_player_idle
+    spineAnim: idle
+    sideSpineAnim: 
+    defaultLoop: 1
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
+  - gameId: char_player_walk
+    spineAnim: walk
+    sideSpineAnim: run_strong
+    defaultLoop: 1
+    speedMultiplier: 1
+    sideSpeedMultiplier: 1.83
+  - gameId: char_player_carry
+    spineAnim: carry
+    sideSpineAnim: 
+    defaultLoop: 1
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
+  - gameId: char_player_jetpack
+    spineAnim: jetpack
+    sideSpineAnim: 
+    defaultLoop: 1
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
+  - gameId: char_player_fall
+    spineAnim: fall
+    sideSpineAnim: 
+    defaultLoop: 1
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
+  - gameId: char_player_takeoff
+    spineAnim: takeoff
+    sideSpineAnim: 
+    defaultLoop: 0
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
+  - gameId: char_player_land
+    spineAnim: land
+    sideSpineAnim: 
+    defaultLoop: 0
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
+  - gameId: char_player_stop
+    spineAnim: stop
+    sideSpineAnim: 
+    defaultLoop: 0
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
+  - gameId: char_player_drill
+    spineAnim: drill
+    sideSpineAnim: 
+    defaultLoop: 1
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
+  - gameId: char_player_drill_down
+    spineAnim: drill_down
+    sideSpineAnim: 
+    defaultLoop: 1
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
+  - gameId: char_player_drill_up
+    spineAnim: drill_up
+    sideSpineAnim: 
+    defaultLoop: 1
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
+  - gameId: char_player_hurt
+    spineAnim: hurt
+    sideSpineAnim: 
+    defaultLoop: 0
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
+  - gameId: char_player_death
+    spineAnim: death
+    sideSpineAnim: 
+    defaultLoop: 0
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
+  defaultFadeDuration: 0.14
+  fadeOverrides:
+  - fromAnim: '*'
+    toAnim: takeoff
+    duration: 0.06
+  - fromAnim: takeoff
+    toAnim: jetpack
+    duration: 0.1
+  - fromAnim: idle
+    toAnim: walk
+    duration: 0.12
+  - fromAnim: walk
+    toAnim: idle
+    duration: 0.15
+  - fromAnim: walk
+    toAnim: stop
+    duration: 0.09
+  - fromAnim: stop
+    toAnim: idle
+    duration: 0.16
+  - fromAnim: jetpack
+    toAnim: fall
+    duration: 0.18
+  - fromAnim: fall
+    toAnim: land
+    duration: 0.06
+  - fromAnim: land
+    toAnim: idle
+    duration: 0.16
+  - fromAnim: '*'
+    toAnim: drill
+    duration: 0.09
+  - fromAnim: '*'
+    toAnim: drill_down
+    duration: 0.09
+  - fromAnim: '*'
+    toAnim: drill_up
+    duration: 0.09
+  - fromAnim: '*'
+    toAnim: hurt
+    duration: 0.05
+  armStiffness: 175
+  armDamping: 16
+  bodyStiffness: 135
+  bodyDamping: 15
+  backpackStiffness: 150
+  backpackDamping: 14
+  headStiffness: 115
+  headDamping: 12
+  legStiffness: 120
+  legDamping: 12
+  accelSmoothing: 18
+  maxSampledAccel: 45
+  armVelYAngle: -3.8
+  armAccelYAngle: -0.55
+  armAccelXAngle: -0.32
+  forearmFollowMul: 0.55
+  backArmMul: 0.86
+  drillArmWeight: 0.15
+  maxArmAngle: 30
+  airTiltPerVx: -2.4
+  tiltPerAx: -0.16
+  maxTrunkTiltAngle: 14
+  backpackVelYAngle: -1.5
+  backpackAccelYAngle: -0.32
+  maxBackpackAngle: 14
+  headLagFactor: -0.045
+  headVelYAngle: -0.9
+  headAccelYAngle: -0.18
+  maxHeadAngle: 12
+  airLegVelXOffset: -6.2
+  airLegAccelXOffset: -0.75
+  airLegVelYOffset: -3.2
+  airLegAccelYOffset: -0.45
+  maxAirLegOffsetX: 38
+  maxAirLegOffsetY: 26
+  airFootAnglePerOffsetX: 0.35

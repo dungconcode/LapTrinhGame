@@ -43,6 +43,7 @@ namespace Underlab.Defense
             {
                 ArtFx.Spawn("fx_drill_spark", contact, 20, .75f);
                 ArtFx.Spawn("fx_hit_ice", contact, 19, .55f);
+                Fx.GlassHit(contact);
             }
             ApplyDamage(damage);
         }

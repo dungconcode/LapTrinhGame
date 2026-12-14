@@ -10,6 +10,7 @@
 | Hệ thống | Trạng thái | Code chính |
 |---|---|---|
 | Đào: player, jetpack, khoan, quặng, túi + vứt quặng (Q/G), về base, thang máy, bom, nâng cấp, HUD, cảnh báo wave, âm thanh + juice | ✅ chơi được | `Scripts/Mining`, `Scripts/Player`, `Scripts/UI/Mining` |
+| **Rig xương Player (Spine-like runtime)** | ✅ trộn tư thế + lò xo procedural + miệng lửa theo bone `bone3` | `Scripts/Art/Skeleton`, `Data/Player/SkeletonConfig.asset` |
 | Phòng thủ: vòng chơi, pháo, 4 loại đạn, quái thường/bay/bắn xa/boss, 10 wave, shop, menu/tạm dừng/thắng/thua (uGUI) | ✅ chơi được | `Scripts/Defense`, `Scripts/Game`, `Scripts/UI/DefenseHud.cs` |
 | **Phòng thí nghiệm** (phím **T** ở base): Lửa (2Mg + O₂), Băng (KCl bão hoà, khuấy), Axit (tiếp xúc 3 bước). Đạn đặc biệt **chỉ** có từ đây | ✅ code xong, test chấm điểm PASS 17/17, **chưa ai thao tác tay thử** | `Scripts/Lab` |
 | Art: 108/109 asset là hình AI (+32 icon/UI SVG) | ✅ (6 ảnh cần gen lại — [08_AI_ASSET_REVIEW.md](08_AI_ASSET_REVIEW.md)) | `Assets/_Game/Art`, `Tools/` |
@@ -39,6 +40,7 @@
 | Menu | Dùng khi |
 |---|---|
 | `Art/Generate Missing Placeholders` · `Rebuild Art Database + Report` · `Reimport All Art` | Thêm/sửa dòng manifest, hình lỗi kích thước |
+| `Art/Ensure Player SkeletonConfig Asset` · `Art/Create Skeleton Anim Test Scene (Idle + Walk)` | Tạo/cập nhật `SkeletonConfig.asset`, mở scene test rig xương Player |
 | `Lab/Test Fire Scoring` · `Lab/Test Ice + Acid Scoring` | Sửa chấm điểm thí nghiệm (chạy ở edit mode) |
 | `Lab/Open Lab (Play Mode)` | Mở nhanh phòng thí nghiệm khi đang Play |
 | `Mining/Test Ore Pickup (Play Mode)` | Sửa phần nhặt quặng |
@@ -125,3 +127,15 @@ Chỉ số riêng từng loại đạn + cây nâng cấp đạn (C1/C2), pháo 
 - Chữ TMP dùng `GameFonts.MainTMP`; chỉ số dưới viết `<sub>2</sub>` (font không có ₂).
 - Quái mới spawn từ kén/boss phải được tạo **trước** khi quái cha tắt, nếu không wave kết thúc sớm.
 - Sửa `Scripts/Core` (GameTypes/GameEvents) ⇒ kiểm tra cả phần đào lẫn phòng thủ.
+
+---
+
+## 5. Rig xương nhân vật Player (Spine-like runtime — [11_SPINE_RUNTIME_BRIEF.md](11_SPINE_RUNTIME_BRIEF.md))
+
+- **Cách hoạt động**: `PlayerController.EnsureSkeleton()` đọc `PlayerConfig.skeletonConfig` (`Assets/_Game/Data/Player/SkeletonConfig.asset`), tự tắt `SpriteRenderer`/`ArtSprite` bake cũ trên `Player` và gắn bộ 3 `SkeletonRenderer` + `ProceduralRig` + `SkeletonAnimator` lúc chạy (giữ nguyên material URP `Sprite-Lit-Default` và `sortingOrder` của Player, không cần sửa tay từng scene).
+- **Chỉnh tham số**: mở `Assets/_Game/Data/Player/SkeletonConfig.asset` trong Inspector:
+  - **Chuyển Rig 1/2 khi chạy**: bật sẵn `useSideRigForWalk` (`char_player_walk` phát `run_strong` trên rig nhìn ngang `rig_side/player_rig_side.json`, đồng bộ pha bước chân + cross-fade qua `rigSwitchFadeDuration = 0.08s`); bỏ tích nếu muốn dùng thuần rig 3/4.
+  - **Pose Blending**: `defaultFadeDuration` (mặc định `0.14s`) và bảng `fadeOverrides` cho từng cặp chuyển anim (`* -> takeoff`, `takeoff -> jetpack`, `fall -> land`, `walk -> stop`, v.v.).
+  - **Procedural (lò xo bậc 2)**: độ cứng/cản (`*Stiffness`, `*Damping`) và biên độ văng tay (`armVelYAngle`, `armAccelYAngle`, `forearmFollowMul`, `drillArmWeight`), nghiêng thân khi bay ngang (`airTiltPerVx`), trễ balo/đầu (`backpack*`, `head*`) và chân đung đưa trên không (`airLeg*`).
+- **Cập nhật anim/ảnh rig**: sửa `Tools/spine_author_anims.py` → chạy `python Tools/spine_bake.py` để sinh lại `ArtSource/spine_player/idle_34_animated_full.json` → chép đè sang `Assets/_Game/Art/char/rig_player/player_rig_34.json` (và ảnh bộ phận mới vào `rig_player/` nếu có) → chạy menu `Underlab/Art/Ensure Player SkeletonConfig Asset`.
+- **Miệng lửa jetpack & Juice**: `JetpackFlame` bám trực tiếp toạ độ thế giới của xương `bone3`; `PlayerJuice` đã bỏ `Ghost` fade cũ và áp squash/stretch + jitter khoan thẳng lên gốc hiển thị `_RigVisual` của skeleton.

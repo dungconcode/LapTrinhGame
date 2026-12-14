@@ -14,11 +14,13 @@ namespace Underlab.Player
     ///   SpeedMultiplier  — Carrier (A04) giảm khi mang nặng, Upgrade tăng
     ///   MoveInput/Facing — Drill (A03) lấy hướng khoan
     ///   AnimLocked       — Drill bật để tự chạy anim khoan
+    ///   Skeleton         — Rig xương runtime (trộn tư thế + lò xo procedural)
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(CapsuleCollider2D))]
     public class PlayerController : MonoBehaviour
     {
         [SerializeField] private PlayerConfig config;
+        [SerializeField] private SkeletonAnimator skeleton;
         [SerializeField] private ArtSprite art;
 
         public const string DefaultWalkAnim = "char_player_walk";
@@ -38,9 +40,12 @@ namespace Underlab.Player
         public bool AnimLocked { get; set; }
         public int Depth { get; private set; } = -1;
         public Rigidbody2D Body => body;
+        public SkeletonAnimator Skeleton => EnsureSkeleton();
 
         private Rigidbody2D body;
         private CapsuleCollider2D capsule;
+        private ProceduralRig proceduralRig;
+        private bool skeletonInitialized;
         private InputAction moveAction, jumpAction;
         private readonly RaycastHit2D[] hits = new RaycastHit2D[4];
         private ContactFilter2D groundFilter;
@@ -49,7 +54,8 @@ namespace Underlab.Player
         {
             body = GetComponent<Rigidbody2D>();
             capsule = GetComponent<CapsuleCollider2D>();
-            if (art == null) art = GetComponentInChildren<ArtSprite>();
+            EnsureSkeleton();
+            if (skeleton == null && art == null) art = GetComponentInChildren<ArtSprite>();
             if (GetComponent<JetpackFlame>() == null) gameObject.AddComponent<JetpackFlame>();
 
             body.gravityScale = config.gravityScale;
@@ -70,6 +76,52 @@ namespace Underlab.Player
                 Debug.LogError("[Player] Không tìm thấy action Player/Move hoặc Player/Jump trong project-wide Input Actions", this);
         }
 
+        /// <summary>
+        /// Tự gắn và cấu hình bộ 3 SkeletonRenderer + ProceduralRig + SkeletonAnimator từ PlayerConfig.skeletonConfig
+        /// (không bắt buộc sửa tay từng scene Game / Sandbox_A / Sandbox_B).
+        /// </summary>
+        public SkeletonAnimator EnsureSkeleton()
+        {
+            if (skeletonInitialized) return skeleton;
+            skeletonInitialized = true;
+
+            if (skeleton == null) skeleton = GetComponent<SkeletonAnimator>();
+            var skelCfg = config != null ? config.skeletonConfig : null;
+
+            if (skeleton == null && skelCfg != null && skelCfg.skeletonJson != null)
+            {
+                var oldSr = GetComponent<SpriteRenderer>();
+                int order = oldSr != null ? oldSr.sortingOrder : 10;
+                int layerId = oldSr != null ? oldSr.sortingLayerID : 0;
+
+                if (oldSr != null) oldSr.enabled = false;
+                if (art == null) art = GetComponent<ArtSprite>();
+                if (art != null) art.enabled = false;
+
+                var skelRenderer = GetComponent<SkeletonRenderer>();
+                if (skelRenderer == null) skelRenderer = gameObject.AddComponent<SkeletonRenderer>();
+                // Dùng Sprites/Default đồng nhất cho cả SpriteRenderer và MeshRenderer (chest/hip)
+                skelRenderer.Configure(skelCfg.skeletonJson, skelCfg.partSprites, null, order, layerId);
+
+                proceduralRig = GetComponent<ProceduralRig>();
+                if (proceduralRig == null) proceduralRig = gameObject.AddComponent<ProceduralRig>();
+                proceduralRig.Configure(skelCfg, GetComponent<Rigidbody2D>());
+
+                skeleton = gameObject.AddComponent<SkeletonAnimator>();
+                skeleton.Configure(skelCfg, "char_player_idle");
+            }
+            else if (skeleton != null)
+            {
+                var oldSr = GetComponent<SpriteRenderer>();
+                if (oldSr != null) oldSr.enabled = false;
+                if (art == null) art = GetComponent<ArtSprite>();
+                if (art != null) art.enabled = false;
+                proceduralRig = GetComponent<ProceduralRig>();
+            }
+
+            return skeleton;
+        }
+
         private void OnEnable()
         {
             moveAction?.Enable();
@@ -82,6 +134,8 @@ namespace Underlab.Player
             IsThrusting = jumpAction != null && jumpAction.IsPressed();
             if (MoveInput.x > 0.1f) Facing = 1;
             else if (MoveInput.x < -0.1f) Facing = -1;
+
+            if (proceduralRig != null) proceduralRig.IsGrounded = IsGrounded;
 
             UpdateAnimation();
             UpdateDepth();
@@ -113,8 +167,12 @@ namespace Underlab.Player
 
         private void UpdateAnimation()
         {
-            if (art == null) return;
-            art.SetFlipX(Facing < 0);
+            if (skeleton == null && art == null) return;
+
+            bool flip = Facing < 0;
+            if (skeleton != null) skeleton.SetFlipX(flip);
+            else art.SetFlipX(flip);
+
             if (AnimLocked) return;
 
             // Khoan giữ quyền ưu tiên qua AnimLocked; chỉ hiện phản lực khi không khoan.
@@ -138,17 +196,32 @@ namespace Underlab.Player
             if (IsThrusting)
             {
                 landUntil = stopUntil = 0f;
-                art.Play(Time.time < takeoffUntil ? "char_player_takeoff" : "char_player_jetpack");
+                string flyId = Time.time < takeoffUntil ? "char_player_takeoff" : "char_player_jetpack";
+                if (skeleton != null) { skeleton.Speed = 1f; skeleton.Play(flyId); }
+                else { art.Speed = 1f; art.Play(flyId); }
                 return;
             }
 
             bool walking = IsGrounded && Mathf.Abs(MoveInput.x) > 0.1f;
-            if (!IsGrounded && vy < -2f) art.Play("char_player_fall");
-            else if (!walking && Time.time < landUntil) art.Play("char_player_land");
-            else if (!walking && Time.time < stopUntil) art.Play("char_player_stop");
-            else art.Play(walking ? WalkAnimId : "char_player_idle");
+            string nextId;
+            if (!IsGrounded && vy < -2f) nextId = "char_player_fall";
+            else if (!walking && Time.time < landUntil) nextId = "char_player_land";
+            else if (!walking && Time.time < stopUntil) nextId = "char_player_stop";
+            else nextId = walking ? WalkAnimId : "char_player_idle";
+
             // Nhịp chân theo vận tốc thật => bớt cảm giác trượt
-            art.Speed = walking ? Mathf.Clamp(Mathf.Abs(body.linearVelocity.x) / config.moveSpeed, 0.45f, 1.3f) : 1f;
+            float animSpeed = walking ? Mathf.Clamp(Mathf.Abs(body.linearVelocity.x) / config.moveSpeed, 0.45f, 1.3f) : 1f;
+            if (skeleton != null)
+            {
+                skeleton.Speed = animSpeed;
+                skeleton.Play(nextId);
+            }
+            else
+            {
+                art.Speed = animSpeed;
+                art.Play(nextId);
+            }
+
             // Đang chạy nhanh mà buông phím => 1 nhịp quá đà
             if (walking) wasRunning = WalkAnimId == DefaultWalkAnim;
             else if (wasRunning && IsGrounded) { wasRunning = false; if (Time.time >= landUntil) stopUntil = Time.time + 0.3f; }

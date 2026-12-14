@@ -124,6 +124,7 @@ namespace Underlab.Defense
             cooldown = pool.config.fireSeconds;
             if (pool.audioFx) pool.audioFx.Shot();
             Underlab.Art.ArtFx.Spawn("fx_muzzle_flash", muzzle.position, 16, 0.9f, rotationZ: barrel.eulerAngles.z);
+            Underlab.Art.Fx.Muzzle(muzzle.position, barrel.eulerAngles.z, index);
             if (barrelArt) barrelArt.Play("bld_turret_fire", loop: false, restart: true);
             pool.Shoot(muzzle.position, barrel.right, pool.config.ammo[index].damage * (1 + damageLevel * pool.config.damageUpgrade), index, false);
         }
