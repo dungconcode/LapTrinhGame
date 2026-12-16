@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Slim outer hand-painted metallic rim ONLY (transparent center!) -->
+  <path fill-rule="evenodd" d="M 16,2 L 240,2 L 254,16 L 254,240 L 240,254 L 16,254 L 2,240 L 2,16 Z M 18,8.5 L 8.5,18 L 8.5,238 L 18,247.5 L 238,247.5 L 247.5,238 L 247.5,18 L 238,8.5 Z" fill="#2d3952"/>
+  <path fill-rule="evenodd" d="M 16.5,3.5 L 239.5,3.5 L 252.5,16.5 L 252.5,239.5 L 239.5,252.5 L 16.5,252.5 L 3.5,239.5 L 3.5,16.5 Z M 18,8.5 L 8.5,18 L 8.5,238 L 18,247.5 L 238,247.5 L 247.5,238 L 247.5,18 L 238,8.5 Z" fill="#5e7194"/>
+  <!-- Top-left painted bevel highlight -->
+  <polygon points="16.5,3.5 239.5,3.5 252.5,16.5 247.5,18 238,8.5 18,8.5 8.5,18 8.5,238 3.5,239.5 3.5,16.5" fill="#93a9cc" opacity="0.88"/>
+  <!-- Bottom-right painted bevel shadow -->
+  <polygon points="252.5,16.5 252.5,239.5 239.5,252.5 16.5,252.5 18,247.5 238,247.5 247.5,238 247.5,18" fill="#2c3852" opacity="0.92"/>
+  <!-- Slim worn bronze corner brackets -->
+  <path d="M16,3.5 L40,3.5 L37,8.5 L18,8.5 L8.5,18 L8.5,37 L3.5,40 L3.5,16 Z" fill="#b8926a"/>
+  <path d="M16.5,4.2 L38,4.2 L36,6.2 L17.5,6.2 L6.2,17.5 L6.2,36 L4.2,38 L4.2,16.5 Z" fill="#d9b791" opacity="0.65"/>
+  <path d="M240,3.5 L216,3.5 L219,8.5 L238,8.5 L247.5,18 L247.5,37 L252.5,40 L252.5,16 Z" fill="#b8926a"/>
+  <path d="M16,252.5 L40,252.5 L37,247.5 L18,247.5 L8.5,238 L8.5,219 L3.5,216 L3.5,240 Z" fill="#8f6f50"/>
+  <path d="M240,252.5 L216,252.5 L219,247.5 L238,247.5 L247.5,238 L247.5,219 L252.5,216 L252.5,240 Z" fill="#8f6f50"/>
+  <!-- Top center painted ice-cyan sliver -->
+  <polygon points="88,2.5 168,2.5 163,8.5 93,8.5" fill="#23324a"/>
+  <polygon points="92,3.5 164,3.5 160,7.5 96,7.5" fill="#4bd9e8"/>
+  <polygon points="98,3.5 136,3.5 132,6 96,6" fill="#ccfaff"/>
+</svg>

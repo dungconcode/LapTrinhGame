@@ -65,7 +65,11 @@ namespace Underlab.Lab
                 if (slot == null || !slot.root) continue;
                 bool active = i < activeStepCount;
                 slot.root.SetActive(active);
-                if (!active) continue;
+                if (!active)
+                {
+                    if (slot.arrowAfter) slot.arrowAfter.SetActive(false);
+                    continue;
+                }
 
                 var info = recipe.processSteps[i];
                 if (slot.iconImage)

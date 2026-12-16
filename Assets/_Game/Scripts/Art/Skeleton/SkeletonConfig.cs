@@ -220,6 +220,7 @@ namespace Underlab.Art
             new AnimMapping { gameId = "char_player_drill_down", spineAnim = "drill_down", defaultLoop = true,  speedMultiplier = 1f },
             new AnimMapping { gameId = "char_player_drill_up",   spineAnim = "drill_up",   defaultLoop = true,  speedMultiplier = 1f },
             new AnimMapping { gameId = "char_player_hurt",       spineAnim = "hurt",       defaultLoop = false, speedMultiplier = 1f },
+            new AnimMapping { gameId = "char_player_choke",      spineAnim = "choke",      defaultLoop = true,  speedMultiplier = 1f },
             new AnimMapping { gameId = "char_player_death",      spineAnim = "death",      defaultLoop = false, speedMultiplier = 1f },
         };
 

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 using Underlab.Art;
 using Underlab.Player;
 
@@ -7,13 +8,16 @@ namespace Underlab.Mining
 {
     /// <summary>
     /// Khoan: giữ phím hướng vào 1 ô đất để phá nó.
-    ///   A/D (đẩy vào tường) = khoan ngang · S/↓ (đang đứng) = khoan xuống · Space (bay sát trần) = khoan lên
+    ///   A/D đẩy vào tường để khoan ngang, S/↓ để khoan xuống, W/↑ hoặc Space khi bay sát trần để khoan lên.
     /// Hiện vết nứt (tile_crack) theo HP còn lại, vỡ => fx_block_break + rơi quặng (OrePickup).
     /// Nâng cấp drill (A07): chỉnh DamageMultiplier.
     /// </summary>
     [RequireComponent(typeof(PlayerController))]
+    [DefaultExecutionOrder(18)]
     public class Drill : MonoBehaviour
     {
+        internal const string DrillUpAnimation = "char_player_drill_up";
+
         [SerializeField] private DrillConfig config;
         [SerializeField] private TerrainGenerator terrain;
         [Tooltip("SpriteRenderer + ArtSprite (tile_crack) đặt lên ô đang khoan")]
@@ -23,6 +27,8 @@ namespace Underlab.Mining
         /// <summary>Cấp mũi khoan (MiningUpgrades đặt) — so với TerrainCell.requiredDrillLevel.</summary>
         public int Level { get; set; }
         public bool IsDrilling { get; private set; }
+        /// <summary>Đang giữ dáng khoan xuống trong khoảng rơi ngắn qua 1 ô vừa phá để đào liên tục.</summary>
+        public bool IsHoldingDownDrillPose { get; private set; }
         /// <summary>Đang khoan vào đá vượt cấp mũi khoan (không gây sát thương).</summary>
         public bool IsBlocked { get; private set; }
         /// <summary>Vật liệu đang khoan (âm thanh dùng).</summary>
@@ -34,16 +40,35 @@ namespace Underlab.Mining
 
         private PlayerController player;
         private Collider2D playerCollider;
-        private SkeletonAnimator playerSkeleton;
-        private ArtSprite playerArt;
+        private SpriteRenderer playerVisual;
+        private Animator playerAnimator;
+        private TerrainCell sparkData;
+        private Vector3 drillDirection;
+        private readonly RaycastHit2D[] floorHits = new RaycastHit2D[4];
+        private readonly RaycastHit2D[] drillHits = new RaycastHit2D[8];
+        private ContactFilter2D floorFilter;
+        private Collider2D tileCollider;
+        private bool drillingUp;
+        private Vector3Int? ceilingCell;
+        private float downDrillHoldUntil;
+        private float downDrillBrokeAt = float.NegativeInfinity;
+        private const float DownDrillGraceDuration = 0.42f;
+        private const float DownDrillBreakBuffer = 0.06f;
+        private const float DownDrillMaxDropDistance = 1.45f;
+        internal Vector3 CeilingContact { get; set; }
 
         private void Awake()
         {
             player = GetComponent<PlayerController>();
             playerCollider = GetComponent<Collider2D>();
-            playerSkeleton = player != null ? player.Skeleton : GetComponent<SkeletonAnimator>();
-            playerArt = GetComponent<ArtSprite>();
+            playerVisual = player.VisualRenderer;
+            playerAnimator = GetComponent<Animator>();
+            floorFilter = new ContactFilter2D { useTriggers = false };
+            floorFilter.SetLayerMask(Physics2D.GetLayerCollisionMask(gameObject.layer));
+            floorFilter.SetNormalAngle(60f, 120f);
             if (terrain == null) terrain = FindFirstObjectByType<TerrainGenerator>();
+            if (terrain && terrain.Tilemap.TryGetComponent<TilemapCollider2D>(out var mapCollider))
+                tileCollider = mapCollider.composite ? (Collider2D)mapCollider.composite : mapCollider;
             ShowCrack(false);
         }
 
@@ -51,6 +76,10 @@ namespace Underlab.Mining
         {
             ShowCrack(false);
             IsBlocked = false;
+            drillingUp = false;
+            ceilingCell = null;
+            downDrillHoldUntil = 0f;
+            downDrillBrokeAt = float.NegativeInfinity;
             SetDrilling(false, null);
         }
 
@@ -59,29 +88,88 @@ namespace Underlab.Mining
             if (Time.timeScale == 0f) return;
             TerrainCell data = default;
             bool drilling = TryPickTarget(out var cell, out var animationId) && terrain.TryGetCell(cell, out data) && data.IsBreakable;
+            drillingUp = drilling && animationId == DrillUpAnimation;
+            drillDirection = drillingUp ? Vector3.up :
+                animationId == "char_player_drill_down" ? Vector3.down : Vector3.right * player.Facing;
+            if (drillingUp)
+            {
+                ceilingCell = cell;
+                Vector3 bottom = terrain.Tilemap.CellToWorld(cell);
+                CeilingContact = new Vector3(playerCollider.bounds.center.x, bottom.y, transform.position.z);
+            }
 
             IsBlocked = drilling && data.requiredDrillLevel > Level;
             if (drilling)
             {
+                sparkData = data;
                 if (cell != TargetCell) TargetCell = cell;
                 TargetMaterial = RockArt.MaterialOf(data);
             }
 
+            bool brokeDown = false;
             if (IsBlocked)
             {
                 ShowCrack(false);
-                DeniedTick(cell, data.requiredDrillLevel);
+                ShowDeniedText(data.requiredDrillLevel);
             }
             else if (drilling)
             {
-                SparkTick(cell, data);
                 bool broke = terrain.Damage(cell, config.damagePerSecond * DamageMultiplier * Time.deltaTime);
-                if (broke) Break(cell, data);
+                if (broke)
+                {
+                    brokeDown = animationId == "char_player_drill_down";
+                    Break(cell, data);
+                    if (drillingUp) drilling = drillingUp = false;
+                }
                 else UpdateCrack(cell);
             }
             else ShowCrack(false);
 
+            // Khi vừa đào vỡ ô bên dưới, mở cửa sổ ngắn giữ dáng DigDown để rơi qua khoảng trống 1 ô mà không nháy sang Fall.
+            if (drilling && animationId == "char_player_drill_down")
+            {
+                if (brokeDown)
+                {
+                    downDrillBrokeAt = Time.time;
+                    downDrillHoldUntil = Time.time + DownDrillGraceDuration;
+                }
+            }
+            else if (drilling)
+            {
+                downDrillHoldUntil = 0f;
+            }
+
             SetDrilling(drilling, animationId);
+        }
+
+        internal bool TryGetCeilingFace(out Vector3 bottomLeft, out float right)
+        {
+            bottomLeft = default;
+            right = 0f;
+            if (!ceilingCell.HasValue || !terrain.IsSolid(ceilingCell.Value)) return false;
+
+            var cell = ceilingCell.Value;
+            bottomLeft = terrain.Tilemap.CellToWorld(cell);
+            right = terrain.Tilemap.CellToWorld(cell + Vector3Int.right).x;
+            return true;
+        }
+
+        internal float FindFloorBelow(float distance)
+        {
+            int count = playerCollider.Cast(Vector2.down, floorFilter, floorHits, distance);
+            float floor = float.NegativeInfinity;
+            for (int i = 0; i < count; i++)
+                floor = Mathf.Max(floor, floorHits[i].point.y);
+            return floor;
+        }
+
+        private void LateUpdate()
+        {
+            // Đọc frame đã được Animator cập nhật và đã căn đầu khoan lên trần.
+            if (!IsDrilling || Time.timeScale == 0f) return;
+            Vector3 contact = drillingUp ? CeilingContact : DrillContact(TargetCell, drillDirection);
+            if (IsBlocked) DeniedSparkTick(contact, drillDirection);
+            else SparkTick(contact, drillDirection, sparkData);
         }
 
         /// <summary>Chọn ô mục tiêu theo phím hướng đang giữ. False nếu không khoan.</summary>
@@ -93,69 +181,133 @@ namespace Underlab.Mining
 
             var input = player.MoveInput;
             float t = config.inputThreshold;
-            Vector3 feet = transform.position;
-            Vector3 body = feet + Vector3.up * 0.4f;
-
             if (input.y < -t && player.IsGrounded)
             {
                 animationId = "char_player_drill_down";
-                cell = terrain.WorldToCell(feet + Vector3.down * 0.1f);
-                return true;
+                return TryTouchTile(Vector2.down, out cell);
             }
-            if (player.IsThrusting && config.allowDrillUp)
+            if (player.WantsUpwardDrill && config.allowDrillUp && TryTouchTile(Vector2.up, out cell))
             {
-                // Dò ngay trên đỉnh collider để bắt được ô trần khi bay sát vào.
-                var bounds = playerCollider.bounds;
-                cell = terrain.WorldToCell(new Vector3(bounds.center.x, bounds.max.y + 0.1f, feet.z));
                 if (terrain.TryGetCell(cell, out var ceiling) && ceiling.IsBreakable)
                 {
-                    animationId = "char_player_drill_up";
+                    animationId = DrillUpAnimation;
                     return true;
                 }
             }
             if (Mathf.Abs(input.x) > t)
+                return TryTouchTile(Vector2.right * Mathf.Sign(input.x), out cell);
+            return false;
+        }
+
+        private bool TryTouchTile(Vector2 direction, out Vector3Int cell)
+        {
+            cell = default;
+            if (!tileCollider) return false;
+
+            var filter = floorFilter;
+            filter.useNormalAngle = false;
+            int count = playerCollider.Cast(direction, filter, drillHits, .1f);
+            for (int i = 0; i < count; i++)
             {
-                // Ô ngay cạnh thân, theo hướng đang giữ. Chỉ khoan khi thật sự bị chặn.
-                float half = playerCollider != null ? playerCollider.bounds.extents.x : 0.3f;
-                cell = terrain.WorldToCell(body + Vector3.right * Mathf.Sign(input.x) * (half + 0.1f));
-                return terrain.IsSolid(cell);
+                var hit = drillHits[i];
+                if (Vector2.Dot(hit.normal, -direction) < .7f) continue;
+                if (hit.collider != tileCollider) return false;
+
+                Vector2 point = hit.point - hit.normal * .025f;
+                cell = terrain.WorldToCell(point);
+                if (terrain.IsSolid(cell)) return true;
+                // Contact trên đường nối hai ô có thể làm WorldToCell chọn bên đã rỗng.
+                Vector2 tangent = new Vector2(-direction.y, direction.x) * .01f;
+                cell = terrain.WorldToCell(point + tangent);
+                if (terrain.IsSolid(cell)) return true;
+                cell = terrain.WorldToCell(point - tangent);
+                if (terrain.IsSolid(cell)) return true;
             }
             return false;
         }
 
         private float nextSpark;
 
-        /// <summary>Tia lửa ở chỗ mũi khoan chạm đất, mỗi ~0.18s, xoay theo hướng khoan.</summary>
-        private void SparkTick(Vector3Int cell, TerrainCell data)
+        private Vector3 DrillContact(Vector3Int cell, Vector3 dir)
+        {
+            var min = terrain.Tilemap.CellToWorld(cell);
+            var max = terrain.Tilemap.CellToWorld(cell + new Vector3Int(1, 1, 0));
+            var body = playerCollider.bounds.center;
+            const float horizontalSparkLift = 0.1f;
+            if (dir.y < 0f)
+                return new Vector3(Mathf.Clamp(body.x, min.x, max.x), max.y, transform.position.z);
+
+            float tipX = TryGetHorizontalTip(dir.x, out float visualTip) ? visualTip : dir.x > 0f ? min.x : max.x;
+            return new Vector3(tipX, Mathf.Clamp(body.y + horizontalSparkLift, min.y, max.y), transform.position.z);
+        }
+
+        internal float HorizontalVisualRetreat()
+        {
+            float direction = drillDirection.x;
+            if (!IsDrilling || direction == 0f || !terrain.IsSolid(TargetCell) ||
+                !TryGetHorizontalTip(direction, out float tipX)) return 0f;
+
+            var faceCell = direction > 0f ? TargetCell : TargetCell + Vector3Int.right;
+            float faceX = terrain.Tilemap.CellToWorld(faceCell).x;
+            float penetration = Mathf.Max(0f, (tipX - faceX) * direction);
+            return -direction * penetration;
+        }
+
+        private bool TryGetHorizontalTip(float direction, out float tipX)
+        {
+            tipX = 0f;
+            if (!playerVisual || !playerVisual.sprite || !playerAnimator || !playerAnimator.isInitialized)
+                return false;
+
+            var pose = playerAnimator.GetCurrentAnimatorStateInfo(0);
+            if (!pose.IsName("Dig") && !pose.IsName("DigFly")) return false;
+
+            var bounds = playerVisual.bounds;
+            tipX = direction > 0f ? bounds.max.x : bounds.min.x;
+            return true;
+        }
+
+        private void SparkTick(Vector3 contact, Vector3 dir, TerrainCell data)
         {
             if (Time.time < nextSpark) return;
             nextSpark = Time.time + 0.18f;
-            Vector3 body = transform.position + Vector3.up * 0.4f;
-            Vector3 center = terrain.CellCenter(cell);
-            Vector3 dir = center - body;
-            Vector3 contact = Vector3.Lerp(body, center, 0.55f);
-            float angle = Mathf.Abs(dir.x) >= Mathf.Abs(dir.y) ? 0f : (dir.y > 0f ? 90f : -90f);
-            ArtFx.Spawn(RockArt.MiningSpark(data), contact, 21, 0.8f, flipX: angle == 0f && dir.x < 0f, rotationZ: angle);
+            SpawnDirectionalSpark(RockArt.MiningSpark(data), contact, dir, 0.8f);
             Fx.DrillSpark(contact, dir, DirtColor(data));
+        }
+
+        private static void SpawnDirectionalSpark(string id, Vector3 contact, Vector3 dir, float scale)
+        {
+            // Hai sprite tia lửa có trục gốc chéo lên phải. Hạt băng bung quanh tâm.
+            bool radial = id == "VFX_Ice_MiningParticles";
+            float authoredAngle = radial ? 0f : 45f;
+            float angle = Mathf.Atan2(-dir.y, -dir.x) * Mathf.Rad2Deg - authoredAngle;
+            var effect = ArtFx.Spawn(id, contact, 21, scale, rotationZ: angle);
+            if (!effect || radial) return;
+
+            // Đặt gốc chùm tia ở điểm chạm thay vì đặt tâm sprite ở đó.
+            var bounds = effect.GetComponent<SpriteRenderer>().sprite.bounds;
+            var origin = new Vector3(Mathf.Lerp(bounds.min.x, bounds.max.x, .22f),
+                Mathf.Lerp(bounds.min.y, bounds.max.y, .22f));
+            effect.transform.position -= effect.transform.TransformVector(origin);
         }
 
         private float nextDenied, nextDeniedText;
 
-        /// <summary>Mũi khoan chưa đủ cấp: chỉ toé lửa + nhắc cấp cần có, ô không mất HP.</summary>
-        private void DeniedTick(Vector3Int cell, int required)
+        private void ShowDeniedText(int required)
         {
-            if (Time.time >= nextDenied)
-            {
-                nextDenied = Time.time + config.deniedSparkInterval;
-                Vector3 body = transform.position + Vector3.up * 0.4f;
-                ArtFx.Spawn(RockArt.Denied, Vector3.Lerp(body, terrain.CellCenter(cell), 0.55f), 21);
-            }
             if (Time.time >= nextDeniedText)
             {
                 nextDeniedText = Time.time + config.deniedTextInterval;
                 FloatingText.Spawn($"Đá quá cứng! Cần KHOAN cấp {required}", transform.position + Vector3.up * 1.4f,
                     new Color(1f, 0.55f, 0.3f), duration: 1.4f, size: 0.8f);
             }
+        }
+
+        private void DeniedSparkTick(Vector3 contact, Vector3 direction)
+        {
+            if (Time.time < nextDenied) return;
+            nextDenied = Time.time + config.deniedSparkInterval;
+            SpawnDirectionalSpark(RockArt.Denied, contact, direction, 1f);
         }
 
         /// <summary>Màu bụi/mảnh vụn theo tầng đất (khớp tông tile).</summary>
@@ -207,25 +359,31 @@ namespace Underlab.Mining
                 crackOverlay.gameObject.SetActive(show);
         }
 
+        private bool ShouldHoldDownwardDrillPose()
+        {
+            if (Time.time > downDrillHoldUntil || !player || player.IsFlying) return false;
+            if (player.MoveInput.y >= -config.inputThreshold) return false;
+            if (player.Body && player.Body.linearVelocity.y > 0.05f) return false;
+
+            // Đệm vài frame ngay sau khi vỡ gạch trước khi collider Tilemap và IsGrounded kịp cập nhật.
+            if (Time.time - downDrillBrokeAt <= DownDrillBreakBuffer) return true;
+
+            // Chỉ giữ dáng khoan khi vẫn đang lơ lửng và phía dưới có sàn kế tiếp (tránh giữ dáng khoan khi rơi vào hang sâu).
+            return !player.IsGrounded && FindFloorBelow(DownDrillMaxDropDistance) > float.NegativeInfinity;
+        }
+
         private void SetDrilling(bool drilling, string animationId)
         {
-            if (drilling != IsDrilling)
-            {
-                IsDrilling = drilling;
-                player.AnimLocked = drilling;
-            }
-            // Kiểm tra cả khi đang khoan để đổi anim ngay khi đổi hướng; Play giữ chu kỳ nếu id không đổi.
-            if (!drilling) return;
-            if (playerSkeleton != null)
-            {
-                playerSkeleton.Speed = 1f;
-                playerSkeleton.Play(animationId);
-            }
-            else if (playerArt != null)
-            {
-                playerArt.Speed = 1f;
-                playerArt.Play(animationId);
-            }
+            IsDrilling = drilling;
+            bool holdDown = !drilling && ShouldHoldDownwardDrillPose();
+            if (!drilling && !holdDown) downDrillHoldUntil = 0f;
+            IsHoldingDownDrillPose = holdDown;
+
+            bool animDrilling = drilling || holdDown;
+            int direction = holdDown ? -1
+                : animationId == DrillUpAnimation ? 1
+                : animationId == "char_player_drill_down" ? -1 : 0;
+            if (player) player.SetDrilling(animDrilling, direction);
         }
     }
 }

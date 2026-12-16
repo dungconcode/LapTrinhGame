@@ -1,5 +1,6 @@
 using System;
 using TMPro;
+using Underlab.Art;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,11 +8,13 @@ namespace Underlab.Lab
 {
     /// <summary>
     /// Ô nguyên liệu đặt trên bàn thí nghiệm (LabIngredientSlot.prefab):
-    /// sprite lọ, ký hiệu hóa học (TMP), số lượng hiện có, số lượng đang chọn, nút [-] và [+].
+    /// khung ô (ui_mix_slot_empty/filled), sprite lọ vẽ tay, ký hiệu hóa học (TMP),
+    /// số lượng có sẵn, số lượng đang chọn, nút [-] và [+].
     /// Chỉ gửi lệnh tăng/giảm sang Backend (LabStation), không tự tính công thức.
     /// </summary>
     public class LabIngredientSlot : MonoBehaviour
     {
+        [SerializeField] private Image slotFrame;
         [SerializeField] private Image containerImage;
         [SerializeField] private TextMeshProUGUI symbolText;
         [SerializeField] private TextMeshProUGUI availableText;
@@ -52,18 +55,26 @@ namespace Underlab.Lab
             AvailableAmount = Mathf.Max(0, available);
             canEdit = interactable;
 
+            if (slotFrame)
+            {
+                var spr = ArtDatabase.GetSprite(SelectedAmount > 0 ? "ui_mix_slot_filled" : "ui_mix_slot_empty");
+                if (spr != null) slotFrame.sprite = spr;
+            }
+
             if (quantityText)
             {
                 quantityText.text = SelectedAmount.ToString();
                 bool overLimit = AvailableAmount < int.MaxValue && SelectedAmount > AvailableAmount;
-                quantityText.color = overLimit ? new Color(1f, 0.42f, 0.38f) : Color.white;
+                quantityText.color = overLimit ? new Color32(245, 144, 154, 255)
+                    : SelectedAmount > 0 ? new Color32(184, 252, 255, 255)
+                    : new Color32(240, 237, 230, 255);
             }
 
             if (availableText)
             {
                 availableText.text = AvailableAmount == int.MaxValue
-                    ? "Có: <color=#7BE8FF>∞</color>"
-                    : $"Có: <color=#F2D35B>{AvailableAmount}</color>";
+                    ? "Kho: <color=#46D8E6>∞</color>"
+                    : $"Kho: <color=#F7CA72>{AvailableAmount}</color>";
             }
 
             if (minusButton) minusButton.interactable = canEdit && SelectedAmount > 0;

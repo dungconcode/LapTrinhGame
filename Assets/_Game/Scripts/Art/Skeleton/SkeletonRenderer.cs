@@ -242,6 +242,12 @@ namespace Underlab.Art
             return visualRoot != null ? visualRoot.TransformPoint(local) : transform.TransformPoint(local);
         }
 
+        public SpriteRenderer GetSpriteSlot(string slotName)
+        {
+            int index = skeletonData?.FindSlotIndex(slotName) ?? -1;
+            return index >= 0 && slotVisuals != null ? slotVisuals[index]?.spriteRenderer : null;
+        }
+
         private void UpdateRegionSlot(
             SlotVisual vis, SkeletonBoneState bone, SpineAttachmentData att, Sprite sprite, int orderIdx)
         {

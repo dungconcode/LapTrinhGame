@@ -177,15 +177,19 @@ def jetpack():
     return Anim(0.9, keys=12).build(jet_pose)
 
 def fall():
+    """Roi tu do tu nhien (gan tu the idle): than hoi nghieng nhin xuong, 2 chan tha long lo lung mui chan chuc xuong, 2 tay dang nhe giu thang bang."""
     def fn(p):
-        f = math.sin(tau(p))
-        pose = {"IK-L": {"x": IK_L0 - 30 + f * 8, "y": 70 + f * 6, "r": -25},
-                "IK-R": {"x": IK_R0 + 10 - f * 8, "y": 95 - f * 6, "r": -35}}
-        tr = trunk_pose(pose, 4, 4, 2 + f * 2, hip_y=40, balo=-8)
-        # tay vung len tren
-        arms(pose, tr, 100 + f * 10, 92 + f * 14, 112 - f * 10, 100 - f * 14, head=10)
+        a = tau(p)
+        f = math.sin(a + 0.4)
+        g = math.cos(a + 0.4)
+        pose = {
+            "IK-L": {"x": IK_L0 - 20 + f * 4, "y": 26 + g * 4, "r": -28 + f * 3.5},
+            "IK-R": {"x": IK_R0 + 14 - f * 3.5, "y": 64 - g * 4.5, "r": -22 - f * 3.5},
+        }
+        tr = trunk_pose(pose, -2.5 + f * 0.7, -2.5 + g * 0.5, -2.0 + f * 0.7, hip_x=3 + f * 1.5, hip_y=30 + g * 4, balo=10 + f * 3)
+        arms(pose, tr, 218 + f * 4.5, 238 + f * 5.5 + g * 1.5, 286 - f * 4, 318 - f * 5 - g * 1.5, head=-8 + f * 1.5)
         return pose
-    return Anim(0.4, keys=8).build(fn)
+    return Anim(0.4, keys=12).build(fn)
 
 def run():
     """Chay co pha bay: moi chan cham dat 38% chu ky, con lai nhac len ra sau roi vut ra truoc."""
@@ -304,6 +308,33 @@ def hurt():
         return pose
     return Anim(0.2, keys=4, loop=False).build(fn)
 
+def choke():
+    """Ngat tho vi het oxy (4 frame loop): 2 tay om co/co ao mu giap, ngua dau tho doc va cui nguoi ho."""
+    def pose_hunch():
+        pose = {"IK-L": {"x": IK_L0 - 18, "y": 0, "r": -3}, "IK-R": {"x": IK_R0 + 22, "y": 0, "r": 2}}
+        tr = trunk_pose(pose, -6, -6, -5, hip_x=-2, hip_y=-24, balo=-6)
+        return arms(pose, tr, 308, 46, 18, 156, head=-4)
+    def pose_gasp():
+        pose = {"IK-L": {"x": IK_L0 - 25, "y": 0, "r": -5}, "IK-R": {"x": IK_R0 + 26, "y": 9, "r": 14}}
+        tr = trunk_pose(pose, 0, 2, 5, hip_x=-12, hip_y=-6, balo=-14)
+        return arms(pose, tr, 320, 60, 26, 166, head=26)
+    def pose_spasm():
+        pose = {"IK-L": {"x": IK_L0 - 14, "y": 0, "r": 3}, "IK-R": {"x": IK_R0 + 26, "y": 0, "r": 0}}
+        tr = trunk_pose(pose, -11, -10, -8, hip_x=6, hip_y=-44, balo=6)
+        return arms(pose, tr, 296, 34, 8, 144, head=-16)
+    def pose_wheeze():
+        pose = {"IK-L": {"x": IK_L0 - 24, "y": 5, "r": -10}, "IK-R": {"x": IK_R0 + 16, "y": 0, "r": 4}}
+        tr = trunk_pose(pose, -3, -3, -1, hip_x=-8, hip_y=-15, balo=-10)
+        return arms(pose, tr, 316, 54, 22, 162, head=14)
+    k0, k1, k2, k3 = pose_hunch(), pose_gasp(), pose_spasm(), pose_wheeze()
+    keys = [(0.0, k0), (0.25, k1), (0.50, k2), (0.75, k3), (1.0, k0)]
+    def fn(p):
+        for (ta, pa), (tb, pb) in zip(keys, keys[1:]):
+            if p <= tb + 1e-6:
+                return lerp_pose(pa, pb, smooth(max(0.0, min(1.0, (p - ta) / (tb - ta)))))
+        return k0
+    return Anim(0.5, keys=16, loop=True).build(fn)
+
 def death():
     def fn(p):
         q = smooth(min(1, p * 1.15))
@@ -333,6 +364,7 @@ def main():
             "drill_down": drill_anim("down"),
             "drill_up": drill_anim("up"),
             "hurt": hurt(),
+            "choke": choke(),
             "death": death(),
         },
         "_meta": {"hurt": {"loop": False}, "land": {"loop": False}, "stop": {"loop": False}, "takeoff": {"loop": False}, "death": {"loop": False, "offsetX": -40}, "drill": {"offsetX": -40}},

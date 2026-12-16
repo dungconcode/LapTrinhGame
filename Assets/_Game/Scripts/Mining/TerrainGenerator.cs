@@ -17,6 +17,7 @@ namespace Underlab.Mining
         public int maxHp;
         public float hp;
         public bool reinforced;
+        public bool excavated;         // ô trống do người chơi đào hoặc phá bằng bom
         public int layer;              // tầng 1..3 (0 = ô trống / viền)
         public int requiredDrillLevel; // mũi khoan thấp hơn cấp này thì không đào được (bom vẫn phá được)
         public bool hardRock;          // đá cứng: cùng tầng nhưng lâu vỡ hơn
@@ -37,6 +38,16 @@ namespace Underlab.Mining
         [SerializeField] private TerrainConfig config;
         [SerializeField] private Tilemap tilemap;
         [SerializeField] private bool generateOnAwake = true;
+        [Tooltip("X là chiều rộng sàn trên, Y là cao độ sàn theo Tilemap. X = 0 dùng TerrainConfig.")]
+        [SerializeField] private Vector2 entranceDeck;
+        [Tooltip("Chiều rộng cửa sập. Giá trị 0 dùng TerrainConfig.")]
+        [SerializeField, Min(0f)] private float entranceHatchSpan;
+        [Tooltip("Độ lệch X của tâm cửa sập tầng trên so với tâm giếng.")]
+        [SerializeField] private float entranceHatchOffsetX;
+        [Tooltip("Cao độ Y sàn tầng dưới trong Base (theo Tilemap, chỉ dùng khi entranceDeck.x > 0).")]
+        [SerializeField, Min(0.05f)] private float entranceLowerFloorY = 0.55f;
+        [Tooltip("Chiều rộng khoang tầng dưới trong Base (chỉ dùng khi entranceDeck.x > 0).")]
+        [SerializeField, Min(2f)] private float entranceLowerWidth = 7.8f;
 
         /// <summary>Phát khi 1 ô bị phá (cell, dữ liệu trước khi phá).</summary>
         public event Action<Vector3Int, TerrainCell> OnCellDestroyed;
@@ -47,16 +58,25 @@ namespace Underlab.Mining
         public int Depth => config.depth;
         public int MinX => -config.width / 2;
         public int MaxX => MinX + config.width - 1;
-        internal float EntranceOpeningWidth => Mathf.Min(config.entranceShaftWidth,
-            Mathf.Max(2, config.entranceChamberWidth), config.entranceHatchWidth);
+        internal bool HasElevatedDeck => entranceDeck.x > 0f;
+        internal int ShaftWidth => Mathf.Clamp(config.entranceShaftWidth, 1,
+            HasElevatedDeck ? Mathf.Max(1, config.width) : Mathf.Max(2, config.entranceChamberWidth));
+        internal int ShaftLeft => config.entranceCenterX - ShaftWidth / 2;
+        internal float EntranceCenterX => ShaftLeft + ShaftWidth * .5f;
+        internal float EntranceOpeningWidth => HasElevatedDeck
+            ? (entranceHatchSpan > 0f ? entranceHatchSpan : config.entranceHatchWidth)
+            : Mathf.Min(config.entranceShaftWidth, Mathf.Max(2, config.entranceChamberWidth),
+                entranceHatchSpan > 0f ? entranceHatchSpan : config.entranceHatchWidth);
+        internal float EntranceDeckY => HasElevatedDeck ? entranceDeck.y : config.entranceTopFloorY;
+        public float SurfaceY => tilemap.CellToWorld(Vector3Int.zero).y;
 
         /// <summary>Khung thế giới của map (kể cả viền bedrock).</summary>
         public Bounds WorldBounds
         {
             get
             {
-                var min = new Vector3(MinX - 1, -config.depth - 1, 0f);
-                var max = new Vector3(MaxX + 2, 0f, 0f);
+                var min = tilemap.CellToWorld(new Vector3Int(MinX - 1, -config.depth - 1, 0));
+                var max = tilemap.CellToWorld(new Vector3Int(MaxX + 2, 0, 0));
                 var b = new Bounds();
                 b.SetMinMax(min, max);
                 return b;
@@ -115,7 +135,6 @@ namespace Underlab.Mining
             PlaceIce(seed);
             PaintAll();
             PaintCave(seed);
-            BuildEntranceFloors();
 
             Debug.Log($"[Terrain] Sinh map {config.width}x{config.depth}, seed {seed}");
         }
@@ -144,9 +163,9 @@ namespace Underlab.Mining
                 cells[cell.x - MinX + 1, row] = tile;
             }
             ReinforceSurfaceBand(false);
+            ReinforceEntranceShoulders();
             PaintAll();
             PaintCave(mapSeed);
-            BuildEntranceFloors();
         }
 
         internal void CaptureMap(Underlab.Game.GameSaveData data)
@@ -184,10 +203,26 @@ namespace Underlab.Mining
         private void CarveBaseEntrance()
         {
             if (!config.carveBaseEntrance) return;
-            int chamberWidth = Mathf.Max(2, config.entranceChamberWidth);
-            int shaftWidth = Mathf.Clamp(config.entranceShaftWidth, 1, chamberWidth);
             int chamberDepth = Mathf.Max(1, config.entranceChamberDepth);
             int bottom = chamberDepth + Mathf.Max(1, config.entranceShaftDepth);
+            int shaftWidth = ShaftWidth;
+            int shaftLeft = ShaftLeft;
+
+            if (HasElevatedDeck)
+            {
+                // Base hai tầng nằm phía trên Tilemap: khoét thẳng giếng xuống đúng bề rộng shaftWidth (1 ô).
+                for (int depth = 0; depth < Mathf.Min(bottom, config.depth); depth++)
+                {
+                    for (int x = shaftLeft; x < shaftLeft + shaftWidth; x++)
+                        if (x >= MinX && x <= MaxX && ToIndex(new Vector3Int(x, -depth - 1, 0), out int ix, out int iy))
+                            cells[ix, iy] = Make(TileKind.Empty, 0);
+                    Reinforce(shaftLeft - 1, depth);
+                    Reinforce(shaftLeft + shaftWidth, depth);
+                }
+                return;
+            }
+
+            int chamberWidth = Mathf.Max(2, config.entranceChamberWidth);
             // Cập nhật cả dữ liệu ô và Tilemap để collider/logic khoan đều thấy lối trống.
             for (int depth = 0; depth < Mathf.Min(bottom, config.depth); depth++)
             {
@@ -199,7 +234,6 @@ namespace Underlab.Mining
             }
 
             int chamberLeft = config.entranceCenterX - chamberWidth / 2;
-            int shaftLeft = config.entranceCenterX - shaftWidth / 2;
             for (int row = 0; row < chamberDepth; row++)
             {
                 Reinforce(chamberLeft - 1, row);
@@ -207,6 +241,19 @@ namespace Underlab.Mining
             }
             for (int x = chamberLeft; x < chamberLeft + chamberWidth; x++)
                 if (x < shaftLeft || x >= shaftLeft + shaftWidth) Reinforce(x, chamberDepth);
+            ReinforceEntranceShoulders();
+        }
+
+        private void ReinforceEntranceShoulders()
+        {
+            if (!config.carveBaseEntrance || HasElevatedDeck || config.entranceChamberDepth < 2) return;
+            int chamberWidth = Mathf.Max(2, config.entranceChamberWidth);
+            int shaftWidth = ShaftWidth;
+            int chamberLeft = config.entranceCenterX - chamberWidth / 2;
+            int shaftLeft = ShaftLeft;
+            int row = config.entranceChamberDepth - 1;
+            if (shaftLeft > chamberLeft) Reinforce(shaftLeft - 1, row);
+            if (shaftLeft + shaftWidth < chamberLeft + chamberWidth) Reinforce(shaftLeft + shaftWidth, row);
         }
 
         private void Reinforce(int x, int row)
@@ -216,43 +263,88 @@ namespace Underlab.Mining
             cells[ix, iy].reinforced = true;
         }
 
-        private void BuildEntranceFloors()
+#if UNITY_EDITOR
+        public void AuthorEntranceFloors(Transform baseRoot)
         {
-            var floors = tilemap.transform.Find("BaseEntranceFloors");
-            if (!config.carveBaseEntrance)
+            if (Application.isPlaying || !config.carveBaseEntrance || baseRoot.Find("BaseEntranceFloors")) return;
+            var floors = new GameObject("BaseEntranceFloors").transform;
+            // Giữ nguyên hệ tọa độ Tilemap khi chuyển các box vào Hierarchy của Base.
+            floors.SetParent(tilemap.transform, false);
+            floors.SetParent(baseRoot, true);
+            float centerX = EntranceCenterX;
+            float thickness = Mathf.Max(.01f, config.entranceFloorThickness);
+
+            if (HasElevatedDeck)
             {
-                if (floors) floors.gameObject.SetActive(false);
+                float deckWidth = entranceDeck.x;
+                float lowerWidth = Mathf.Clamp(entranceLowerWidth, ShaftWidth + .5f, deckWidth);
+                float upperOpening = EntranceOpeningWidth;
+                float lowerOpening = ShaftWidth;
+                float upperY = EntranceDeckY;
+                float lowerY = Mathf.Clamp(entranceLowerFloorY, thickness, upperY - thickness);
+                float wallHeight = Mathf.Max(.01f, upperY - thickness);
+
+                float deckLeft = centerX - deckWidth * .5f;
+                float deckRight = centerX + deckWidth * .5f;
+                float hatchCenterX = centerX + entranceHatchOffsetX;
+                float openLeft = hatchCenterX - upperOpening * .5f;
+                float openRight = hatchCenterX + upperOpening * .5f;
+
+                for (int side = 0; side < 2; side++)
+                {
+                    float direction = side == 0 ? -1f : 1f;
+                    // Sàn tầng trên (ngang cửa sập DomeHatch) chạm tới kính vòm và khớp đúng mép cửa sập.
+                    float ledgeLeft = side == 0 ? deckLeft : openRight;
+                    float ledgeRight = side == 0 ? openLeft : deckRight;
+                    float upperLedge = Mathf.Max(0f, ledgeRight - ledgeLeft);
+                    SetEntranceCollider(floors, $"Floor_0_{side}",
+                        new Vector2((ledgeLeft + ledgeRight) * .5f, upperY - thickness * .5f),
+                        new Vector2(upperLedge, thickness));
+
+                    // Hai vách bên của khoang tầng dưới, dừng dưới mặt sàn trên để không cản bước ở tầng trên.
+                    float wallX = centerX + direction * (lowerWidth - thickness) * .5f;
+                    SetEntranceCollider(floors, $"Wall_{side}",
+                        new Vector2(wallX, wallHeight * .5f),
+                        new Vector2(thickness, wallHeight));
+
+                    // Sàn tầng dưới lấp kín phần đáy vỏ base xuống tới mép Tilemap, chừa đúng lối giếng 1 ô.
+                    float lowerLedge = Mathf.Max(0f, (lowerWidth - lowerOpening) * .5f);
+                    SetEntranceCollider(floors, $"Floor_1_{side}",
+                        new Vector2(centerX + direction * (lowerOpening + lowerLedge) * .5f, lowerY * .5f),
+                        new Vector2(lowerLedge, lowerY));
+                }
                 return;
             }
-            if (!floors)
-            {
-                floors = new GameObject("BaseEntranceFloors").transform;
-                floors.SetParent(tilemap.transform, false);
-            }
-            floors.gameObject.SetActive(true);
-            float width = Mathf.Max(2, config.entranceChamberWidth);
+
+            float chamberWidth = Mathf.Max(2, config.entranceChamberWidth);
             float opening = EntranceOpeningWidth;
-            float ledge = (width - opening) * .5f;
-            float thickness = Mathf.Max(.01f, config.entranceFloorThickness);
             for (int level = 0; level < 2; level++)
             for (int side = 0; side < 2; side++)
             {
-                string name = $"Floor_{level}_{side}";
-                var part = floors.Find(name);
-                if (!part)
-                {
-                    part = new GameObject(name, typeof(BoxCollider2D)).transform;
-                    part.SetParent(floors, false);
-                }
-                part.gameObject.layer = tilemap.gameObject.layer;
-                float surfaceY = level == 0 ? config.entranceTopFloorY : -Mathf.Max(1, config.entranceChamberDepth);
-                part.localPosition = new Vector3(config.entranceCenterX + (side == 0 ? -1 : 1) * (opening + ledge) * .5f,
-                    surfaceY - thickness * .5f, 0);
-                var collider = part.GetComponent<BoxCollider2D>();
-                collider.enabled = ledge > 0;
-                collider.size = new Vector2(Mathf.Max(.01f, ledge), thickness);
+                float ledge = (chamberWidth - opening) * .5f;
+                float direction = side == 0 ? -1f : 1f;
+                float surfaceY = level == 0 ? EntranceDeckY : -Mathf.Max(1, config.entranceChamberDepth);
+                var position = new Vector2(centerX + direction * (opening + ledge) * .5f,
+                    surfaceY - thickness * .5f);
+                SetEntranceCollider(floors, $"Floor_{level}_{side}", position, new Vector2(ledge, thickness));
             }
         }
+
+        private void SetEntranceCollider(Transform parent, string name, Vector2 position, Vector2 size)
+        {
+            var part = parent.Find(name);
+            if (!part)
+            {
+                part = new GameObject(name, typeof(BoxCollider2D)).transform;
+                part.SetParent(parent, false);
+            }
+            part.gameObject.layer = tilemap.gameObject.layer;
+            part.localPosition = position;
+            var collider = part.GetComponent<BoxCollider2D>();
+            collider.enabled = size.x > 0f && size.y > 0f;
+            collider.size = Vector2.Max(size, Vector2.one * .01f);
+        }
+#endif
 
         // ---------------- API cho Drill / Player ----------------
 
@@ -284,6 +376,7 @@ namespace Underlab.Mining
 
             var before = c;
             c = Make(TileKind.Empty, 0);
+            c.excavated = true;
             tilemap.SetTile(cell, null);
             SetGoldSparkle(cell, false);
             RevealMinedCell(cell);
@@ -297,7 +390,8 @@ namespace Underlab.Mining
 
         /// <summary>Độ sâu theo số ô của 1 vị trí (0 = trên mặt đất).</summary>
         /// (chân đứng ở y = -1 => đang ở hàng ô thứ 1 => độ sâu 1)
-        public static int DepthOf(Vector3 world) => Mathf.Max(0, Mathf.CeilToInt(-world.y - 0.001f));
+        public int DepthAt(Vector3 world) => Mathf.Max(0, Mathf.CeilToInt(
+            -tilemap.transform.InverseTransformPoint(world).y - .001f));
 
         // ---------------- Sinh map ----------------
 
@@ -363,8 +457,10 @@ namespace Underlab.Mining
             int bottom = chamberDepth + Mathf.Max(1, config.entranceShaftDepth);
             if (row > bottom) return true;
             // Chừa một ô quanh hai vách, vai buồng và ngay dưới đáy giếng.
+            if (HasElevatedDeck)
+                return worldX < ShaftLeft - 1 || worldX > ShaftLeft + ShaftWidth;
             int chamberWidth = Mathf.Max(2, config.entranceChamberWidth);
-            int width = row <= chamberDepth ? chamberWidth : Mathf.Clamp(config.entranceShaftWidth, 1, chamberWidth);
+            int width = row <= chamberDepth ? chamberWidth : ShaftWidth;
             int left = config.entranceCenterX - width / 2;
             return worldX < left - 1 || worldX > left + width;
         }

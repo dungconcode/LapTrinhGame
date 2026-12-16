@@ -1,253 +1,289 @@
+﻿using Underlab.Core;
+using Underlab.Mining;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Underlab.Art;
-using Underlab.Core;
-using Underlab.Mining;
 
 namespace Underlab.Player
 {
-    /// <summary>
-    /// Thợ mỏ: đi trái/phải (A/D, mũi tên), giữ Space để bay bằng jetpack (leo khỏi hố).
-    /// Input lấy từ project-wide actions (Assets/InputSystem_Actions): Player/Move, Player/Jump.
-    ///
-    /// Các hệ thống khác dùng:
-    ///   SpeedMultiplier  — Carrier (A04) giảm khi mang nặng, Upgrade tăng
-    ///   MoveInput/Facing — Drill (A03) lấy hướng khoan
-    ///   AnimLocked       — Drill bật để tự chạy anim khoan
-    ///   Skeleton         — Rig xương runtime (trộn tư thế + lò xo procedural)
-    /// </summary>
-    [RequireComponent(typeof(Rigidbody2D), typeof(CapsuleCollider2D))]
+    [RequireComponent(typeof(Rigidbody2D), typeof(CapsuleCollider2D), typeof(Animator))]
     public class PlayerController : MonoBehaviour
     {
         [SerializeField] private PlayerConfig config;
-        [SerializeField] private SkeletonAnimator skeleton;
-        [SerializeField] private ArtSprite art;
 
         public const string DefaultWalkAnim = "char_player_walk";
-        public const string DefaultIdleAnim = "char_player_idle";
-
-        /// <summary>Hệ số do tải (Carrier đặt).</summary>
         public float SpeedMultiplier { get; set; } = 1f;
-        /// <summary>Hệ số do nâng cấp (MiningUpgrades đặt). Tốc độ thật = base × tải × nâng cấp.</summary>
         public float SpeedUpgrade { get; set; } = 1f;
         public float ThrustUpgrade { get; set; } = 1f;
-        /// <summary>Anim khi đi bộ — Carrier đổi sang char_player_carry khi mang nặng.</summary>
-        public string WalkAnimId { get; set; } = DefaultWalkAnim;
-        /// <summary>Anim khi đứng yên — PlayerVitals đổi sang ngạt thở khi hết oxy.</summary>
-        public string IdleAnimId { get; set; } = DefaultIdleAnim;
         public float ThrustMultiplier { get; set; } = 1f;
+        public string WalkAnimId { get; set; } = DefaultWalkAnim;
         public Vector2 MoveInput { get; private set; }
         public int Facing { get; private set; } = 1;
         public bool IsGrounded { get; private set; }
-        public bool IsThrusting { get; private set; }
-        public bool AnimLocked { get; set; }
+        public bool IsFlying { get; private set; }
+        public bool IsThrusting => IsFlying && Time.timeScale > 0f;
+        public bool ThrustActive => IsThrusting;
+        public bool IsTakingOff => IsThrusting && Time.time < flyLockUntil;
+        public bool WantsUpwardDrill => (IsFlying ? FlightInput().y : MoveInput.y) > 0.1f;
         public int Depth { get; private set; } = -1;
-        public Rigidbody2D Body => body;
-        public SkeletonAnimator Skeleton => EnsureSkeleton();
+        public Rigidbody2D Body { get; private set; }
+        public SpriteRenderer VisualRenderer => transform.Find("PlayerVisual/Sprite")?.GetComponent<SpriteRenderer>();
 
-        private Rigidbody2D body;
+        private Vector2 lowerOpening;
+        private float baseHalfWidth, upperFloor;
+        private bool flightLocked;
+        public bool InBase { get; private set; }
+
+        internal void BindBase(Vector2 opening, float halfWidth, float deck)
+        {
+            lowerOpening = opening;
+            baseHalfWidth = halfWidth;
+            upperFloor = deck;
+            RefreshBase();
+        }
+
+        private void RefreshBase()
+        {
+            if (baseHalfWidth <= 0f) return;
+            var bounds = capsule.bounds;
+            InBase = Mathf.Abs(bounds.center.x - lowerOpening.x) <= baseHalfWidth &&
+                bounds.min.y >= lowerOpening.y + (InBase ? -.14f : IsFlying ? .002f : -.012f);
+            flightLocked = InBase && bounds.min.y >= upperFloor + (flightLocked ? -.06f : IsFlying ? 0f : -.012f);
+            if (flightLocked && IsFlying)
+            {
+                SetFlight(false);
+                Body.linearVelocity = Vector2.zero;
+            }
+        }
+
         private CapsuleCollider2D capsule;
-        private ProceduralRig proceduralRig;
-        private bool skeletonInitialized;
+        private Carrier carrier;
+        private TerrainGenerator terrain;
+        private SpriteRenderer visualRenderer;
+        private Animator animator;
         private InputAction moveAction, jumpAction;
-        private readonly RaycastHit2D[] hits = new RaycastHit2D[4];
+        private readonly RaycastHit2D[] hits = new RaycastHit2D[8];
         private ContactFilter2D groundFilter;
+        private int pendingTaps;
+        private float lastTap = float.NegativeInfinity;
+        private float flyLockUntil;
+        private bool jumpedSinceLanding;
+        private int digDirection;
+
+        private static readonly int GroundedParam = Animator.StringToHash("IsGrounded");
+        private static readonly int FlyingParam = Animator.StringToHash("IsFlying");
+        private static readonly int SpeedParam = Animator.StringToHash("Speed");
+        private static readonly int JumpParam = Animator.StringToHash("Jump");
+        private static readonly int StartFlyParam = Animator.StringToHash("StartFly");
+        private static readonly int DiggingParam = Animator.StringToHash("IsDigging");
+        private static readonly int DigDirectionParam = Animator.StringToHash("DigDirection");
+        private static readonly int FlyDirectionParam = Animator.StringToHash("FlyDirection");
+        private static readonly int FaintedParam = Animator.StringToHash("IsFainted");
+        private static readonly int SuffocatingParam = Animator.StringToHash("IsSuffocating");
+        private static readonly int CarryingParam = Animator.StringToHash("IsCarrying");
 
         private void Awake()
         {
-            body = GetComponent<Rigidbody2D>();
+            Body = GetComponent<Rigidbody2D>();
             capsule = GetComponent<CapsuleCollider2D>();
-            EnsureSkeleton();
-            if (skeleton == null && art == null) art = GetComponentInChildren<ArtSprite>();
-            if (GetComponent<JetpackFlame>() == null) gameObject.AddComponent<JetpackFlame>();
-
-            body.gravityScale = config.gravityScale;
-            body.freezeRotation = true;
-            body.interpolation = RigidbodyInterpolation2D.Interpolate;
-            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-
-            // Không ma sát => không dính vào tường khi vừa bay vừa giữ phím sang ngang.
-            if (capsule.sharedMaterial == null)
+            carrier = GetComponent<Carrier>();
+            terrain = FindFirstObjectByType<TerrainGenerator>();
+            animator = GetComponent<Animator>();
+            visualRenderer = VisualRenderer;
+            var exhaust = GetComponent<JetpackFlame>() ?? gameObject.AddComponent<JetpackFlame>();
+            exhaust.enabled = true;
+            Body.gravityScale = config.gravityScale;
+            Body.freezeRotation = true;
+            Body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            Body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            if (!capsule.sharedMaterial)
                 capsule.sharedMaterial = new PhysicsMaterial2D("PlayerNoFriction") { friction = 0f, bounciness = 0f };
 
             groundFilter = new ContactFilter2D { useTriggers = false };
-            groundFilter.SetLayerMask(Physics2D.GetLayerCollisionMask(gameObject.layer));
-
+            groundFilter.SetLayerMask(config.groundLayer.value & Physics2D.GetLayerCollisionMask(gameObject.layer));
+            groundFilter.SetNormalAngle(50f, 130f);
             moveAction = InputSystem.actions?.FindAction("Player/Move");
             jumpAction = InputSystem.actions?.FindAction("Player/Jump");
             if (moveAction == null || jumpAction == null)
-                Debug.LogError("[Player] Không tìm thấy action Player/Move hoặc Player/Jump trong project-wide Input Actions", this);
-        }
-
-        /// <summary>
-        /// Tự gắn và cấu hình bộ 3 SkeletonRenderer + ProceduralRig + SkeletonAnimator từ PlayerConfig.skeletonConfig
-        /// (không bắt buộc sửa tay từng scene Game / Sandbox_A / Sandbox_B).
-        /// </summary>
-        public SkeletonAnimator EnsureSkeleton()
-        {
-            if (skeletonInitialized) return skeleton;
-            skeletonInitialized = true;
-
-            if (skeleton == null) skeleton = GetComponent<SkeletonAnimator>();
-            var skelCfg = config != null ? config.skeletonConfig : null;
-
-            if (skeleton == null && skelCfg != null && skelCfg.skeletonJson != null)
-            {
-                var oldSr = GetComponent<SpriteRenderer>();
-                int order = oldSr != null ? oldSr.sortingOrder : 10;
-                int layerId = oldSr != null ? oldSr.sortingLayerID : 0;
-
-                if (oldSr != null) oldSr.enabled = false;
-                if (art == null) art = GetComponent<ArtSprite>();
-                if (art != null) art.enabled = false;
-
-                var skelRenderer = GetComponent<SkeletonRenderer>();
-                if (skelRenderer == null) skelRenderer = gameObject.AddComponent<SkeletonRenderer>();
-                // Dùng Sprites/Default đồng nhất cho cả SpriteRenderer và MeshRenderer (chest/hip)
-                skelRenderer.Configure(skelCfg.skeletonJson, skelCfg.partSprites, null, order, layerId);
-
-                proceduralRig = GetComponent<ProceduralRig>();
-                if (proceduralRig == null) proceduralRig = gameObject.AddComponent<ProceduralRig>();
-                proceduralRig.Configure(skelCfg, GetComponent<Rigidbody2D>());
-
-                skeleton = gameObject.AddComponent<SkeletonAnimator>();
-                skeleton.Configure(skelCfg, "char_player_idle");
-            }
-            else if (skeleton != null)
-            {
-                var oldSr = GetComponent<SpriteRenderer>();
-                if (oldSr != null) oldSr.enabled = false;
-                if (art == null) art = GetComponent<ArtSprite>();
-                if (art != null) art.enabled = false;
-                proceduralRig = GetComponent<ProceduralRig>();
-            }
-
-            return skeleton;
+                Debug.LogError("[Player] Thiếu Input Action Player/Move hoặc Player/Jump", this);
         }
 
         private void OnEnable()
         {
+            RefreshBase();
             moveAction?.Enable();
             jumpAction?.Enable();
         }
 
+        private void OnDisable()
+        {
+            MoveInput = Vector2.zero;
+            pendingTaps = 0;
+            jumpedSinceLanding = false;
+            lastTap = float.NegativeInfinity;
+            SetFlight(false);
+            SetDrilling(false, 0);
+            if (animator)
+            {
+                animator.ResetTrigger(JumpParam);
+                animator.ResetTrigger(StartFlyParam);
+            }
+        }
+
         private void Update()
         {
-            if (Time.timeScale == 0f) { MoveInput = Vector2.zero; IsThrusting = false; return; }
+            if (Time.timeScale == 0f)
+            {
+                MoveInput = Vector2.zero;
+                pendingTaps = 0;
+                return;
+            }
+
             MoveInput = moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
-            IsThrusting = jumpAction != null && jumpAction.IsPressed();
-            if (MoveInput.x > 0.1f) Facing = 1;
-            else if (MoveInput.x < -0.1f) Facing = -1;
-
-            if (proceduralRig != null) proceduralRig.IsGrounded = IsGrounded;
-
-            UpdateAnimation();
-            UpdateDepth();
+            if (jumpAction != null && jumpAction.WasPressedThisFrame()) pendingTaps++;
+            if (Mathf.Abs(MoveInput.x) > 0.1f) Facing = MoveInput.x > 0f ? 1 : -1;
+            UpdateAnimator();
+            int depth = terrain ? terrain.DepthAt(transform.position) : Mathf.Max(0, Mathf.CeilToInt(-transform.position.y));
+            if (depth != Depth)
+            {
+                Depth = depth;
+                GameEvents.RaiseDepthChanged(depth);
+            }
         }
 
         private void FixedUpdate()
         {
-            IsGrounded = capsule.Cast(Vector2.down, groundFilter, hits, config.groundCheckDistance) > 0;
-
-            var v = body.linearVelocity;
-
-            float target = MoveInput.x * config.moveSpeed * SpeedMultiplier * SpeedUpgrade;
-            float accel = IsGrounded ? config.groundAccel : config.airAccel;
-            v.x = Mathf.MoveTowards(v.x, target, accel * Time.fixedDeltaTime);
-
-            if (ThrustActive)
+            RefreshBase();
+            Vector2 velocity = Body.linearVelocity;
+            IsGrounded = velocity.y <= 0.05f && CheckGround();
+            if (IsGrounded && !IsFlying) jumpedSinceLanding = false;
+            bool launch = false;
+            while (pendingTaps > 0)
             {
-                // Tải chỉ làm GIẢM tốc độ bay lên tối đa, không bao giờ làm jetpack thua trọng lực.
-                // Lực đẩy = bù trọng lực + thrustAccel => luôn bay lên được, kể cả túi đầy.
-                float thrust = ThrustMultiplier * ThrustUpgrade;
-                float gravity = Mathf.Abs(Physics2D.gravity.y) * body.gravityScale;
-                float lift = gravity + config.thrustAccel * Mathf.Max(0.3f, thrust);
-                v.y = Mathf.MoveTowards(v.y, config.maxRiseSpeed * thrust, lift * Time.fixedDeltaTime);
+                pendingTaps--;
+                if (!flightLocked && !IsFlying && (Time.time - lastTap <= config.doubleTapWindow || (!IsGrounded && (jumpedSinceLanding || InBase))))
+                {
+                    SetFlight(true);
+                    launch = true;
+                    IsGrounded = false;
+                }
+                else if (!IsFlying && IsGrounded)
+                {
+                    float load = carrier ? carrier.Load01 : 0f;
+                    velocity.y = config.jumpForce * Mathf.Lerp(1f, config.fullLoadJumpMultiplier, load);
+                    jumpedSinceLanding = true;
+                    IsGrounded = false;
+                    animator.SetTrigger(JumpParam);
+                }
+                lastTap = Time.time;
             }
-            v.y = Mathf.Max(v.y, -config.maxFallSpeed);
 
-            body.linearVelocity = v;
+            if (IsFlying)
+            {
+                Vector2 direction = FlightInput();
+                if (IsGrounded && direction.y <= 0f && Time.time >= flyLockUntil && digDirection != 1)
+                {
+                    SetFlight(false);
+                    jumpedSinceLanding = false;
+                }
+                else
+                {
+                    float speed = config.flySpeed * ThrustMultiplier * ThrustUpgrade;
+                    Vector2 target = direction * speed;
+                    target.x *= SpeedMultiplier * SpeedUpgrade;
+                    if (launch) velocity.y = Mathf.Max(velocity.y, speed);
+                    Body.linearVelocity = Vector2.MoveTowards(velocity, target, config.thrustAccel * Time.fixedDeltaTime);
+                    return;
+                }
+            }
+
+            float targetX = MoveInput.x * config.walkSpeed * SpeedMultiplier * SpeedUpgrade;
+            float accel = IsGrounded ? config.groundAccel : config.airAccel;
+            velocity.x = Mathf.MoveTowards(velocity.x, targetX, accel * Time.fixedDeltaTime);
+            velocity.y = Mathf.Max(velocity.y, -config.maxFallSpeed);
+            Body.linearVelocity = velocity;
         }
 
-        private void UpdateAnimation()
+        private bool CheckGround()
         {
-            if (skeleton == null && art == null) return;
+            int count = capsule.Cast(Vector2.down, groundFilter, hits, config.groundCheckRadius);
+            for (int i = 0; i < count; i++)
+                if (hits[i].rigidbody != Body && hits[i].normal.y >= 0.65f) return true;
+            return false;
+        }
 
-            bool flip = Facing < 0;
-            if (skeleton != null) skeleton.SetFlipX(flip);
-            else art.SetFlipX(flip);
+        internal float FlightCeilingOverlap(float visualTop)
+        {
+            float overhang = visualTop - capsule.bounds.max.y;
+            if (overhang <= 0f) return 0f;
 
-            if (AnimLocked) return;
+            var ceilingFilter = groundFilter;
+            ceilingFilter.SetNormalAngle(230f, 310f);
+            int count = capsule.Cast(Vector2.up, ceilingFilter, hits, overhang);
+            float overlap = 0f;
+            for (int i = 0; i < count; i++)
+                if (hits[i].rigidbody != Body && hits[i].normal.y <= -0.65f)
+                    overlap = Mathf.Max(overlap, visualTop - hits[i].point.y);
+            return overlap;
+        }
 
-            // Khoan giữ quyền ưu tiên qua AnimLocked; chỉ hiện phản lực khi không khoan.
-            // Rơi đủ nhanh rồi chạm đất => nhún chân 1 nhịp (bị ngắt nếu đi/bay tiếp).
-            float vy = body.linearVelocity.y;
-            if (!IsGrounded) { if (vy < minFallSpeed) minFallSpeed = vy; }
-            else if (!wasGrounded && minFallSpeed < -4f) landUntil = Time.time + 0.25f;
-            if (IsGrounded) minFallSpeed = 0f;
-            wasGrounded = IsGrounded;
+        private Vector2 FlightInput()
+        {
+            Vector2 input = MoveInput;
+            if (Mathf.Abs(input.y) < 0.1f && jumpAction != null && jumpAction.IsPressed()) input.y = 1f;
+            return Vector2.ClampMagnitude(input, 1f);
+        }
 
-            // Bấm bay khi đang đứng/chạy trên đất => 1 nhịp lấy đà rồi mới vào anim bay
-            if (IsThrusting && !wasThrusting && (IsGrounded || wasGroundedAtThrust))
+        private void SetFlight(bool flying)
+        {
+            if (!Body || (flying && flightLocked) || IsFlying == flying) return;
+            IsFlying = flying;
+            Body.gravityScale = flying ? 0f : config.gravityScale;
+            animator.SetBool(FlyingParam, flying);
+            if (flying)
             {
-                takeoffUntil = Time.time + 0.24f;
-                crouchUntil = Time.time + 0.1f;   // nhún thật: chưa đẩy trong nhịp này
-            }
-            if (!IsThrusting) crouchUntil = 0f;
-            wasThrusting = IsThrusting;
-            wasGroundedAtThrust = IsGrounded;
-
-            if (IsThrusting)
-            {
-                landUntil = stopUntil = 0f;
-                string flyId = Time.time < takeoffUntil ? "char_player_takeoff" : "char_player_jetpack";
-                if (skeleton != null) { skeleton.Speed = 1f; skeleton.Play(flyId); }
-                else { art.Speed = 1f; art.Play(flyId); }
-                return;
-            }
-
-            bool walking = IsGrounded && Mathf.Abs(MoveInput.x) > 0.1f;
-            string nextId;
-            if (!IsGrounded && vy < -2f) nextId = "char_player_fall";
-            else if (!walking && Time.time < landUntil) nextId = "char_player_land";
-            else if (!walking && Time.time < stopUntil) nextId = "char_player_stop";
-            else nextId = walking ? WalkAnimId : IdleAnimId;
-
-            // Nhịp chân theo vận tốc thật => bớt cảm giác trượt
-            float animSpeed = walking ? Mathf.Clamp(Mathf.Abs(body.linearVelocity.x) / config.moveSpeed, 0.45f, 1.3f) : 1f;
-            if (skeleton != null)
-            {
-                skeleton.Speed = animSpeed;
-                skeleton.Play(nextId);
+                flyLockUntil = Time.time + config.flyLockDuration;
+                animator.ResetTrigger(JumpParam);
+                animator.SetTrigger(StartFlyParam);
             }
             else
             {
-                art.Speed = animSpeed;
-                art.Play(nextId);
+                animator.ResetTrigger(StartFlyParam);
             }
-
-            // Đang chạy nhanh mà buông phím => 1 nhịp quá đà
-            if (walking) wasRunning = WalkAnimId == DefaultWalkAnim;
-            else if (wasRunning && IsGrounded) { wasRunning = false; if (Time.time >= landUntil) stopUntil = Time.time + 0.3f; }
         }
 
-        private bool wasGrounded = true;
-        private float minFallSpeed, landUntil, stopUntil;
-        private bool wasRunning, wasThrusting, wasGroundedAtThrust;
-        private float takeoffUntil, crouchUntil;
-        /// <summary>Đang nhún lấy đà (đã bấm bay nhưng chưa đẩy).</summary>
-        public bool IsCrouching => IsThrusting && Time.time < crouchUntil;
-        /// <summary>Jetpack đang thật sự đẩy (sau nhịp nhún).</summary>
-        public bool ThrustActive => IsThrusting && Time.time >= crouchUntil;
-        /// <summary>True trong nhịp lấy đà cất cánh (JetpackFlame bùng lửa).</summary>
-        public bool IsTakingOff => IsThrusting && Time.time < takeoffUntil;
+        public void EndFlight() => SetFlight(false);
 
-        private void UpdateDepth()
+        public void SetDrilling(bool drilling, int direction)
         {
-            int d = TerrainGenerator.DepthOf(transform.position);
-            if (d == Depth) return;
-            Depth = d;
-            GameEvents.RaiseDepthChanged(d);
+            digDirection = drilling ? direction : 0;
+            if (isActiveAndEnabled && drilling && direction == 1 && Body && Body.linearVelocity.y >= -0.05f)
+                SetFlight(true);
+            if (!animator) return;
+            animator.SetBool(DiggingParam, drilling);
+            animator.SetInteger(DigDirectionParam, digDirection);
+            if (drilling) animator.ResetTrigger(StartFlyParam);
+        }
+
+        public void SetSuffocating(bool value) => animator.SetBool(SuffocatingParam, value);
+        public void SetFainted(bool value) => animator.SetBool(FaintedParam, value);
+
+        private void UpdateAnimator()
+        {
+            if (visualRenderer)
+            {
+                var root = visualRenderer.transform.parent;
+                Vector3 scale = root.localScale;
+                scale.x = Mathf.Abs(scale.x) * Facing;
+                root.localScale = scale;
+            }
+            Vector2 flight = FlightInput();
+            int direction = Mathf.Abs(flight.y) >= Mathf.Abs(flight.x) && Mathf.Abs(flight.y) > 0.1f
+                ? (flight.y > 0f ? 1 : -1) : Mathf.Abs(flight.x) > 0.1f ? 2 : 0;
+            animator.SetBool(GroundedParam, IsGrounded && !IsFlying);
+            animator.SetBool(FlyingParam, IsFlying);
+            animator.SetFloat(SpeedParam, Mathf.Abs(Body.linearVelocity.x));
+            animator.SetBool(CarryingParam, WalkAnimId != DefaultWalkAnim);
+            animator.SetInteger(FlyDirectionParam, direction);
         }
     }
 }

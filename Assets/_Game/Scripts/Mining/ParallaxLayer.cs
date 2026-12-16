@@ -9,6 +9,7 @@ namespace Underlab.Mining
     /// Vị trí = anchor + camera * follow.
     /// </summary>
     [RequireComponent(typeof(SpriteRenderer))]
+    [DefaultExecutionOrder(30)]
     public class ParallaxLayer : MonoBehaviour
     {
         [SerializeField] private string artId;

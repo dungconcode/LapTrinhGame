@@ -1,4 +1,5 @@
 using TMPro;
+using Underlab.Art;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -17,6 +18,8 @@ namespace Underlab.Lab
         private bool navigation;
         private readonly Vector3[] corners = new Vector3[4];
         private static readonly Vector2 Center = new(.5f, .5f);
+        private static readonly Color CyanHi = new Color32(184, 252, 255, 255);
+        private static readonly Color TextPrimary = new Color32(240, 237, 230, 255);
 
         internal static TutorialOverlayController Create(LabStation station)
         {
@@ -39,9 +42,9 @@ namespace Underlab.Lab
         {
             station = owner;
             root = (RectTransform)transform;
-            key = LabUi.Img(root, "Phím bàn pha chế", "ui_button", new Vector2(.5f,.2f), Vector2.zero,
-                new Vector2(84,48), Center, sliced:true).rectTransform;
-            LabUi.Txt(key, "Phím", "[T]", 28, LabUi.Gold, TextAlignmentOptions.Center, Center,
+            key = LabUi.Img(root, "Phím bàn pha chế", "ui_keycap", new Vector2(.5f, .27f), Vector2.zero,
+                new Vector2(88, 52), Center, sliced: true, ppuMul: 1.2f).rectTransform;
+            LabUi.Txt(key, "Phím", "[T]", 26, CyanHi, TextAlignmentOptions.Center, Center,
                 Vector2.zero, key.sizeDelta, Center);
             mask = LabUi.Img(root, "Spotlight", null, Center, Vector2.zero, Vector2.zero, Center);
             mask.rectTransform.anchorMin = Vector2.zero;
@@ -50,12 +53,20 @@ namespace Underlab.Lab
             material = new Material(Resources.Load<Shader>("SpotlightMask"));
             mask.material = material;
             mask.gameObject.AddComponent<TutorialRaycastGate>().Owner = this;
-            card = LabUi.Img(root, "Hướng dẫn", "ui_panel", Center, Vector2.zero, new Vector2(414,126),
-                Center, sliced:true).rectTransform;
-            message = LabUi.Txt(card, "Nội dung", "", 18, Color.white, TextAlignmentOptions.Center, Center,
-                Vector2.zero, new Vector2(382,104), Center);
-            confirm = LabUi.Btn(card, "ĐÃ HIỂU", Center, new Vector2(0,-37), new Vector2(132,32),
-                station.AcknowledgeTutorialFormula, Center);
+            card = LabUi.Img(root, "Hướng dẫn", "ui_panel_metal", Center, Vector2.zero, new Vector2(442, 140),
+                Center, sliced: true, ppuMul: 1.4f).rectTransform;
+            message = LabUi.Txt(card, "Nội dung", "", 16, TextPrimary, TextAlignmentOptions.Center, Center,
+                Vector2.zero, new Vector2(400, 108), Center);
+            message.textWrappingMode = TextWrappingModes.Normal;
+            confirm = LabUi.Btn(card, "ĐÃ HIỂU", Center, new Vector2(0, -42), new Vector2(148, 36),
+                station.AcknowledgeTutorialFormula, Center, 15f);
+            var hover = ArtDatabase.GetSprite("ui_button_hover");
+            var pressed = ArtDatabase.GetSprite("ui_button_pressed");
+            if (hover != null || pressed != null)
+            {
+                confirm.transition = Selectable.Transition.SpriteSwap;
+                confirm.spriteState = new SpriteState { highlightedSprite = hover, selectedSprite = hover, pressedSprite = pressed };
+            }
             events = EventSystem.current;
             if (events)
             {
@@ -85,7 +96,7 @@ namespace Underlab.Lab
             // Các canvas phòng lab và tutorial đều là Screen Space Overlay.
             Vector2 min = RectTransformUtility.WorldToScreenPoint(null, corners[0]);
             Vector2 max = RectTransformUtility.WorldToScreenPoint(null, corners[2]);
-            return Rect.MinMaxRect(min.x,min.y,max.x,max.y);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         private void LateUpdate()
@@ -97,32 +108,32 @@ namespace Underlab.Lab
             bool reading = stage == LabTutorialStage.ReadFormula;
             key.gameObject.SetActive(stage == LabTutorialStage.OpenLab);
             confirm.gameObject.SetActive(reading);
-            message.rectTransform.anchoredPosition = reading ? new Vector2(0,16) : Vector2.zero;
+            message.rectTransform.anchoredPosition = reading ? new Vector2(0, 18) : Vector2.zero;
             string label;
             switch (stage)
             {
                 case LabTutorialStage.ReadFormula:
                     target = view.FormulaTarget;
-                    label = "2/5 · ĐỌC PHƯƠNG TRÌNH\nNhìn vào tỷ lệ bên dưới phương trình để biết mỗi mẻ đạn cần bao nhiêu nguyên liệu.";
+                    label = "<color=#46D8E6>2/5 · ĐỌC PHƯƠNG TRÌNH</color>\nNhìn vào tỷ lệ bên dưới phương trình để biết mỗi mẻ đạn cần bao nhiêu nguyên liệu.";
                     break;
                 case LabTutorialStage.Mix:
                     int slot = station.MixSlot;
                     var item = station.CurrentRecipe.ingredients[slot];
                     target = view.IngredientTarget(slot);
-                    label = $"3/5 · CHỌN TỶ LỆ\nBấm + để tăng {item.displayName} lên {station.Required(slot)} ({station.GetIngredientAmount(slot)}/{station.Required(slot)}). Oxy đã được đong theo số mẻ tối đa.";
+                    label = $"<color=#46D8E6>3/5 · CHỌN TỶ LỆ</color>\nBấm + để tăng {item.displayName} lên {station.Required(slot)} ({station.GetIngredientAmount(slot)}/{station.Required(slot)}). Oxy đã được đong theo số mẻ tối đa.";
                     break;
                 case LabTutorialStage.Craft:
                     target = view.CraftTarget;
                     label = station.State is ReactionState.Reacting or ReactionState.TemperatureWarning
-                        ? "4/5 · ĐANG PHA CHẾ\nChờ phản ứng hoàn tất để nhận đạn."
-                        : $"4/5 · PHA CHẾ\nTỷ lệ đã chuẩn! Bấm PHẢN ỨNG để pha {station.GetPreviewOutput()} viên đạn.";
+                        ? "<color=#46D8E6>4/5 · ĐANG PHA CHẾ</color>\nChờ phản ứng hoàn tất để nhận đạn."
+                        : $"<color=#46D8E6>4/5 · PHA CHẾ</color>\nTỷ lệ đã chuẩn! Bấm PHẢN ỨNG để pha {station.GetPreviewOutput()} viên đạn.";
                     break;
                 case LabTutorialStage.Close:
                     target = view.CloseTarget;
-                    label = "5/5 · HOÀN TẤT\nĐạn đã được nạp vào pháo. Bấm [T] hoặc nút đóng để trở lại căn cứ.";
+                    label = "<color=#46D8E6>5/5 · HOÀN TẤT</color>\nĐạn đã được nạp vào pháo. Bấm [T] hoặc nút đóng để trở lại căn cứ.";
                     break;
                 default:
-                    label = "1/5 · BÀN PHA CHẾ\nBạn đã có Lưu huỳnh và Nước! Bấm [T] để mở bàn pha chế hóa học.";
+                    label = "<color=#46D8E6>1/5 · BÀN PHA CHẾ</color>\nBạn đã có Lưu huỳnh và Nước! Bấm [T] để mở bàn pha chế hóa học.";
                     break;
             }
             if (message.text != label) message.text = label;
@@ -130,19 +141,19 @@ namespace Underlab.Lab
             if (reading)
             {
                 var ratio = Bounds(view.RatioTarget);
-                bounds.min = Vector2.Min(bounds.min,ratio.min);
-                bounds.max = Vector2.Max(bounds.max,ratio.max);
+                bounds.min = Vector2.Min(bounds.min, ratio.min);
+                bounds.max = Vector2.Max(bounds.max, ratio.max);
             }
             float scale = root.GetComponent<Canvas>().scaleFactor;
             material.SetVector("_Hole", new Vector4(bounds.center.x, bounds.center.y,
-                bounds.width/2 + 5*scale, bounds.height/2 + 5*scale));
+                bounds.width / 2 + 5 * scale, bounds.height / 2 + 5 * scale));
             material.SetFloat("_Pulse", .75f + .25f * Mathf.Sin(Time.unscaledTime * 4));
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(root,bounds.center,null,out var pos);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, bounds.center, null, out var pos);
             Vector2 half = card.sizeDelta / 2;
             float offset = bounds.height / (2 * scale) + half.y + 12;
             pos.y += pos.y > 0 ? -offset : offset;
-            pos.x = Mathf.Clamp(pos.x,root.rect.xMin+half.x,root.rect.xMax-half.x);
-            pos.y = Mathf.Clamp(pos.y,root.rect.yMin+half.y,root.rect.yMax-half.y);
+            pos.x = Mathf.Clamp(pos.x, root.rect.xMin + half.x, root.rect.xMax - half.x);
+            pos.y = Mathf.Clamp(pos.y, root.rect.yMin + half.y, root.rect.yMax - half.y);
             card.anchoredPosition = pos;
         }
 

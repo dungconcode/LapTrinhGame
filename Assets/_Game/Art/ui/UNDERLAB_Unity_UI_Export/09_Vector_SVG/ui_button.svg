@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="96" viewBox="0 0 280 96">
+  <defs>
+      <linearGradient id="b_bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2a3958"/>
+        <stop offset="50%" stop-color="#1d2842"/>
+        <stop offset="100%" stop-color="#131b30"/>
+      </linearGradient>
+      <linearGradient id="b_rim" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7c98bd"/>
+        <stop offset="50%" stop-color="#445a7d"/>
+        <stop offset="100%" stop-color="#1d2840"/>
+      </linearGradient>
+    </defs>
+  
+      <polygon points="16,4 264,4 276,16 276,80 264,92 16,92 4,80 4,16" fill="#090c16"/>
+      <polygon points="17,7 263,7 273,17 273,79 263,89 17,89 7,79 7,17" fill="url(#b_rim)"/>
+      <polygon points="18,10 262,10 270,18 270,76 262,84 18,84 10,76 10,18" fill="url(#b_bg)"/>
+      <path d="M22,12 H258" stroke="#a6c2e6" stroke-opacity="0.35" stroke-width="2"/>
+      <path d="M18,82 H262" stroke="#080c16" stroke-opacity="0.7" stroke-width="3"/>
+      <rect x="16" y="32" width="4" height="30" rx="1.5" fill="#526a8f"/>
+      <rect x="260" y="32" width="4" height="30" rx="1.5" fill="#526a8f"/>
+    
+</svg>

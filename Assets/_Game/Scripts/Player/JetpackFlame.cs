@@ -1,51 +1,40 @@
 using UnityEngine;
-using Underlab.Art;
 
 namespace Underlab.Player
 {
-    /// <summary>
-    /// Lửa jetpack bằng ParticleSystem (thay cho lửa vẽ sẵn trong sprite): mượt, để lại vệt khi bay.
-    /// Tự tạo lúc chạy — PlayerController tự AddComponent nếu Player chưa có.
-    /// Lấy vị trí thực tế của bone "bone3" trên rig 3/4 làm miệng ống phun (tự theo nhịp nhún, nghiêng người & lật hướng).
-    /// </summary>
     [DefaultExecutionOrder(20)]
     [RequireComponent(typeof(PlayerController))]
     public class JetpackFlame : MonoBehaviour
     {
-        [Tooltip("Tên xương miệng ống phun trên rig 3/4")]
-        [SerializeField] private string nozzleBoneName = "bone3";
-        [Tooltip("Vị trí dự phòng nếu không dùng rig xương (ô)")]
-        [SerializeField] private Vector2 fallbackNozzle = new Vector2(-0.24f, 0.55f);
-        [SerializeField] private float rate = 90f;
+        [SerializeField] private float rate = 16f;
         [SerializeField] private Color hot = new Color(1f, 1f, 1f, 1f);
         [SerializeField] private Color mid = new Color(0.22f, 0.88f, 0.95f, 0.9f);
         [SerializeField] private Color cool = new Color(0.1f, 0.3f, 0.95f, 0f);
 
         private PlayerController player;
-        private SkeletonRenderer skelRenderer;
-        private ParticleSystem core, glow;
+        private SpriteRenderer visual;
+        private ParticleSystem sparks, glow, smoke;
+        private Material material;
         private bool wasOn;
 
         private void Awake()
         {
             player = GetComponent<PlayerController>();
-            skelRenderer = player.Skeleton != null ? player.Skeleton.Renderer : GetComponent<SkeletonRenderer>();
+            visual = player.VisualRenderer;
+            material = new Material(Shader.Find("Sprites/Default")) { mainTexture = SoftDot(32) };
+            int order = visual ? visual.sortingOrder - 1 : 0;
+            glow = Build("JetGlow", material, order, .16f, .15f, .23f, .12f, .2f, rate, .35f);
+            sparks = Build("JetSparks", material, order, .48f, .025f, .065f, .9f, .55f, rate, .7f);
+            smoke = Build("JetMist", material, order - 1, .5f, .11f, .2f, .35f, .6f, 3f, .14f);
+            var mist = smoke.main;
+            mist.startColor = Color.gray;
+        }
 
-            var mat = new Material(Shader.Find("Sprites/Default")) { mainTexture = SoftDot(32) };
-            int order = 0;
-            if (skelRenderer != null)
-            {
-                order = skelRenderer.SortingOrder - 1;
-            }
-            else
-            {
-                var sr = GetComponentInChildren<SpriteRenderer>();
-                if (sr != null) order = sr.sortingOrder - 1;
-            }
-
-            // glow: hạt to, mờ, sống lâu; core: hạt nhỏ, sáng, nhanh (nằm ngay sau lưng nhân vật)
-            glow = Build("JetGlow", mat, order - 1, 0.45f, 0.3f, 0.5f, 2.5f, 0.35f, rate * 0.5f, 0.45f);
-            core = Build("JetCore", mat, order,     0.22f, 0.12f, 0.22f, 5.5f, 0.12f, rate, 1f);
+        private void OnDestroy()
+        {
+            if (!material) return;
+            Destroy(material.mainTexture);
+            Destroy(material);
         }
 
         private ParticleSystem Build(string name, Material mat, int order, float life, float sizeMin, float sizeMax,
@@ -89,44 +78,34 @@ namespace Underlab.Player
 
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.sharedMaterial = mat;
+            if (visual) r.sortingLayerID = visual.sortingLayerID;
             r.sortingOrder = order;
             return ps;
         }
 
         private void LateUpdate()
         {
-            if (skelRenderer == null && player.Skeleton != null)
-                skelRenderer = player.Skeleton.Renderer;
-
-            bool on = player.ThrustActive && player.isActiveAndEnabled;
-            Vector3 pos = GetNozzleLocalPosition();
-
-            if (on && !wasOn)
-            {
-                // bùng lửa lúc mới phun
-                core.transform.localPosition = glow.transform.localPosition = pos;
-                core.Emit(28); glow.Emit(12);
-            }
-            wasOn = on;
-            Set(core, on, pos);
+            bool on = player.ThrustActive && player.isActiveAndEnabled && visual && visual.sprite;
+            Vector3 pos = on ? Nozzle() : Vector3.zero;
             Set(glow, on, pos);
-            // nhịp lấy đà: lửa dày gấp đôi
-            var e = core.emission; e.rateOverTime = player.IsTakingOff ? rate * 2.2f : rate;
+            Set(smoke, on, pos);
+            Set(sparks, on, pos);
+            if (on && !wasOn) sparks.Emit(7);
+            var emission = sparks.emission;
+            emission.rateOverTime = rate * Mathf.Lerp(.18f, 1f, player.Body.linearVelocity.magnitude / 4f);
+            wasOn = on;
         }
 
-        private Vector3 GetNozzleLocalPosition()
+        private Vector3 Nozzle()
         {
-            var skel = player != null ? player.Skeleton : null;
-            if (skel != null && !string.IsNullOrEmpty(nozzleBoneName))
-                return transform.InverseTransformPoint(skel.GetBoneWorldPosition(nozzleBoneName, "bone2"));
-
-            if (skelRenderer != null && skelRenderer.Pose != null && !string.IsNullOrEmpty(nozzleBoneName))
-            {
-                var bone = skelRenderer.Pose.FindBone(nozzleBoneName);
-                if (bone != null)
-                    return transform.InverseTransformPoint(skelRenderer.GetBoneWorldPosition(nozzleBoneName));
-            }
-            return new Vector3(fallbackNozzle.x * player.Facing, fallbackNozzle.y, 0f);
+            var sprite = visual.sprite;
+            string frame = sprite.name;
+            float x = frame.StartsWith("DrillFly") ? .18f : frame.StartsWith("flyup") ? .24f :
+                frame.StartsWith("idle") ? .20f : frame.StartsWith("flydown") ? .27f : .30f;
+            var bounds = sprite.bounds;
+            var point = new Vector3(Mathf.Lerp(bounds.min.x, bounds.max.x, x),
+                Mathf.Lerp(bounds.min.y, bounds.max.y, frame.StartsWith("flyup") ? .51f : .55f));
+            return transform.InverseTransformPoint(visual.transform.TransformPoint(point));
         }
 
         private static void Set(ParticleSystem ps, bool on, Vector3 local)

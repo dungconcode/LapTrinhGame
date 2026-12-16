@@ -16,9 +16,9 @@ namespace Underlab.Lab
 
     /// <summary>
     /// Thanh nhiệt độ phản ứng nhiều lớp (LabTemperatureBar.prefab):
-    /// Frame, Gradient, TargetZone (động theo công thức), Indicator (kim chỉ động),
-    /// Text giá trị nhiệt (0..100°), Warning Icon, 3 nhãn vùng và 2 nút Tăng/Giảm nhiệt.
-    /// Nhiệt độ lấy trực tiếp từ Backend API (LabStation.ReactionTemperature).
+    /// Frame, Gradient (ui_bar_fill_heat / lab_cold_gradient), TargetZone (động theo công thức),
+    /// Indicator (kim chỉ động), giá trị nhiệt (0..100°), icon trạng thái, 3 nhãn Thấp/Tối ưu/Cao và 2 nút Tăng/Giảm.
+    /// Hỗ trợ kéo & bấm trực tiếp trên thanh track.
     /// </summary>
     public class LabTemperatureBar : MonoBehaviour, IPointerDownHandler, IDragHandler
     {
@@ -64,8 +64,9 @@ namespace Underlab.Lab
             }
 
             if (!gradientImage) return;
-            var coldGradient = useColdGradient ? ArtDatabase.GetSprite("ColdBar_Gradient") : null;
+            var coldGradient = useColdGradient ? (ArtDatabase.GetSprite("lab_cold_gradient") ?? ArtDatabase.GetSprite("ColdBar_Gradient")) : null;
             gradientImage.sprite = coldGradient ? coldGradient : defaultGradient;
+            gradientImage.color = Color.white;
         }
 
         public void BindControls(Action onHeatUp, Action onCoolDown, Action<float> onSetTemperature)
@@ -131,10 +132,10 @@ namespace Underlab.Lab
             {
                 temperatureValueText.text = $"{ReactionTemperatureValue:0}°";
                 temperatureValueText.color = CurrentState == ReactionTempState.Overheat
-                    ? new Color(1f, 0.36f, 0.32f)
+                    ? new Color32(245, 144, 154, 255)
                     : CurrentState == ReactionTempState.Low
-                        ? new Color(0.45f, 0.85f, 1f)
-                        : new Color(0.55f, 1f, 0.52f);
+                        ? new Color32(70, 216, 230, 255)
+                        : new Color32(105, 224, 96, 255);
             }
 
             if (statusIcon)
@@ -153,18 +154,18 @@ namespace Underlab.Lab
 
             if (lowLabel)
                 lowLabel.color = CurrentState == ReactionTempState.Low
-                    ? new Color(0.48f, 0.88f, 1f)
-                    : new Color(0.65f, 0.78f, 0.9f, 0.55f);
+                    ? new Color32(70, 216, 230, 255)
+                    : new Color32(174, 184, 207, 150);
 
             if (optimalLabel)
                 optimalLabel.color = CurrentState == ReactionTempState.Valid
-                    ? new Color(0.55f, 1f, 0.48f)
-                    : new Color(0.85f, 0.88f, 0.92f, 0.55f);
+                    ? new Color32(105, 224, 96, 255)
+                    : new Color32(174, 184, 207, 150);
 
             if (highLabel)
                 highLabel.color = CurrentState == ReactionTempState.Overheat
-                    ? new Color(1f, 0.4f, 0.35f)
-                    : new Color(0.95f, 0.65f, 0.58f, 0.55f);
+                    ? new Color32(245, 144, 154, 255)
+                    : new Color32(174, 184, 207, 150);
         }
 
         public void SetInteractable(bool canAdjust)

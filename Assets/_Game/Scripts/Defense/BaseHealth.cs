@@ -27,17 +27,24 @@ namespace Underlab.Defense
         }
 
         internal float MeleeStopDistance => dome
-            ? dome.transform.TransformVector(Vector3.right * DomeVisual.DomeRadiusX).magnitude + config.hitRadius
+            ? dome.transform.TransformVector(Vector3.right * dome.HalfWidth).magnitude + config.hitRadius
             : 0f;
 
         internal float GroundEnemyY => dome
             ? Mathf.Max(0f, dome.transform.TransformPoint(DomeVisual.ArcCenter).y)
             : 0f;
 
-        public void DamageFromEnemy(int damage, Vector3 source)
+        public Vector3 DamageFromEnemy(int damage, Vector3 source)
         {
-            if (dome) DamageAtGlass(damage, dome.GlassContact(source));
-            else ApplyDamage(damage);
+            if (!dome)
+            {
+                ApplyDamage(damage);
+                return transform.position;
+            }
+
+            Vector3 contact = dome.GlassContact(source);
+            DamageAtGlass(damage, contact);
+            return contact;
         }
 
         public bool TryTraceHit(Vector3 from, Vector3 to, out Vector3 contact)

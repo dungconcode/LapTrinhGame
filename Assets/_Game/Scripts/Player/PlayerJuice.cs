@@ -29,32 +29,38 @@ namespace Underlab.Player
         private PlayerController player;
         private Drill drill;
         private CameraFollow cam;
-        private SkeletonAnimator skeleton;
-        private SkeletonRenderer skelRenderer;
+        private SpriteRenderer visual;
+        private Animator animator;
+        private Transform visualRoot;
         private Vector2 scale = Vector2.one, scaleVel;
-        private bool wasCrouching;
         private float nextFootDust;
         private bool wasGrounded = true, wasThrusting;
         private float lastFallSpeed;
+        private float fallTime;
+        private ArtDatabase.Entry fallArt;
 
         private void Awake()
         {
             player = GetComponent<PlayerController>();
             drill = GetComponent<Drill>();
             if (Camera.main != null) cam = Camera.main.GetComponent<CameraFollow>();
-            skeleton = player.Skeleton;
-            skelRenderer = skeleton != null ? skeleton.Renderer : GetComponent<SkeletonRenderer>();
+            visual = player.VisualRenderer;
+            animator = GetComponent<Animator>();
+            fallArt = ArtDatabase.Get("char_player_fall");
+            if (visual) visualRoot = visual.transform.parent;
         }
 
         private void OnEnable()
         {
             if (drill != null) drill.OnCellBroken += OnBroken;
             wasGrounded = true;
+            fallTime = 0f;
         }
 
         private void OnDisable()
         {
             if (drill != null) drill.OnCellBroken -= OnBroken;
+            if (visualRoot) ResetVisual();
         }
 
         private void OnBroken(Vector3Int cell, TerrainCell data)
@@ -74,25 +80,31 @@ namespace Underlab.Player
             if (player.IsGrounded && !wasGrounded)
             {
                 float speed = lastFallSpeed;
-                if (speed >= minLandSpeed)
+                bool continuousDownDrill = drill != null && drill.IsHoldingDownDrillPose;
+                if (continuousDownDrill)
                 {
-                    float k = Mathf.Clamp01(speed / 12f);
-                    Kick(new Vector2(landSquash * k, -landSquash * k));
-                    ArtFx.Spawn("fx_block_break", transform.position + Vector3.up * 0.05f, 9, 0.45f + 0.3f * k);
-                    Fx.LandDust(transform.position + Vector3.up * 0.05f, k);
+                    // Đang đào thẳng xuống qua ô kế tiếp: chỉ nhún nhẹ thay vì bật hiệu ứng rơi mạnh.
+                    Kick(new Vector2(0.06f, -0.06f));
                 }
-                Landed?.Invoke(speed);
+                else
+                {
+                    if (speed >= minLandSpeed)
+                    {
+                        float k = Mathf.Clamp01(speed / 12f);
+                        Kick(new Vector2(landSquash * k, -landSquash * k));
+                        ArtFx.Spawn("fx_block_break", transform.position + Vector3.up * 0.05f, 9, 0.45f + 0.3f * k);
+                        Fx.LandDust(transform.position + Vector3.up * 0.05f, k);
+                    }
+                    Landed?.Invoke(speed);
+                }
                 lastFallSpeed = 0f;
             }
-            wasGrounded = player.IsGrounded;
 
             // Bắt đầu bay: nhún khi lấy đà, kéo dãn khi lửa bắt đầu đẩy
-            if (player.IsCrouching && !wasCrouching) Kick(new Vector2(0.12f, -0.2f));
-            wasCrouching = player.IsCrouching;
             if (player.ThrustActive && !wasThrusting)
             {
                 Kick(new Vector2(-0.14f, 0.2f));
-                if (player.IsGrounded) Fx.JetBurst(transform.position + Vector3.up * 0.05f);
+                if (wasGrounded || player.Body.linearVelocity.y > 0f) Fx.JetBurst(transform.position + Vector3.up * 0.05f);
             }
             // Bụi chân khi chạy nhanh trên đất
             if (player.IsGrounded && Mathf.Abs(player.Body.linearVelocity.x) > 2.5f && Time.time >= nextFootDust)
@@ -100,6 +112,7 @@ namespace Underlab.Player
                 nextFootDust = Time.time + 0.16f;
                 Fx.FootDust(transform.position + Vector3.up * 0.04f, player.Facing);
             }
+            wasGrounded = player.IsGrounded;
             wasThrusting = player.ThrustActive;
 
             // Lò xo đưa scale về (1,1)
@@ -110,17 +123,79 @@ namespace Underlab.Player
 
         private void LateUpdate()
         {
-            if (skeleton == null) skeleton = player.Skeleton;
-            if (skeleton == null && skelRenderer == null) skelRenderer = GetComponent<SkeletonRenderer>();
-            if (skeleton == null && skelRenderer == null) return;
-
-            Vector3 jitter = Vector3.zero;
+            if (!visualRoot) return;
+            ResetVisual();
+            UpdateFallPose();
+            if (drill != null && drill.IsDrilling && TryAlignUpwardDrill()) return;
+            visualRoot.localScale = new Vector3(player.Facing * scale.x, scale.y, 1f);
             if (drill != null && drill.IsDrilling)
-                jitter = (Vector3)(UnityEngine.Random.insideUnitCircle * drillJitter);
+            {
+                visualRoot.localPosition = (Vector3)(UnityEngine.Random.insideUnitCircle * drillJitter);
+                // Lùi hình sau khi đã áp dụng rung để mũi khoan không xuyên qua mặt tile.
+                float retreat = drill.HorizontalVisualRetreat();
+                visualRoot.position += Vector3.right * retreat;
+            }
+            if (player.IsFlying && visual.sprite)
+                visualRoot.position -= Vector3.up * player.FlightCeilingOverlap(visual.bounds.max.y);
+        }
 
-            // Scale quanh chân (gốc rig ở y=0) áp lên cả Rig 3/4 lẫn Rig 1/2
-            if (skeleton != null) skeleton.SetRootScaleAndOffset(scale, jitter);
-            else skelRenderer.SetRootScaleAndOffset(scale, jitter);
+        private void UpdateFallPose()
+        {
+            // Jump bao g?m c? hai chi?u; ch? thay h?nh ? nh?nh r?i t? do.
+            if (!player.isActiveAndEnabled || player.IsGrounded || player.IsFlying || player.Body.linearVelocity.y >= 0f ||
+                !animator.GetCurrentAnimatorStateInfo(0).IsName("Jump") || fallArt?.frames == null || fallArt.frames.Length == 0)
+            {
+                fallTime = 0f;
+                return;
+            }
+
+            int frame = Mathf.FloorToInt(fallTime * fallArt.fps) % fallArt.frames.Length;
+            visual.sprite = fallArt.frames[frame];
+            // B? fall d?ng pivot ? ch?n v? ?? ???c import theo k?ch th??c th? gi?i.
+            visual.transform.localPosition = Vector3.zero;
+            visual.transform.localScale = Vector3.one;
+            fallTime += Time.deltaTime;
+        }
+
+        private void ResetVisual()
+        {
+            visualRoot.localPosition = Vector3.zero;
+            visualRoot.localScale = new Vector3(player.Facing, 1f, 1f);
+        }
+
+        private bool TryAlignUpwardDrill()
+        {
+            if (!visual.sprite || !drill.TryGetCeilingFace(out var bottomLeft, out float right)) return false;
+            if (!animator.GetCurrentAnimatorStateInfo(0).IsName("DrillUp")) return false;
+
+            var bounds = visual.sprite.bounds;
+            // Đầu mũi khoan ở gần 42% chiều rộng của frame DrillUp.
+            float x = Mathf.Lerp(bounds.min.x, bounds.max.x, .42f);
+            var tip = visual.transform.TransformPoint(new Vector3(visual.flipX ? -x : x, bounds.max.y));
+            float feet = visual.transform.TransformPoint(new Vector3(0f, bounds.min.y + bounds.size.y * .08f)).y;
+            var offset = CeilingOffset(tip, feet, bottomLeft, right, out float fit);
+            visualRoot.localScale = new Vector3(player.Facing, fit, 1f);
+            visualRoot.localPosition = offset;
+            return true;
+        }
+
+        internal Vector3 AlignBakedVisualPoint(Vector3 localPoint) => visualRoot
+            ? visualRoot.localPosition + Vector3.Scale(localPoint, visualRoot.localScale) : localPoint;
+
+        private Vector3 CeilingOffset(Vector3 tip, float feet, Vector3 bottomLeft, float right, out float fit)
+        {
+            // Hầm cao một ô có thể thấp hơn pose khoan; thu chiều cao hiển thị vừa đủ để chân không xuyên sàn.
+            float height = tip.y - feet;
+            float floor = drill.FindFloorBelow(height);
+            fit = height > 0f ? Mathf.Clamp((bottomLeft.y - floor) / height, 0.01f, 1f) : 1f;
+
+            const float edgeInset = 1f / 128f;
+            var contact = new Vector3(Mathf.Clamp(tip.x, bottomLeft.x + edgeInset, right - edgeInset),
+                bottomLeft.y, tip.z);
+            var scaledTip = transform.InverseTransformPoint(tip);
+            scaledTip.y *= fit;
+            drill.CeilingContact = contact;
+            return transform.InverseTransformPoint(contact) - scaledTip;
         }
 
         /// <summary>Đẩy scale lệch đi rồi lò xo tự kéo về (x dương = béo ra, y âm = lùn xuống).</summary>

@@ -1,15 +1,15 @@
 {"skeleton":{"images":""},
 "bones":[{"name":"root"}],
 "slots":[
-	{"name":"nong_cannon","bone":"root","attachment":"nong_cannon"},
-	{"name":"chan_cannon","bone":"root","attachment":"chan_cannon"},
-	{"name":"base","bone":"root","attachment":"base"}
+	{"name":"base_interior","bone":"root","attachment":"base_interior"},
+	{"name":"base_glass_overlay copy 2","bone":"root","attachment":"base_glass_overlay copy 2"},
+	{"name":"vien kinh","bone":"root","attachment":"vien kinh"}
 ],
 "skins":{
 	"default":{
-		"base":{"base":{"x":837,"y":157.5,"width":250,"height":185}},
-		"chan_cannon":{"chan_cannon":{"x":837,"y":251,"width":36,"height":26}},
-		"nong_cannon":{"nong_cannon":{"x":837.5,"y":277,"width":19,"height":42}}
+		"vien kinh":{"vien kinh":{"x":837.5,"y":205,"width":243,"height":92}},
+		"base_glass_overlay copy 2":{"base_glass_overlay copy 2":{"x":837,"y":210,"width":228,"height":82}},
+		"base_interior":{"base_interior":{"x":837,"y":158,"width":248,"height":184}}
 	}
 },
 "animations":{"animation":{}}

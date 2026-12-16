@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <defs><radialGradient id="icon_ammo_fire_gl"><stop offset="0%" stop-color="#ff7f24" stop-opacity="0.55"/><stop offset="100%" stop-color="#ff7f24" stop-opacity="0"/></radialGradient>
+        <linearGradient id="icon_ammo_fire_cs" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#d4b185"/><stop offset="48%" stop-color="#8c6848"/><stop offset="100%" stop-color="#473324"/>
+        </linearGradient>
+        <linearGradient id="icon_ammo_fire_tp" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff09c"/><stop offset="50%" stop-color="#ff7f24"/><stop offset="100%" stop-color="#9e2514"/>
+        </linearGradient></defs>
+  
+          <circle cx="56" cy="48" r="38" fill="url(#icon_ammo_fire_gl)"/>
+          <g transform="rotate(-24 48 48)">
+            <rect x="10" y="30" width="10" height="36" rx="3" fill="#5e4736" stroke="#0a0e18" stroke-width="3.5"/>
+            <rect x="18" y="33" width="30" height="30" rx="3" fill="url(#icon_ammo_fire_cs)" stroke="#0a0e18" stroke-width="3.5"/>
+            <rect x="23" y="37" width="20" height="6" rx="2" fill="#ffe6bf" fill-opacity="0.45"/>
+            <line x1="28" y1="35" x2="28" y2="61" stroke="#362418" stroke-width="2.5"/>
+            <path d="M48,33 H62 C76,33 84,41 88,48 C84,55 76,63 62,63 H48 Z" fill="url(#icon_ammo_fire_tp)" stroke="#0a0e18" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M51,37 H62 C71,37 77,41 81,46 H51 Z" fill="#ffffff" fill-opacity="0.45"/>
+            <rect x="46" y="32" width="5" height="32" fill="#2b3a56" stroke="#0a0e18" stroke-width="2"/>
+            <path d="M56,48 Q64,40 74,48 Q64,56 56,48Z" fill="#fff7c4"/>
+          </g>
+        
+</svg>

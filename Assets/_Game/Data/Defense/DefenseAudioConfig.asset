@@ -16,9 +16,11 @@ MonoBehaviour:
   explosion: {fileID: 0}
   warning: {fileID: 0}
   miningMusic: {fileID: 0}
-  defenseMusic: {fileID: 0}
+  defenseMusic: {fileID: 8300000, guid: 3aaaa5ae93d12f844a6ca488e41f571c, type: 3}
   effectsVolume: 0.2
-  musicVolume: 0.08
+  musicVolume: 0.13
+  playMiningMusic: 0
+  defenseMusicStartSeconds: 12
   shotFrequency: 180
   explosionFrequency: 60
   warningFrequency: 660

@@ -29,6 +29,7 @@ namespace Underlab.Mining
         public bool HasStation => station != null;
 
         private InputAction interact;
+        private TerrainGenerator terrain;
         private GameObject station;
         private SpriteRenderer shaft;
         private TextMesh hint;
@@ -36,6 +37,7 @@ namespace Underlab.Mining
         private void Awake()
         {
             interact = InputSystem.actions?.FindAction("Player/Interact");
+            terrain = FindFirstObjectByType<TerrainGenerator>();
         }
 
         private void OnEnable()
@@ -89,7 +91,17 @@ namespace Underlab.Mining
 
         private void PlaceStation(Vector3 feet)
         {
-            var pos = new Vector3(Mathf.Floor(feet.x) + 0.5f, Mathf.Round(feet.y), 0f);
+            Vector3 pos;
+            if (terrain && terrain.Tilemap)
+            {
+                var cell = terrain.WorldToCell(feet + Vector3.up * 0.1f);
+                var bottomLeft = terrain.Tilemap.CellToWorld(cell);
+                pos = new Vector3(bottomLeft.x + 0.5f, bottomLeft.y, 0f);
+            }
+            else
+            {
+                pos = new Vector3(Mathf.Floor(feet.x) + 0.5f, Mathf.Round(feet.y), 0f);
+            }
             if (station == null)
             {
                 station = new GameObject("LiftStation");

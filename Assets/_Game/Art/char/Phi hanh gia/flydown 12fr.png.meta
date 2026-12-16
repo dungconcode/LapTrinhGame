@@ -1,0 +1,429 @@
+fileFormatVersion: 2
+guid: 273ca25edfb76304a8615c03722ef2cc
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2081641310629019886
+    second: flydown 12fr_0
+  - first:
+      213: 5968446975274331154
+    second: flydown 12fr_1
+  - first:
+      213: 2102129361064008049
+    second: flydown 12fr_2
+  - first:
+      213: 2316032605456583742
+    second: flydown 12fr_3
+  - first:
+      213: -4185905224005695319
+    second: flydown 12fr_4
+  - first:
+      213: -5725573425969969204
+    second: flydown 12fr_5
+  - first:
+      213: -8699715859664250201
+    second: flydown 12fr_6
+  - first:
+      213: -5261289002583002035
+    second: flydown 12fr_7
+  - first:
+      213: -1205343461900930256
+    second: flydown 12fr_8
+  - first:
+      213: -4793023317286112461
+    second: flydown 12fr_9
+  - first:
+      213: 3005270054370867748
+    second: flydown 12fr_10
+  - first:
+      213: -6889989007965766672
+    second: flydown 12fr_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: flydown 12fr_0
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 0
+        width: 194
+        height: 274
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee042d53eb973ec10800000000000000
+      internalID: 2081641310629019886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flydown 12fr_1
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 1
+        width: 194
+        height: 274
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21c2bfdd6ee24d250800000000000000
+      internalID: 5968446975274331154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flydown 12fr_2
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 4
+        width: 194
+        height: 272
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 179932e24834c2d10800000000000000
+      internalID: 2102129361064008049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flydown 12fr_3
+      rect:
+        serializedVersion: 2
+        x: 748
+        y: 8
+        width: 195
+        height: 269
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3c46704263342020800000000000000
+      internalID: 2316032605456583742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flydown 12fr_4
+      rect:
+        serializedVersion: 2
+        x: 991
+        y: 12
+        width: 196
+        height: 267
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a840bb606da8e5c0800000000000000
+      internalID: -4185905224005695319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flydown 12fr_5
+      rect:
+        serializedVersion: 2
+        x: 1234
+        y: 16
+        width: 196
+        height: 264
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc7c4a1fd4daa80b0800000000000000
+      internalID: -5725573425969969204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flydown 12fr_6
+      rect:
+        serializedVersion: 2
+        x: 1477
+        y: 18
+        width: 196
+        height: 263
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7aa51e9c486644780800000000000000
+      internalID: -8699715859664250201
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flydown 12fr_7
+      rect:
+        serializedVersion: 2
+        x: 1716
+        y: 16
+        width: 196
+        height: 264
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d44fe5417852cf6b0800000000000000
+      internalID: -5261289002583002035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flydown 12fr_8
+      rect:
+        serializedVersion: 2
+        x: 1955
+        y: 12
+        width: 196
+        height: 267
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0333e01f182c54fe0800000000000000
+      internalID: -1205343461900930256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flydown 12fr_9
+      rect:
+        serializedVersion: 2
+        x: 2194
+        y: 8
+        width: 195
+        height: 269
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3333ffcffa2cb7db0800000000000000
+      internalID: -4793023317286112461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flydown 12fr_10
+      rect:
+        serializedVersion: 2
+        x: 2433
+        y: 4
+        width: 194
+        height: 272
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42af4ec113dd4b920800000000000000
+      internalID: 3005270054370867748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flydown 12fr_11
+      rect:
+        serializedVersion: 2
+        x: 2672
+        y: 1
+        width: 194
+        height: 274
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fbbad18087d160a0800000000000000
+      internalID: -6889989007965766672
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      flydown 12fr_0: 2081641310629019886
+      flydown 12fr_1: 5968446975274331154
+      flydown 12fr_10: 3005270054370867748
+      flydown 12fr_11: -6889989007965766672
+      flydown 12fr_2: 2102129361064008049
+      flydown 12fr_3: 2316032605456583742
+      flydown 12fr_4: -4185905224005695319
+      flydown 12fr_5: -5725573425969969204
+      flydown 12fr_6: -8699715859664250201
+      flydown 12fr_7: -5261289002583002035
+      flydown 12fr_8: -1205343461900930256
+      flydown 12fr_9: -4793023317286112461
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

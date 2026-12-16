@@ -12,6 +12,7 @@ namespace Underlab.Game
         public int version;
         public string scene;
         public int width, depth, seed;
+        public float terrainSurfaceY;
         public Cell[] terrain;
         public Drop[] drops;
         public Vector2 playerPosition, playerVelocity;

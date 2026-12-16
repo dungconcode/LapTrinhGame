@@ -7,9 +7,9 @@ using UnityEngine;
 namespace Underlab.Lab
 {
     /// <summary>
-    /// Quản lý toàn bộ phản hồi hình ảnh phòng Lab (bình phản ứng, màu dung dịch,
-    /// animation phản ứng theo loại đạn, máy gia nhiệt/làm mát, khói quá nhiệt, VFX thành công/thất bại).
-    /// KHÔNG chứa bất kỳ logic công thức, nhiệt độ hay tiêu hao tài nguyên nào.
+    /// Quản lý phản hồi hình ảnh Trạm trộn qua ArtDatabase (bộ vẽ tay Dome Keeper).
+    /// Ánh xạ tự động các key trong ChemistryLabRecipes.asset sang art id mới (icon_*, lab_*).
+    /// KHÔNG chứa logic công thức, nhiệt độ hay trừ tài nguyên.
     /// </summary>
     public class ChemistryLabVisualController : MonoBehaviour
     {
@@ -31,6 +31,49 @@ namespace Underlab.Lab
         [SerializeField] private NamedSprite[] singleSprites = Array.Empty<NamedSprite>();
         [SerializeField] private NamedAnim[] animations = Array.Empty<NamedAnim>();
 
+        private static readonly Dictionary<string, string> SpriteAliases = new(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Ammo_Normal", "icon_ammo_normal" },
+            { "Ammo_Acid", "icon_ammo_acid" },
+            { "Ammo_Fire", "icon_ammo_fire" },
+            { "Ammo_Ice", "icon_ammo_ice" },
+            { "Resource_Sulfur", "icon_ore_sulfur" },
+            { "Resource_Magnesium", "icon_ore_mg" },
+            { "Resource_KCl", "icon_ore_kcl" },
+            { "Resource_Water", "Icon_Water" },
+            { "Resource_Oxygen", "icon_oxygen" },
+            { "Resource_Catalyst", "lab_catalyst_crystal" },
+            { "Container_Sulfur", "lab_jar_sulfur" },
+            { "Container_Magnesium", "lab_jar_mg" },
+            { "Container_KCl", "lab_jar_kcl" },
+            { "Container_Oxygen", "lab_jar_oxygen" },
+            { "Container_Water", "lab_jar_water" },
+            { "Container_Catalyst", "lab_jar_catalyst" },
+            { "Product_SO2", "lab_prod_so2" },
+            { "Product_SO3", "lab_prod_so3" },
+            { "Product_H2SO4", "lab_prod_h2so4" },
+            { "Product_MgO", "lab_prod_mgo" },
+            { "Product_Heat", "lab_prod_heat" },
+            { "Product_ColdSolution", "lab_prod_cold" },
+            { "ColdBar_Gradient", "lab_cold_gradient" },
+        };
+
+        private static readonly Dictionary<string, string> AnimAliases = new(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Anim_Acid_Bubbling", "lab_anim_acid_bubbling_6f" },
+            { "Anim_Acid_Vapor", "lab_anim_acid_vapor_6f" },
+            { "Anim_Fire_Reaction", "lab_anim_fire_reaction_6f" },
+            { "Anim_Fire_Sparks", "lab_anim_fire_sparks_4f" },
+            { "Anim_Ice_Reaction", "lab_anim_ice_reaction_6f" },
+            { "Anim_Ice_Frost", "lab_anim_ice_frost_4f" },
+            { "Anim_Overheat_Smoke", "lab_anim_overheat_smoke_6f" },
+            { "Anim_Catalyst_Glow", "lab_anim_catalyst_glow_4f" },
+            { "Anim_Heater_Glow", "lab_anim_heater_glow_4f" },
+            { "Anim_Cooler_Fan", "lab_anim_cooler_fan_4f" },
+            { "Anim_Reaction_Success", "lab_anim_success_6f" },
+            { "Anim_Reaction_Failed", "lab_anim_failed_6f" },
+        };
+
         private Dictionary<string, Sprite> spriteMap;
         private Dictionary<string, Sprite[]> animMap;
 
@@ -49,10 +92,7 @@ namespace Underlab.Lab
                 foreach (var entry in animations)
                 {
                     if (!string.IsNullOrEmpty(entry.key) && entry.frames != null && entry.frames.Length > 0)
-                    {
-                        var imported = ArtDatabase.Get(entry.key + "_6f") ?? ArtDatabase.Get(entry.key + "_4f");
-                        animMap[entry.key] = imported?.frames?.Length > 0 ? imported.frames : entry.frames;
-                    }
+                        animMap[entry.key] = entry.frames;
                 }
             }
         }
@@ -61,13 +101,28 @@ namespace Underlab.Lab
         {
             EnsureMaps();
             if (string.IsNullOrEmpty(key)) return null;
-            return spriteMap.TryGetValue(key, out var spr) ? spr : ArtDatabase.GetSprite(key);
+            // Ưu tiên bộ hình vẽ tay mới qua ArtDatabase
+            if (SpriteAliases.TryGetValue(key, out var mapped))
+            {
+                var s = ArtDatabase.GetSprite(mapped);
+                if (s != null) return s;
+            }
+            var direct = ArtDatabase.GetSprite(key);
+            if (direct != null) return direct;
+            return spriteMap.TryGetValue(key, out var spr) ? spr : null;
         }
 
         public Sprite[] GetAnim(string key)
         {
             EnsureMaps();
             if (string.IsNullOrEmpty(key)) return null;
+            if (AnimAliases.TryGetValue(key, out var mapped))
+            {
+                var entry = ArtDatabase.Get(mapped);
+                if (entry?.frames?.Length > 0) return entry.frames;
+            }
+            var direct = ArtDatabase.Get(key);
+            if (direct?.frames?.Length > 0) return direct.frames;
             return animMap.TryGetValue(key, out var fr) ? fr : null;
         }
 
@@ -80,7 +135,7 @@ namespace Underlab.Lab
             animMap = null;
         }
 
-        /// <summary>Đồng bộ toàn bộ hình ảnh bình phản ứng theo trạng thái từ Backend.</summary>
+        /// <summary>Đồng bộ toàn bộ hình ảnh bình phản ứng tách lớp theo trạng thái từ Backend.</summary>
         public void ApplyVisualState(
             ReactionState state,
             ChemistryLabRecipeConfig.AmmoRecipeData recipe,
@@ -92,21 +147,14 @@ namespace Underlab.Lab
             if (!reactorVisual || recipe == null) return;
 
             bool isReacting = state == ReactionState.Reacting || state == ReactionState.TemperatureWarning;
-            bool isIce = recipe.ammoType == AmmoType.Ice;
-            Sprite equipment = recipe.ammoType switch
-            {
-                AmmoType.Fire => GetSprite("Equipment_Burner"),
-                AmmoType.Ice => (isReacting ? GetSprite("Product_KClSolution") : null) ??
-                    GetSprite("Equipment_Beaker_Empty"),
-                _ => null
-            };
-            reactorVisual.SetEquipment(equipment);
-            float fill = !recipe.craftable ? 0.28f : isReacting ? 0.90f : hasIngredients ? 0.72f : 0.30f;
+            // Giữ nguyên bình phản ứng kính tách lớp cho mọi loại đạn; đổi màu dung dịch & VFX theo loại đạn
+            reactorVisual.SetEquipment(null);
+            float fill = !recipe.craftable ? 0.28f : isReacting ? 0.92f : hasIngredients ? 0.74f : 0.34f;
             reactorVisual.SetLiquid(recipe.liquidColor, fill);
 
             reactorVisual.SetHeaterActive(heaterPulsed || (isReacting && tempState == ReactionTempState.Overheat), GetAnim("Anim_Heater_Glow"));
             reactorVisual.SetCoolerActive(coolerPulsed || (isReacting && tempState == ReactionTempState.Low),
-                GetAnim("Anim_Cooler_Fan"), isIce ? GetSprite("Equipment_Cooler") : null);
+                GetAnim("Anim_Cooler_Fan"), null);
 
             if (isReacting)
             {

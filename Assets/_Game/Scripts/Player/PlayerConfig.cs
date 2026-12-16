@@ -1,27 +1,30 @@
-using UnityEngine;
-using Underlab.Art;
+﻿using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Underlab.Player
 {
     [CreateAssetMenu(menuName = "Underlab/Player/Player Config", fileName = "PlayerConfig")]
     public class PlayerConfig : ScriptableObject
     {
-        [Header("Di chuyển ngang")]
-        [Tooltip("ô/giây")] public float moveSpeed = 5f;
-        [Tooltip("Tăng tốc trên mặt đất")] public float groundAccel = 60f;
-        [Tooltip("Tăng tốc khi đang bay/rơi")] public float airAccel = 30f;
-
-        [Header("Jetpack (giữ Space / nút nhảy để bay lên)")]
-        public float thrustAccel = 35f;
-        public float maxRiseSpeed = 5f;
+        [Header("Đi bộ và nhảy")]
+        [FormerlySerializedAs("moveSpeed"), Min(0f)] public float walkSpeed = 5f;
+        [Min(0f)] public float jumpForce = 9f;
+        [Tooltip("Phần vận tốc nhảy giữ lại khi túi đầy. Chỉ áp dụng cho nhảy, tách khỏi lực jetpack.")]
+        [Range(0f, 1f)] public float fullLoadJumpMultiplier = 0.92f;
+        public float groundAccel = 60f;
+        public float airAccel = 30f;
         public float maxFallSpeed = 14f;
         public float gravityScale = 2.5f;
 
-        [Header("Va chạm")]
-        [Tooltip("Khoảng kiểm tra chạm đất")] public float groundCheckDistance = 0.06f;
+        [Header("Bay")]
+        [Min(0f)] public float doubleTapWindow = 0.3f;
+        [Min(0f)] public float flyLockDuration = 0.15f;
+        [FormerlySerializedAs("maxRiseSpeed"), Min(0f)] public float flySpeed = 5f;
+        public float thrustAccel = 35f;
 
-        [Header("Rig xương (Spine runtime)")]
-        [Tooltip("Cấu hình rig 3/4, thời gian trộn tư thế và biên độ lò xo procedural")]
-        public SkeletonConfig skeletonConfig;
+        [Header("Chạm đất")]
+        [Tooltip("Khoảng dò xuống từ đáy capsule."), FormerlySerializedAs("groundCheckDistance"), Min(0f)]
+        public float groundCheckRadius = 0.06f;
+        public LayerMask groundLayer = ~0;
     }
 }

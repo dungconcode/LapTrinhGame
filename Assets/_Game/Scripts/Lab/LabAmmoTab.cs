@@ -8,8 +8,8 @@ using Underlab.Core;
 namespace Underlab.Lab
 {
     /// <summary>
-    /// Tab chọn loại đạn bên trái giao diện Lab (LabAmmoTab.prefab).
-    /// Hỗ trợ Normal / Selected (viền vàng) / Hover / Disabled.
+    /// Tab chọn loại đạn bên trái giao diện Trạm trộn (LabAmmoTab.prefab).
+    /// Tab đang chọn sáng rõ (ui_button_hover + nhấn viền cyan/vàng).
     /// </summary>
     public class LabAmmoTab : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
@@ -74,14 +74,21 @@ namespace Underlab.Lab
         private void RefreshVisual()
         {
             if (!background) return;
-            if (!interactable && disabledSprite) background.sprite = disabledSprite;
-            else if (selected && selectedSprite) background.sprite = selectedSprite;
+            // Giữ tab đang chọn luôn sáng nổi bật kể cả khi khóa tương tác lúc đang phản ứng
+            if (selected && selectedSprite) background.sprite = selectedSprite;
+            else if (!interactable && disabledSprite) background.sprite = disabledSprite;
             else if (hovered && hoverSprite) background.sprite = hoverSprite;
             else if (normalSprite) background.sprite = normalSprite;
 
+            background.color = selected ? Color.white
+                : !interactable ? new Color(0.65f, 0.68f, 0.75f, 0.85f)
+                : hovered ? new Color(0.95f, 0.98f, 1f, 1f)
+                : new Color(0.84f, 0.88f, 0.95f, 0.92f);
+
             if (labelText)
-                labelText.color = !interactable ? new Color(0.55f, 0.58f, 0.65f) :
-                                  selected ? new Color(1f, 0.92f, 0.52f) : Color.white;
+                labelText.color = selected ? new Color32(184, 252, 255, 255)
+                    : !interactable ? new Color32(138, 148, 168, 255)
+                    : new Color32(240, 237, 230, 255);
         }
     }
 }

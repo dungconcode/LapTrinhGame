@@ -19,9 +19,9 @@ MonoBehaviour:
   entranceCenterX: 0
   entranceChamberWidth: 4
   entranceChamberDepth: 2
-  entranceShaftWidth: 2
+  entranceShaftWidth: 1
   entranceShaftDepth: 1
-  entranceHatchWidth: 1.4
+  entranceHatchWidth: 1.2
   entranceFloorThickness: 0.125
   entranceTopFloorY: 0.62
   layer2Depth: 30
@@ -44,6 +44,16 @@ MonoBehaviour:
   layer2Tile: {fileID: 11400000, guid: 5bc5f38ede8e3a64992465162c41e607, type: 2}
   layer3Tile: {fileID: 11400000, guid: ef6d93b9e6e85314092eafa8871a240a, type: 2}
   bedrockTile: {fileID: 11400000, guid: 63289f32728816e4096bb1f5c6b82cd5, type: 2}
+  unbreakableRockTiles:
+  - {fileID: 11400000, guid: fa8a9c80d7b674745962c51708ce6810, type: 2}
+  - {fileID: 11400000, guid: 93e936db131e68f4c940a05c27b36cfc, type: 2}
+  - {fileID: 11400000, guid: b54553d68d8f4b24f83b7a01840134d9, type: 2}
+  - {fileID: 11400000, guid: b6a1aedd048d3784e84e3f73ea91ec40, type: 2}
+  - {fileID: 11400000, guid: a7703cce23af19f47b25253f6a6ad343, type: 2}
+  - {fileID: 11400000, guid: c017fd341daefbf4c9b89d742967eb10, type: 2}
+  - {fileID: 11400000, guid: 67bc524ca481ab6489ba3661004b2600, type: 2}
+  - {fileID: 11400000, guid: 258f40a3e80c6ac4c8d88c208b58525a, type: 2}
+  - {fileID: 11400000, guid: dd7626ae3d0d8a64f920c0974a0e9cfe, type: 2}
   hardRockTiles:
   - {fileID: 11400000, guid: 1055779b7e404694795279e0a0abfa89, type: 2}
   - {fileID: 11400000, guid: 1a09a5774886575418767085d403a368, type: 2}
@@ -53,7 +63,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b71afc870b680f44aaba7f89d8d4e2a4, type: 2}
   - {fileID: 11400000, guid: dad465cc062c51c4f9c3621fb59df5aa, type: 2}
   caveEdges:
-  - {fileID: 11400000, guid: 4a6e1ef7b72578c40b7a9af03ed37b57, type: 2}
+  - {fileID: 11400000, guid: a5ed73c7295ea1b4f9f6b25b7122ba23, type: 2}
   - {fileID: 11400000, guid: 56c19b81af6605744ba264f16a70b664, type: 2}
   - {fileID: 11400000, guid: c242b4e1dd20d344bbcf028561e3b285, type: 2}
   - {fileID: 11400000, guid: 07a7f5d6c9ff79a468d36c0a33aff7bc, type: 2}
@@ -82,7 +92,7 @@ MonoBehaviour:
   - type: 0
     tile: {fileID: 11400000, guid: 1489252392d664d499fbc586b4401fbd, type: 2}
     tileVariants: []
-    overlayTile: {fileID: 11400000, guid: b0661ee34d19417408884127300ba8b2, type: 2}
+    overlayTile: {fileID: 11400000, guid: e7bbc934eedc4964db9f87e38346946c, type: 2}
     minDepth: 2
     maxDepth: 999
     veinChance: 0.03
@@ -104,7 +114,7 @@ MonoBehaviour:
   - type: 2
     tile: {fileID: 11400000, guid: bd346d08b9812614186ad3d4cabcf24e, type: 2}
     tileVariants: []
-    overlayTile: {fileID: 11400000, guid: e7bbc934eedc4964db9f87e38346946c, type: 2}
+    overlayTile: {fileID: 11400000, guid: b0661ee34d19417408884127300ba8b2, type: 2}
     minDepth: 30
     maxDepth: 999
     veinChance: 0.012

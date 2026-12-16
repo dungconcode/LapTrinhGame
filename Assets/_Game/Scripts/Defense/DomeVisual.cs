@@ -6,7 +6,6 @@ namespace Underlab.Defense
 {
     /// <summary>Base hai tầng; kính và các vết nứt theo điểm va chạm có SpriteMask cắt gọn trong mái vòm.</summary>
     [DefaultExecutionOrder(-150)]
-    [RequireComponent(typeof(SpriteRenderer))]
     public class DomeVisual : MonoBehaviour
     {
         public SpriteRenderer GlassDomeLayer { get; private set; }
@@ -17,10 +16,9 @@ namespace Underlab.Defense
         public const float DomeRadiusY = 1.83f;
         public static readonly Vector2 ArcCenter = new Vector2(0f, .15f + DomeOffsetY);
 
-        private const int MaxImpactCracks = 16;
+        public const int MaxImpactCracks = 16;
         private const float MergeRadius = 0.55f;
-        private const int GlassSortingOrder = 9;
-        internal const int CrackSortingOrder = 10;
+        public const int CrackSortingOrder = 14;
 
         private sealed class ImpactCrack
         {
@@ -30,10 +28,13 @@ namespace Underlab.Defense
             public float flashTimer;
         }
 
-        private SpriteRenderer frame, interior, underground;
+        private SpriteRenderer frame, glassRim;
         private SpriteMask glassMask;
-        private Transform impactCrackRoot;
+        private DomePlayerOcclusion playerOcclusion;
+        private SpriteRenderer[] crackSlots;
         private Vector2[] glassOutline;
+        private Vector2 glassCenter;
+        internal float HalfWidth { get; private set; }
         private readonly List<ImpactCrack> impactCracks = new List<ImpactCrack>();
         private Color crackBaseTint = Color.white;
         private int lastKnownHp = -1;
@@ -53,54 +54,30 @@ namespace Underlab.Defense
             }
         }
 
-        public void Initialize()
+        private void Initialize()
         {
-            // Renderer cũ vẫn phục vụ prefab cũ; base mới dùng sprite tổng hợp "base" trên DomeFrame.
-            GetComponent<SpriteRenderer>().enabled = false;
-            var oldShaft = transform.Find("MainShaft");
-            if (oldShaft && oldShaft.TryGetComponent<SpriteRenderer>(out var shaftSr)) shaftSr.enabled = false;
-            underground = Layer("UndergroundChamber", "bld_dome_underground", Vector3.zero, 4);
-            frame = Layer("DomeFrame", "base", new Vector3(0f, DomeOffsetY, 0f), 6);
-            interior = Layer("DomeInterior", "bld_dome_interior", Vector3.zero, 7);
-            GlassDomeLayer = Layer("GlassDomeLayer", "bld_dome_glass", Vector3.zero, GlassSortingOrder);
-            CrackOverlay = Layer("GlassCrackOverlay", "bld_dome_cracks", new Vector3(0f, -.1f + DomeOffsetY, 0f), CrackSortingOrder);
-            GlassDomeLayer.sortingOrder = GlassSortingOrder;
-            CrackOverlay.sortingOrder = CrackSortingOrder;
-            if (CrackOverlay.transform.localScale == Vector3.one)
-                CrackOverlay.transform.localScale = new Vector3(1.18f, .92f, 1f);
-
-            // Tắt các layer tách cũ vì art "base" mới đã gộp toàn bộ mái vòm + khoang ngầm.
-            bool useUnifiedBase = ArtDatabase.Get("base") != null;
-            if (useUnifiedBase)
-            {
-                if (underground) underground.enabled = false;
-                if (interior) interior.enabled = false;
-                if (GlassDomeLayer) GlassDomeLayer.enabled = false;
-            }
-            CrackOverlay.enabled = false;
-            EnsureGlassMask();
-            BuildGlassCollision();
-        }
-
-        private void EnsureGlassMask()
-        {
-            var maskSprite = ArtDatabase.GetSprite("dome_glass_mask");
-            if (!maskSprite || !frame) return;
-            glassMask = frame.GetComponent<SpriteMask>();
-            if (!glassMask) glassMask = frame.gameObject.AddComponent<SpriteMask>();
-            glassMask.sprite = maskSprite;
-            glassMask.isCustomRangeActive = true;
-            glassMask.frontSortingLayerID = frame.sortingLayerID;
-            glassMask.backSortingLayerID = frame.sortingLayerID;
-            glassMask.frontSortingOrder = CrackSortingOrder;
-            glassMask.backSortingOrder = CrackSortingOrder - 1;
+            frame = transform.Find("DomeFrame").GetComponent<SpriteRenderer>();
+            GlassDomeLayer = transform.Find("DomeFrontGlass").GetComponent<SpriteRenderer>();
+            glassRim = transform.Find("DomeGlassRim").GetComponent<SpriteRenderer>();
+            CrackOverlay = transform.Find("GlassCrackOverlay").GetComponent<SpriteRenderer>();
+            glassMask = transform.Find("DomeMask").GetComponent<SpriteMask>();
+            crackSlots = transform.Find("ImpactCracks").GetComponentsInChildren<SpriteRenderer>(true);
+            playerOcclusion = GetComponent<DomePlayerOcclusion>();
+            playerOcclusion.Initialize(glassMask);
+            var shell = GlassDomeLayer.GetComponent<EdgeCollider2D>();
+            glassOutline = System.Array.ConvertAll(shell.points, point => (Vector2)transform.InverseTransformPoint(
+                shell.transform.TransformPoint(point + shell.offset)));
+            float right = glassOutline[0].x;
+            float left = glassOutline[glassOutline.Length - 1].x;
+            HalfWidth = (right - left) * .5f;
+            glassCenter = new Vector2((right + left) * .5f, 0f);
         }
 
         public Vector3 RandomGlassPoint()
         {
-            float angle = Random.Range(20f, 160f) * Mathf.Deg2Rad;
-            Vector2 local = ArcCenter + new Vector2(DomeRadiusX * Mathf.Cos(angle), DomeRadiusY * Mathf.Sin(angle));
-            return transform.TransformPoint(local);
+            float index = Random.Range(glassOutline.Length * .13f, glassOutline.Length * .83f);
+            int segment = Mathf.FloorToInt(index);
+            return transform.TransformPoint(Vector2.Lerp(glassOutline[segment], glassOutline[segment + 1], index - segment));
         }
 
         /// <summary>Tạo hoặc mở rộng vết nứt kính ngay tại điểm quái tấn công (cắt gọn trong mái vòm qua SpriteMask).</summary>
@@ -113,7 +90,7 @@ namespace Underlab.Defense
 
             Vector2 local = transform.InverseTransformPoint(worldContact);
             // Đẩy tâm vết nứt vào sát mép trong của kính một chút để thấy rõ cả mảng vỡ.
-            Vector2 inward = (ArcCenter - local).normalized;
+            Vector2 inward = (glassCenter - local).normalized;
             local += inward * 0.08f;
 
             // Nếu đã có vết nứt gần điểm đánh thì nâng cấp vết nứt đó to/nặng hơn thay vì chồng dày vô hạn.
@@ -138,34 +115,18 @@ namespace Underlab.Defense
                 return;
             }
 
-            if (!impactCrackRoot)
-            {
-                var found = transform.Find("ImpactCracks");
-                if (found) impactCrackRoot = found;
-                else
-                {
-                    var container = new GameObject("ImpactCracks");
-                    container.transform.SetParent(transform, false);
-                    impactCrackRoot = container.transform;
-                }
-            }
-
             ImpactCrack crack;
-            if (impactCracks.Count >= MaxImpactCracks)
+            if (impactCracks.Count >= crackSlots.Length)
             {
                 crack = impactCracks[0];
                 impactCracks.RemoveAt(0);
             }
             else
             {
-                var go = new GameObject("CrackDecal", typeof(SpriteRenderer));
-                go.transform.SetParent(impactCrackRoot, false);
-                var sr = go.GetComponent<SpriteRenderer>();
-                sr.sortingLayerID = frame.sortingLayerID;
-                sr.sortingOrder = CrackSortingOrder;
-                sr.maskInteraction = glassMask ? SpriteMaskInteraction.VisibleInsideMask : SpriteMaskInteraction.None;
-                crack = new ImpactCrack { renderer = sr };
+                var slot = System.Array.Find(crackSlots, candidate => !candidate.enabled);
+                crack = new ImpactCrack { renderer = slot };
             }
+            crack.renderer.enabled = true;
 
             int startStage = damage >= 25 ? Mathf.Min(2, frames.Length - 1) : damage >= 14 ? Mathf.Min(1, frames.Length - 1) : 0;
             crack.localPos = local;
@@ -182,33 +143,46 @@ namespace Underlab.Defense
         public void ClearImpactCracks()
         {
             for (int i = 0; i < impactCracks.Count; i++)
-                if (impactCracks[i].renderer) Destroy(impactCracks[i].renderer.gameObject);
+                if (impactCracks[i].renderer) impactCracks[i].renderer.enabled = false;
             impactCracks.Clear();
         }
 
-        private void BuildGlassCollision()
+        public static Vector2[] CreateGlassOutline()
         {
-            var shell = GlassDomeLayer.GetComponent<EdgeCollider2D>();
-            if (!shell) shell = GlassDomeLayer.gameObject.AddComponent<EdgeCollider2D>();
             const int segments = 24;
-            glassOutline = new Vector2[segments + 3];
+            var outline = new Vector2[segments + 3];
             for (int i = 0; i <= segments; i++)
             {
                 float angle = Mathf.PI * i / segments;
-                glassOutline[i + 1] = ArcCenter + new Vector2(DomeRadiusX * Mathf.Cos(angle), DomeRadiusY * Mathf.Sin(angle));
+                outline[i + 1] = ArcCenter + new Vector2(DomeRadiusX * Mathf.Cos(angle), DomeRadiusY * Mathf.Sin(angle));
             }
             // Chôn hai đầu khung qua mặt sàn (đã hạ theo DomeOffsetY) để không lọt qua chân kính.
-            glassOutline[0] = new Vector2(DomeRadiusX, -.2f + DomeOffsetY);
-            glassOutline[glassOutline.Length - 1] = new Vector2(-DomeRadiusX, -.2f + DomeOffsetY);
-            shell.points = glassOutline;
+            outline[0] = new Vector2(DomeRadiusX, -.2f + DomeOffsetY);
+            outline[outline.Length - 1] = new Vector2(-DomeRadiusX, -.2f + DomeOffsetY);
+            return outline;
         }
 
         public Vector3 GlassContact(Vector3 source)
         {
-            Vector2 local = (Vector2)transform.InverseTransformPoint(source) - ArcCenter;
-            local.y = Mathf.Max(0f, local.y);
-            float angle = local.sqrMagnitude < .0001f ? Mathf.PI * .5f : Mathf.Atan2(local.y / DomeRadiusY, local.x / DomeRadiusX);
-            return transform.TransformPoint(ArcCenter + new Vector2(DomeRadiusX * Mathf.Cos(angle), DomeRadiusY * Mathf.Sin(angle)));
+            Vector2 local = transform.InverseTransformPoint(source);
+            local.y = Mathf.Max(.05f, local.y);
+            if (TryTraceGlass(transform.TransformPoint(local), transform.TransformPoint(glassCenter), out var hit))
+                return hit;
+
+            float nearest = float.PositiveInfinity;
+            Vector2 contact = glassOutline[glassOutline.Length / 2];
+            for (int i = 1; i < glassOutline.Length; i++)
+            {
+                Vector2 start = glassOutline[i - 1];
+                Vector2 edge = glassOutline[i] - start;
+                float t = Mathf.Clamp01(Vector2.Dot(local - start, edge) / Mathf.Max(edge.sqrMagnitude, .00001f));
+                Vector2 point = start + edge * t;
+                float distance = (point - local).sqrMagnitude;
+                if (point.y < 0f || distance >= nearest) continue;
+                nearest = distance;
+                contact = point;
+            }
+            return transform.TransformPoint(contact);
         }
 
         public bool TryTraceGlass(Vector3 from, Vector3 to, out Vector3 contact)
@@ -236,42 +210,12 @@ namespace Underlab.Defense
 
         private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
 
-        private SpriteRenderer Layer(string name, string id, Vector3 defaultPosition, int order)
-        {
-            var child = transform.Find(name);
-            bool created = false;
-            if (!child)
-            {
-                child = new GameObject(name, typeof(SpriteRenderer)).transform;
-                child.SetParent(transform, false);
-                child.localPosition = defaultPosition;
-                created = true;
-            }
-            var renderer = child.GetComponent<SpriteRenderer>();
-            if (created)
-            {
-                renderer.sortingLayerID = GetComponent<SpriteRenderer>().sortingLayerID;
-                renderer.sortingOrder = order;
-            }
-            // Giữ material sprite mặc định để đồng bộ ánh sáng 2D của màn chơi.
-            var visual = child.GetComponent<DefenseVisual>();
-            if (!visual) visual = child.gameObject.AddComponent<DefenseVisual>();
-            visual.artId = id;
-            if (Application.isPlaying)
-            {
-                var art = child.GetComponent<ArtSprite>();
-                if (!art) art = child.gameObject.AddComponent<ArtSprite>();
-                art.Play(id);
-            }
-            return renderer;
-        }
-
         public void SetCondition(int current, int maximum, bool upgraded)
         {
             if (!GlassDomeLayer) Initialize();
-            bool useUnifiedBase = ArtDatabase.Get("base") != null;
             bool useLocalizedCracks = ArtDatabase.Get("dome_crack_impact") != null;
-            GlassDomeLayer.enabled = !useUnifiedBase && current > 0;
+            GlassDomeLayer.enabled = current > 0;
+            if (glassRim) glassRim.enabled = current > 0;
             float ratio = maximum > 0 ? (float)current / maximum : 0f;
 
             if (useLocalizedCracks)
@@ -289,7 +233,7 @@ namespace Underlab.Defense
                     {
                         var last = impactCracks[impactCracks.Count - 1];
                         impactCracks.RemoveAt(impactCracks.Count - 1);
-                        if (last.renderer) Destroy(last.renderer.gameObject);
+                        if (last.renderer) last.renderer.enabled = false;
                     }
                 }
                 else if (current < maximum && impactCracks.Count == 0)
@@ -319,7 +263,6 @@ namespace Underlab.Defense
             lastKnownHp = current;
             frame.color = current == 0 ? new Color(.5f, .42f, .56f) :
                 upgraded ? new Color(1f, .9f, .8f) : Color.white;
-            if (interior) interior.color = current == 0 ? new Color(.35f, .3f, .4f) : Color.white;
         }
     }
 }

@@ -1,335 +1,863 @@
-id,category,type,frames,fps,world_w,pivot,spec_px,priority,status,ai_tool,notes,border
-char_player_idle,char,anim,8,8,1.1,bc,256x256,P0,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
-char_player_walk,char,anim,12,22,1.1,bc,256x256,P0,final,Spine,Bake tu rig Spine nhin ngang (Tools/spine_bake.py --rig side),
-char_player_drill,char,anim,4,12,1.1,bc,256x256,P0,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
-char_player_drill_down,char,anim,4,12,1.1,bc,256x256,P0,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
-char_player_drill_up,char,anim,4,12,1.1,bc,256x384,P0,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
-char_player_jetpack,char,anim,6,12,1.1,bc,256x256,P0,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
-char_player_carry,char,anim,8,10,1.1,bc,256x256,P1,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
-char_player_hurt,char,anim,2,10,1.1,bc,256x256,P1,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
-char_player_death,char,anim,6,10,1.1,bc,256x256,P2,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
-tile_surface,tile,tile,1,0,1,c,128x128,P0,ai,GEM,O dat mat tren cung (co reu ngoai hanh tinh o canh tren) - seamless trai phai,
-tile_dirt_1,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Dat mem tang 1 (do cung 1) - seamless 4 phia,
-tile_dirt_2,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Da tang 2 cung hon toi mau hon - seamless,
-tile_dirt_3,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Da tang 3 rat cung co tinh the nho - seamless,
-tile_bedrock,tile,tile,1,0,1,c,128x128,P1,ai,GEM,Khong pha duoc - vien map,
-tile_ore_iron,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + van quang sat nau do,
-tile_ore_sulfur,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + tinh the luu huynh vang,
-tile_ore_mg,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + quang Mg bac trang sang,
-tile_ore_kcl,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + tinh the KCl trang hong nhat,
-tile_crack,tile,anim,4,0,1,c,128x128,P0,ai,GEM,Overlay vet nut nen trong suot - frame 0 nut nhe den frame 3 sap vo (code chon frame),
-item_ore_iron,item,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Cuc quang sat roi ra khi dao,
-item_ore_sulfur,item,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Cuc luu huynh,
-item_ore_mg,item,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Cuc Mg,
-item_ore_kcl,item,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Cuc KCl,
-item_blast_charge,item,sprite,1,0,0.5,c,64x64,P1,ai,GEM,Bom pha da (Blast Mining),
-bld_base_normal,bld,sprite,1,0,4,bc,512x512,P0,ai,GPT,Can cu chinh (bunker sci-fi) dat tren mat dat - chua cho gan phao o dinh,
-bld_base_damaged,bld,sprite,1,0,4,bc,512x512,P1,ai,GPT,Cung base nhung nut vo boc khoi - edit tu anh normal,
-bld_base_destroyed,bld,sprite,1,0,4,bc,512x512,P2,ai,GPT,Base sap do,
-bld_base_upgraded,bld,sprite,1,0,4,bc,512x512,P2,ai,GPT,Base sau nang cap (them giap/den),
-bld_dome_frame,bld,sprite,1,0,4,bc,512x320,P0,final,PROC,Khung vom va san tren - hoc thang o giua,
-bld_dome_interior,bld,sprite,1,0,4,bc,512x320,P0,final,PROC,Loi doi o giua - may tinh ben phai - pin ben trai,
-bld_dome_glass,bld,sprite,1,0,4,bc,512x320,P0,final,PROC,Kinh ban nguyet trong suot tach rieng de gan shader,
-bld_dome_cracks,bld,sprite,3,0,4,bc,1536x320,P0,final,PROC,Ba cap nut kinh - cung toa do voi kinh,
-bld_dome_underground,bld,sprite,1,0,4,tc,512x256,P0,final,PROC,Khoang ky thuat ngam sau 2 o - ho thang vien tim,
-bld_dome_shaft,bld,sprite,1,0,2,tc,256x384,P0,final,PROC,Truc ham rong 2 o sau 3 o duoi khoang ky thuat,
-bld_turret_body,bld,sprite,1,0,1.5,c,192x192,P0,ai,GPT,Be xoay cua phao,
-bld_turret_barrel,bld,sprite,1,0,2,0.15;0.5,256x128,P0,ai,GPT,Nong phao nam ngang chia sang PHAI - pivot o duoi nong (diem xoay),
-bld_turret_fire,bld,anim,3,20,2,0.15;0.5,256x128,P1,ai,GPT,Nong giat lui khi ban,
-base,base,sprite,1,0,5,0.5;0.454,250x185,P0,final,,Mai vom base moi (gom tang ham),
-chan_cannon,base,sprite,1,0,0.72,bc,36x26,P0,final,,De phao truot tren mai vom - huong LEN,
-nong_cannon,base,sprite,1,0,0.38,bc,19x42,P0,final,,Nong phao moi - huong LEN,
-dome_glass_mask,base,sprite,1,0,5,0.5;0.454,250x185,P0,final,PROC,Mat na hinh mai vom kinh khop base.png de cat vet nut,
-dome_crack_impact,base,anim,4,0,1.6,c,512x128,P0,final,PROC,4 cap vet nut kinh theo diem va cham style ve mang,
-base_hatch_left,base,sprite,1,0,0.625,rc,160x40,P0,final,PROC,Canh cua sap trai style ve mang khop base.png,
-base_hatch_right,base,sprite,1,0,0.625,lc,160x40,P0,final,PROC,Canh cua sap phai style ve mang khop base.png,
-bld_lift,bld,sprite,1,0,1,bc,128x256,P1,ai,GEM,Khung truc thang may - lap theo chieu doc,
-bld_lift_cart,bld,sprite,1,0,1,bc,128x128,P1,ai,GEM,Gio/xe cho quang cua thang may,
-bld_teleporter,bld,anim,6,10,2,bc,256x256,P2,ai,GPT,May dich chuyen - vong nang luong xoay,
-proj_normal,proj,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Dan thuong bay sang PHAI,
-proj_acid,proj,sprite,1,0,0.5,c,128x64,P1,ai,GPT,Dan axit xanh la,
-proj_fire,proj,sprite,1,0,0.5,c,128x64,P1,ai,GPT,Dan lua cam do,
-proj_ice,proj,sprite,1,0,0.5,c,128x64,P1,ai,GPT,Dan bang xanh nhat,
-proj_enemy,proj,sprite,1,0,0.5,c,64x64,P1,ai,GEM,Dan cua quai ban xa,
-enemy_melee_walk,enemy,anim,8,16,2,bc,256x256,P0,final,Spine,Quai can chien di bo - nhin sang TRAI (huong ve base) - Bake tu rig Spine (Tools/spine_bake_monsters.py),
-enemy_melee_attack,enemy,anim,10,10,2,bc,256x256,P0,final,Spine,Quai can chien dam/can - Bake tu rig Spine (Tools/spine_bake_monsters.py),
-enemy_melee_hurt,enemy,anim,4,10,2,bc,256x256,P1,final,Spine,Bi trung don - Bake tu rig Spine (Tools/spine_bake_monsters.py),
-enemy_melee_death,enemy,anim,10,8,2,bc,256x256,P1,final,Spine,Chet / no - Bake tu rig Spine (Tools/spine_bake_monsters.py),
-enemy_flying_fly,enemy,anim,8,10,2,c,256x256,P0,final,Spine,Quai bay vo canh - nhin sang TRAI - Bake tu rig Spine (Tools/spine_bake_monsters.py),
-enemy_flying_attack,enemy,anim,8,14,2,c,256x256,P1,final,Spine,Lao xuong tan cong - Bake tu rig Spine (Tools/spine_bake_monsters.py),
-enemy_flying_hurt,enemy,anim,5,10,2,c,256x256,P1,final,Spine,Bi trung don - Bake tu rig Spine (Tools/spine_bake_monsters.py),
-enemy_flying_death,enemy,anim,10,9,2,c,256x256,P1,final,Spine,Roi xuong / no - Bake tu rig Spine (Tools/spine_bake_monsters.py),
-enemy_ranged_walk,enemy,anim,12,9,2,bc,256x256,P0,final,Spine,Quai ban xa di bo - nhin sang TRAI - Bake tu rig Spine (Tools/spine_bake_monsters.py),
-enemy_ranged_attack,enemy,anim,6,12,2,bc,256x256,P0,final,Spine,Quai ban xa nhe dan - Bake tu rig Spine (Tools/spine_bake_monsters.py),
-enemy_ranged_hurt,enemy,anim,4,8,2,bc,256x256,P1,final,Spine,Bi trung don - Bake tu rig Spine (Tools/spine_bake_monsters.py),
-enemy_ranged_death,enemy,anim,10,7,2,bc,256x256,P1,final,Spine,Chet / no - Bake tu rig Spine (Tools/spine_bake_monsters.py),
-boss_idle,boss,anim,4,6,6,bc,768x768,P1,ai,GPT,Boss cuoi run dung yen - nhin sang TRAI,
-boss_move,boss,anim,6,8,6,bc,768x768,P1,ai,GPT,Boss di chuyen,
-boss_skill,boss,anim,8,10,6,bc,768x768,P1,ai,GPT,Boss xa skill dac biet,
-boss_death,boss,anim,8,10,6,bc,768x768,P2,ai,GPT,Boss tu tran,
-boss_projectile,boss,sprite,1,0,1,c,128x128,P1,ai,GPT,Don danh cua boss,
-fx_block_break,fx,anim,6,20,1.5,c,192x192,P0,ai,GEM,Manh dat vo khi pha block (co the thay bang Particle System),
-fx_drill_spark,fx,anim,4,20,0.75,c,96x96,P1,ai,GEM,Tia lua o mui khoan,
-fx_muzzle_flash,fx,anim,3,24,1,0.1;0.5,128x128,P1,ai,GEM,Chop lua dau nong phao - huong PHAI,
-fx_explosion,fx,anim,8,20,2,c,256x256,P1,ai,GEM,No chung (quai chet / bom),
-fx_hit_normal,fx,anim,4,24,1,c,128x128,P1,ai,GEM,Trung dan thuong,
-fx_hit_acid,fx,anim,6,16,1,c,128x128,P1,ai,GEM,Trung dan axit - bot xanh,
-fx_hit_fire,fx,anim,6,16,1,c,128x128,P1,ai,GEM,Trung dan lua - lua bung,
-fx_hit_ice,fx,anim,6,16,1,c,128x128,P1,ai,GEM,Trung dan bang - tinh the vo,
-fx_status_poison,fx,anim,4,8,0.5,c,64x64,P1,ai,GPT,Cham xanh doc lo lung tren dau quai,
-fx_status_burn,fx,anim,4,12,0.5,c,64x64,P1,ai,GPT,Ngon lua nho tren dau quai,
-fx_status_frozen,fx,sprite,1,0,0.5,c,64x64,P1,ai,GPT,Bong tuyet nho tren dau quai,
-fx_blast,fx,anim,8,20,3,c,384x384,P2,ai,GEM,No bom pha da,
-fx_teleport,fx,anim,6,16,2,c,256x256,P2,ai,GEM,Hieu ung dich chuyen,
-fx_deposit,fx,anim,6,16,1,c,128x128,P2,ai,GEM,Quang bay vao kho khi ve base,
-bg_surface_sky,bg,sprite,1,0,20,c,1920x1080,P0,ai,GEM,Bau troi hanh tinh la (lop xa nhat),
-bg_surface_far,bg,sprite,1,0,20,c,1920x1080,P1,ai,GEM,Nui/vach da xa - nen trong suot phia tren - lap ngang,
-bg_surface_mid,bg,sprite,1,0,20,c,1920x1080,P1,ai,GEM,Doi/cay ngoai hanh tinh lop giua - lap ngang,
-bg_underground_far,bg,sprite,1,0,20,c,1920x1080,P0,ai,GEM,Nen hang dong mo toi - lap theo chieu DOC,
-bg_underground_mid,bg,sprite,1,0,20,c,1920x1080,P1,ai,GEM,Lop hang dong giua (re cay/tinh the) - lap doc,
-ui_panel,ui,ui,1,0,0,c,256x256,P0,ai,CLA,Khung panel 9-slice (goc bo tron sci-fi),48;48;48;48
-ui_button,ui,ui,1,0,0,c,256x96,P0,ai,CLA,Nut bam 9-slice,32;32;32;32
-ui_button_pressed,ui,ui,1,0,0,c,256x96,P1,ai,CLA,Nut bam khi nhan,32;32;32;32
-ui_bar_frame,ui,ui,1,0,0,c,512x64,P0,ai,CLA,Khung thanh mau / trong tai,24;24;24;24
-ui_bar_fill,ui,ui,1,0,0,c,512x64,P0,ai,CLA,Phan fill mau TRANG (code to mau),
-ui_wave_timer,ui,ui,1,0,0,c,256x256,P0,ai,CLA,Dong ho tron dem nguoc wave,
-ui_wave_timer_fill,ui,ui,1,0,0,c,256x256,P0,ai,CLA,Vong tron TRANG de code to mau va chay radial (dong ho wave),
-ui_wave_warning,ui,ui,1,0,0,c,512x128,P1,ai,CLA,Banner canh bao WAVE INCOMING,64;0;64;0
-ui_ammo_slot,ui,ui,1,0,0,c,128x128,P0,ai,CLA,O chon loai dan,
-ui_ammo_slot_selected,ui,ui,1,0,0,c,128x128,P1,ai,CLA,O dan dang chon (vien sang),
-ui_depth_meter,ui,ui,1,0,0,c,96x512,P1,ai,CLA,Thuoc do do sau doc,
-ui_crosshair,ui,ui,1,0,0,c,128x128,P0,ai,CLA,Tam ngam,
-ui_upgrade_node,ui,ui,1,0,0,c,160x160,P1,ai,CLA,Node cay nang cap (mo khoa),
-ui_upgrade_node_locked,ui,ui,1,0,0,c,160x160,P1,ai,CLA,Node cay nang cap (khoa),
-ui_logo,ui,ui,1,0,0,c,1024x512,P1,ai,GPT,Logo chu UNDERLAB,
-ui_bg_mainmenu,ui,ui,1,0,0,c,1920x1080,P1,ai,GEM,Nen main menu,
-ui_screen_victory,ui,ui,1,0,0,c,1920x1080,P2,ai,GEM,Nen man thang,
-ui_screen_gameover,ui,ui,1,0,0,c,1920x1080,P2,ai,GEM,Nen man thua,
-icon_ore_iron,icon,ui,1,0,0,c,128x128,P0,ai,CLA,Icon quang sat,
-icon_ore_sulfur,icon,ui,1,0,0,c,128x128,P0,ai,CLA,Icon luu huynh,
-icon_ore_mg,icon,ui,1,0,0,c,128x128,P0,ai,CLA,Icon Mg,
-icon_ore_kcl,icon,ui,1,0,0,c,128x128,P0,ai,CLA,Icon KCl,
-icon_ammo_normal,icon,ui,1,0,0,c,128x128,P0,ai,CLA,Icon dan thuong,
-icon_ammo_acid,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Icon dan axit,
-icon_ammo_fire,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Icon dan lua,
-icon_ammo_ice,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Icon dan bang,
-icon_up_drill,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Nang cap mui khoan,
-icon_up_move,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Nang cap toc do di chuyen,
-icon_up_jetpack,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Nang cap jetpack (luc bay),
-icon_up_carry,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Nang cap suc mang,
-icon_up_turret_dmg,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Nang cap sat thuong phao,
-icon_up_turret_rot,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Nang cap toc do xoay phao,
-icon_up_base_hp,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Nang cap mau base,
-icon_repair,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Sua base,
-icon_lift,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Thang may,
-icon_teleporter,icon,ui,1,0,0,c,128x128,P2,ai,CLA,Teleporter,
-icon_blast,icon,ui,1,0,0,c,128x128,P1,ai,CLA,Blast Mining,
-DomeHatch_Left,bld,sprite,1,0,0.625,rc,80x20,P0,final,GPT,Sliding hatch half - PPU128 pixel grid4 - closed local position 0;0.203125,
-DomeHatch_Right,bld,sprite,1,0,0.625,lc,80x20,P0,final,GPT,Sliding hatch half - PPU128 pixel grid4 - closed local position 0;0.203125,
-char_player_choke,char,anim,4,8,1.1,bc,256x256,P1,placeholder,GEM,Ngat tho vi het oxy - tay om co - nhin sang PHAI,
-tile_hard_1,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 1 - granit xam xanh - seamless 4 phia,
-tile_hard_2,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 2 - bazan den cot da - seamless,
-tile_hard_3,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 3 - obsidian anh tim xanh - seamless,
-tile_gas_2,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Tui khi doc tang 2 - nen tile_dirt_2 + khe nut ro khi xanh la mo,
-tile_gas_3,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Tui khi doc tang 3 - nen tile_dirt_3 + khe nut ro khi xanh la mo,
-tile_crack_stone,tile,anim,4,0,1,c,128x128,P0,placeholder,GEM,Vet nut da tang 2 - goc canh tach phien - overlay trong suot,
-tile_crack_crystal,tile,anim,4,0,1,c,128x128,P0,placeholder,GEM,Vet nut tinh the tang 3 - toa tia nhu kinh vo phat sang tim xanh,
-tile_crack_hard,tile,anim,4,0,1,c,128x128,P0,placeholder,GEM,Vet nut da cung - khe nong do cam it nhanh,
-fx_break_stone,fx,anim,6,20,1.5,c,192x192,P0,placeholder,GEM,Vo da tang 2 - phien da xam tim goc canh it bui,
-fx_break_crystal,fx,anim,6,20,1.5,c,192x192,P0,placeholder,GEM,Vo tang 3 - manh tinh the tim xanh lap lanh,
-fx_break_hard,fx,anim,6,20,1.5,c,192x192,P0,placeholder,GEM,Vo da cung - khoi da to nang + tia lua cam + bui xam,
-fx_drill_denied,fx,anim,4,20,0.75,c,96x96,P0,placeholder,GEM,Khoan khong noi - tia lua trang vang bat nguoc,
-fx_gas_burst,fx,anim,8,16,2,c,256x256,P0,placeholder,GEM,Vo tui khi doc - dam khoi xanh la bung ra,
-ui_low_oxygen,ui,ui,1,0,0,c,1920x1080,P0,placeholder,PROC,Vien man hinh ngat tho khi thieu oxy - giua trong suot,
-ui_panel_settings_bg,ui,ui,1,0,0,c,128x128,P0,final,PROC,Settings panel,12;12;12;12
-ui_title_divider,ui,ui,1,0,0,c,256x24,P0,final,PROC,Settings title ornament,
-ui_slider_track_bg,ui,ui,1,0,0,c,64x16,P0,final,PROC,Settings slider track,8;6;8;6
-ui_slider_fill,ui,ui,1,0,0,c,64x16,P0,final,PROC,Settings slider fill,8;6;8;6
-ui_slider_handle,ui,ui,1,0,0,c,16x24,P0,final,PROC,Settings slider handle,
-ui_arrow_left,ui,ui,1,0,0,c,16x16,P0,final,PROC,Settings left arrow,
-ui_arrow_right,ui,ui,1,0,0,c,16x16,P0,final,PROC,Settings right arrow,
-ui_btn_normal,ui,ui,1,0,0,c,96x32,P0,final,PROC,Settings button normal,8;8;8;8
-ui_btn_hover,ui,ui,1,0,0,c,96x32,P0,final,PROC,Settings button hover,8;8;8;8
-ui_btn_pressed,ui,ui,1,0,0,c,96x32,P0,final,PROC,Settings button pressed,8;8;8;8
-icon_oxygen,icon,ui,1,0,0,c,128x128,P0,placeholder,GEM,Icon binh oxy,
-icon_hp,icon,ui,1,0,0,c,128x128,P0,placeholder,GEM,Icon mau tho mo,
-icon_up_oxygen,icon,ui,1,0,0,c,128x128,P0,placeholder,GEM,Nang cap binh oxy,
-
-Tile_IceOre_01,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + cum 3 tinh the bang xanh cyan goc canh,
-Tile_IceOre_02,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + mach tinh the bang xien 45 do,
-Tile_IceOre_03,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + vuong mien 4 tinh the bang xoe ngang,
-Tile_IceOre_04,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + cum tinh the bang doi kem manh bang nho,
-Resource_Ice_Pickup,item,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Khoi tinh the bang roi ra khi dao,
-Icon_Ice,icon,ui,1,0,0,c,128x128,P0,ai,GEM,Icon quang bang trong tui tho mo,
-Icon_Water,icon,ui,1,0,0,c,128x128,P0,ai,GEM,Icon tai nguyen nuoc H2O trong kho Base,
-VFX_Ice_Break,fx,anim,6,20,1.5,c,192x192,P0,final,PROC,Hieu ung vo quang bang - manh bang va suong lanh,
-VFX_Ice_MiningParticles,fx,anim,6,20,0.75,c,96x96,P0,final,PROC,Hat manh bang va tia sang khi khoan quang bang,
-VFX_Ice_Shards,fx,anim,6,18,1,c,128x128,P1,final,PROC,Cac manh tinh the bang vang xoay,
-VFX_Ice_Sparkle,fx,anim,6,12,0.5,c,64x64,P1,final,PROC,Anh lap lanh tinh the bang,
-Anim_Ice_Melting,fx,anim,8,12,1,c,128x128,P1,final,PROC,Khoi bang tan thanh giot nuoc H2O tai Base,
-Equipment_GasValve,lab,ui,1,0,0,c,1312x1199,P1,ai,GPT,Chemistry Lab
-Equipment_Scale,lab,ui,1,0,0,c,1347x1167,P1,ai,GPT,Chemistry Lab
-Equipment_StirRod,lab,ui,1,0,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Product_KClSolution,lab,ui,1,0,0,c,256x256,P1,ai,GPT,Chemistry Lab
-ColdBar_Gradient,lab,ui,1,0,0,c,184x20,P1,final,PROC,Chemistry Lab
-Anim_Stir_4f,lab,anim,4,8,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Anim_Acid_Bubbling_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Anim_Acid_Vapor_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Anim_Ice_Reaction_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Panel_Inner,lab,ui,1,0,0,c,2172x724,P1,ai,GPT,Chemistry Lab
-Icon_Res_Herb,lab,ui,1,0,0,c,64x64,P1,ai,GPT,Chemistry Lab
-Anim_Catalyst_Glow_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Anim_Ice_Frost_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Anim_Fire_Reaction_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Anim_Cooler_Fan_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Anim_Heater_Glow_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Anim_Reaction_Success_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Anim_Overheat_Smoke_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Anim_Fire_Sparks_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
-Anim_Reaction_Failed_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
-cave_cross_center_four_inner_corners,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_edge_e,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_edge_n_01,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_edge_n_02,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_edge_n_custom_oversize,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_edge_s,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_edge_w,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_end_cap_edges_esw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_end_cap_edges_nes,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_end_cap_edges_new,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_end_cap_edges_nsw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_inner_corner_nw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_inner_corner_sw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_isolated_edges_nesw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_outer_corner_ne,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_outer_corner_nw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_outer_corner_se,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_outer_corner_sw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_solid_center,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_strip_horizontal_edges_ns,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-cave_strip_vertical_edges_ew,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
-Energy_ore,01. Ore,tile,1,0,0.921875,c,118x124,P0,final,,Lop quang trong suot
-Gold_ore,01. Ore,tile,1,0,0.9453125,c,121x120,P0,final,,Lop quang vang trong suot
-Kcl,01. Ore,tile,1,0,0.929688,c,119x122,P0,final,,Lop quang trong suot
-MG,01. Ore,tile,1,0,0.960938,c,123x113,P0,final,,Lop quang trong suot
-S,01. Ore,tile,1,0,0.882812,c,113x107,P0,final,,Lop quang trong suot
-01_Spaceship_Malfunction,Underlab_Intro_Frames,static,1,0,10,center,706x234,P0,final,,Intro comic panel,
-02_Crash_Landing,Underlab_Intro_Frames,static,1,0,10,center,704x234,P0,final,,Intro comic panel,
-03_Last_Reactor,Underlab_Intro_Frames,static,1,0,10,center,1349x211,P0,final,,Intro comic panel,
-04_Mining_And_Chemistry,Underlab_Intro_Frames,static,1,0,10,center,749x275,P0,final,,Intro comic panel,
-05_Defend_Reactor,Underlab_Intro_Frames,static,1,0,10,center,581x275,P0,final,,Intro comic panel,
-Opening_Space,Underlab_Intro_Frames,static,1,0,16,c,1920x1080,P0,ai,GPT,Opening space shot,
-Gemini_Generated_Image_rfapmhrfapmhrfap,Underlab_Intro_Frames,static,1,0,16,c,2752x1536,P0,ai,Gemini,Opening shot,
-ui_upg_background,UIUpdate,ui,1,0,0,c,320x192,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_category,UIUpdate,ui,1,0,0,c,160x84,P0,final,PROC,Upgrade Tree sprite,18;18;18;18
-ui_upg_details,UIUpdate,ui,1,0,0,c,160x84,P0,final,PROC,Upgrade Tree sprite,16;16;16;16
-ui_upg_inventory,UIUpdate,ui,1,0,0,c,160x84,P0,final,PROC,Upgrade Tree sprite,16;16;16;16
-ui_upg_inventory_row,UIUpdate,ui,1,0,0,c,80x32,P0,final,PROC,Upgrade Tree sprite,10;10;10;10
-ui_upg_header,UIUpdate,ui,1,0,0,c,128x48,P0,final,PROC,Upgrade Tree sprite,10;10;10;10
-ui_upg_footer,UIUpdate,ui,1,0,0,c,128x48,P0,final,PROC,Upgrade Tree sprite,10;10;10;10
-ui_upg_keycap,UIUpdate,ui,1,0,0,c,90x48,P0,final,PROC,Upgrade Tree sprite,12;12;12;12
-ui_upg_selection,UIUpdate,ui,1,0,0,c,224x100,P0,final,PROC,Upgrade Tree sprite,22;22;22;22
-ui_upg_price_available,UIUpdate,ui,1,0,0,c,144x56,P0,final,PROC,Upgrade Tree sprite,16;16;16;16
-ui_upg_price_locked,UIUpdate,ui,1,0,0,c,144x56,P0,final,PROC,Upgrade Tree sprite,16;16;16;16
-ui_upg_scroll_track,UIUpdate,ui,1,0,0,c,18x56,P0,final,PROC,Upgrade Tree sprite,0;12;0;8
-ui_upg_root,UIUpdate,ui,1,0,0,c,112x114,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_node_owned,UIUpdate,ui,1,0,0,c,80x80,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_node_available,UIUpdate,ui,1,0,0,c,80x80,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_node_locked,UIUpdate,ui,1,0,0,c,80x80,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_scroll_thumb,UIUpdate,ui,1,0,0,c,14x48,P0,final,PROC,Upgrade Tree sprite,0;6;0;6
-ui_upg_scroll_up,UIUpdate,ui,1,0,0,c,18x14,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_scroll_down,UIUpdate,ui,1,0,0,c,18x14,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_selection_pointer,UIUpdate,ui,1,0,0,c,18x12,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_owned_check,UIUpdate,ui,1,0,0,c,24x18,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_repeat,UIUpdate,ui,1,0,0,c,32x20,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_connector_dim,UIUpdate,ui,1,0,0,c,20x8,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_connector_lit,UIUpdate,ui,1,0,0,c,20x8,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_connector_vertical,UIUpdate,ui,1,0,0,c,8x20,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_connector_joint,UIUpdate,ui,1,0,0,c,10x10,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_title_mark,UIUpdate,ui,1,0,0,c,48x52,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_root_icon_miner,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_root_icon_dome,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_root_icon_turret,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_root_icon_module,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_resource_iron,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_resource_kcl,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_resource_mg,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_resource_water,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_drill_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_drill_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_drill_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_drill_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_drill_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_drill_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_drill_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_drill_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_boot_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_boot_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_boot_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_boot_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_boot_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_boot_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_boot_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_boot_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_oxygen_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_oxygen_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_oxygen_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_oxygen_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_oxygen_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_oxygen_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_oxygen_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_oxygen_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_pack_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_pack_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_pack_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_pack_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_pack_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_pack_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_pack_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_pack_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_shield_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_shield_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_shield_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_shield_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_shield_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_shield_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_shield_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_shield_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_wrench_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_wrench_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_bolt_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_bolt_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_bolt_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_bolt_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_bolt_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_bolt_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_bolt_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_bolt_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_burst_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_burst_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_burst_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_burst_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_burst_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_burst_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_burst_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_burst_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_rotate_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_rotate_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_rotate_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_rotate_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_rotate_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_rotate_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_rotate_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_rotate_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_radar_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_radar_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_bomb_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_bomb_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_portal_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_portal_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_lift_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-ui_upg_icon_lift_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
-char_player_fall,char,anim,4,10,1.1,bc,256x256,P1,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
-char_player_land,char,anim,4,16,1.1,bc,256x256,P1,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
-char_player_stop,char,anim,5,16,1.1,bc,256x256,P1,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
-char_player_takeoff,char,anim,8,32,1.1,bc,256x256,P1,final,Spine,Lay da cat canh jetpack (1 lan) - Tools/spine_bake.py,
+id,category,type,frames,fps,world_w,pivot,spec_px,priority,status,ai_tool,notes,border
+
+char_player_idle,char,anim,8,8,1.1,bc,256x256,P0,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
+
+char_player_walk,char,anim,12,22,1.1,bc,256x256,P0,final,Spine,Bake tu rig Spine nhin ngang (Tools/spine_bake.py --rig side),
+
+char_player_drill,char,anim,4,12,1.1,bc,256x256,P0,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
+
+char_player_drill_down,char,anim,4,12,1.1,bc,256x256,P0,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
+
+char_player_drill_up,char,anim,4,12,1.1,bc,256x384,P0,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
+
+char_player_jetpack,char,anim,6,12,1.1,bc,256x256,P0,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
+
+char_player_carry,char,anim,8,10,1.1,bc,256x256,P1,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
+
+char_player_hurt,char,anim,2,10,1.1,bc,256x256,P1,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
+
+char_player_death,char,anim,6,10,1.1,bc,256x256,P2,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
+
+tile_surface,tile,tile,1,0,1,c,128x128,P0,ai,GEM,O dat mat tren cung (co reu ngoai hanh tinh o canh tren) - seamless trai phai,
+
+tile_dirt_1,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Dat mem tang 1 (do cung 1) - seamless 4 phia,
+
+tile_dirt_2,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Da tang 2 cung hon toi mau hon - seamless,
+
+tile_dirt_3,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Da tang 3 rat cung co tinh the nho - seamless,
+
+tile_bedrock,tile,tile,1,0,1,c,128x128,P1,ai,GEM,Khong pha duoc - vien map,
+
+tile_ore_iron,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + van quang sat nau do,
+
+tile_ore_sulfur,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + tinh the luu huynh vang,
+
+tile_ore_mg,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + quang Mg bac trang sang,
+
+tile_ore_kcl,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + tinh the KCl trang hong nhat,
+
+tile_crack,tile,anim,4,0,1,c,128x128,P0,ai,GEM,Overlay vet nut nen trong suot - frame 0 nut nhe den frame 3 sap vo (code chon frame),
+
+item_ore_iron,item,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Cuc quang sat roi ra khi dao,
+
+item_ore_sulfur,item,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Cuc luu huynh,
+
+item_ore_mg,item,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Cuc Mg,
+
+item_ore_kcl,item,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Cuc KCl,
+
+item_blast_charge,item,sprite,1,0,0.5,c,64x64,P1,ai,GEM,Bom pha da (Blast Mining),
+
+bld_base_normal,bld,sprite,1,0,4,bc,512x512,P0,ai,GPT,Can cu chinh (bunker sci-fi) dat tren mat dat - chua cho gan phao o dinh,
+
+bld_base_damaged,bld,sprite,1,0,4,bc,512x512,P1,ai,GPT,Cung base nhung nut vo boc khoi - edit tu anh normal,
+
+bld_base_destroyed,bld,sprite,1,0,4,bc,512x512,P2,ai,GPT,Base sap do,
+
+bld_base_upgraded,bld,sprite,1,0,4,bc,512x512,P2,ai,GPT,Base sau nang cap (them giap/den),
+
+bld_dome_frame,bld,sprite,1,0,4,bc,512x320,P0,final,PROC,Khung vom va san tren - hoc thang o giua,
+
+bld_dome_interior,bld,sprite,1,0,4,bc,512x320,P0,final,PROC,Loi doi o giua - may tinh ben phai - pin ben trai,
+
+bld_dome_glass,bld,sprite,1,0,4,bc,512x320,P0,final,PROC,Kinh ban nguyet trong suot tach rieng de gan shader,
+
+bld_dome_cracks,bld,sprite,3,0,4,bc,1536x320,P0,final,PROC,Ba cap nut kinh - cung toa do voi kinh,
+
+bld_dome_underground,bld,sprite,1,0,4,tc,512x256,P0,final,PROC,Khoang ky thuat ngam sau 2 o - ho thang vien tim,
+
+bld_dome_shaft,bld,sprite,1,0,2,tc,256x384,P0,final,PROC,Truc ham rong 2 o sau 3 o duoi khoang ky thuat,
+
+bld_turret_body,bld,sprite,1,0,1.5,c,192x192,P0,ai,GPT,Be xoay cua phao,
+
+bld_turret_barrel,bld,sprite,1,0,2,0.15;0.5,256x128,P0,ai,GPT,Nong phao nam ngang chia sang PHAI - pivot o duoi nong (diem xoay),
+
+bld_turret_fire,bld,anim,3,20,2,0.15;0.5,256x128,P1,ai,GPT,Nong giat lui khi ban,
+
+base,base,sprite,1,0,5,0.5;0.454,250x185,P0,final,,Mai vom base moi (gom tang ham),
+
+base_interior,base,sprite,1,0,4.96,c,992x736,P0,final,,Noi that va khoang ngam cua base,
+base_foreground,base,sprite,1,0,4.96,c,992x736,P0,final,,Vien truoc 2 lo tron va mep san base (ve tren player),
+
+base_glass_overlay copy 2,base,sprite,1,0,4.56,c,912x328,P0,final,,Phan chieu tren kinh base,
+
+vien kinh,base,sprite,1,0,4.86,c,972x368,P0,final,,Vien kinh truoc nhan vat,
+
+chan_cannon,base,sprite,1,0,0.72,bc,36x26,P0,final,,De phao truot tren mai vom - huong LEN,
+
+nong_cannon,base,sprite,1,0,0.38,bc,19x42,P0,final,,Nong phao moi - huong LEN,
+
+dome_glass_mask,base,sprite,1,0,5,0.5;0.454,1000x740,P0,final,PROC,Mat na hinh mai vom kinh khop base.png de cat vet nut,
+
+dome_crack_impact,base,anim,4,0,1.6,c,512x128,P0,final,PROC,4 cap vet nut kinh theo diem va cham style ve mang,
+
+base_hatch_left,base,sprite,1,0,0.625,rc,160x40,P0,final,PROC,Canh cua sap trai style ve mang khop base.png,
+
+base_hatch_right,base,sprite,1,0,0.625,lc,160x40,P0,final,PROC,Canh cua sap phai style ve mang khop base.png,
+
+bld_lift,bld,sprite,1,0,1,bc,128x256,P1,ai,GEM,Khung truc thang may - lap theo chieu doc,
+
+bld_lift_cart,bld,sprite,1,0,1,bc,128x128,P1,ai,GEM,Gio/xe cho quang cua thang may,
+
+bld_teleporter,bld,anim,6,10,2,bc,256x256,P2,ai,GPT,May dich chuyen - vong nang luong xoay,
+
+proj_normal,proj,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Dan thuong bay sang PHAI,
+
+proj_acid,proj,sprite,1,0,0.5,c,128x64,P1,ai,GPT,Dan axit xanh la,
+
+proj_fire,proj,sprite,1,0,0.5,c,128x64,P1,ai,GPT,Dan lua cam do,
+
+proj_ice,proj,sprite,1,0,0.5,c,128x64,P1,ai,GPT,Dan bang xanh nhat,
+
+proj_enemy,proj,sprite,1,0,0.5,c,64x64,P1,ai,GEM,Dan cua quai ban xa,
+
+enemy_melee_walk,enemy,anim,8,16,2,bc,256x256,P0,final,Spine,Quai can chien di bo - nhin sang TRAI (huong ve base) - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+
+enemy_melee_attack,enemy,anim,10,10,2,bc,256x256,P0,final,Spine,Quai can chien dam/can - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+
+enemy_melee_hurt,enemy,anim,4,10,2,bc,256x256,P1,final,Spine,Bi trung don - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+
+enemy_melee_death,enemy,anim,10,8,2,bc,256x256,P1,final,Spine,Chet / no - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+
+enemy_flying_fly,enemy,anim,8,10,2,c,256x256,P0,final,Spine,Quai bay vo canh - nhin sang TRAI - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+
+enemy_flying_attack,enemy,anim,8,14,2,c,256x256,P1,final,Spine,Lao xuong tan cong - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+
+enemy_flying_hurt,enemy,anim,5,10,2,c,256x256,P1,final,Spine,Bi trung don - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+
+enemy_flying_death,enemy,anim,10,9,2,c,256x256,P1,final,Spine,Roi xuong / no - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+
+enemy_ranged_walk,enemy,anim,12,9,2,bc,256x256,P0,final,Spine,Quai ban xa di bo - nhin sang TRAI - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+
+enemy_ranged_attack,enemy,anim,6,12,2,bc,256x256,P0,final,Spine,Quai ban xa nhe dan - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+
+enemy_ranged_hurt,enemy,anim,4,8,2,bc,256x256,P1,final,Spine,Bi trung don - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+
+enemy_ranged_death,enemy,anim,10,7,2,bc,256x256,P1,final,Spine,Chet / no - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+
+boss_idle,boss,anim,4,6,6,bc,768x768,P1,ai,GPT,Boss cuoi run dung yen - nhin sang TRAI,
+
+boss_move,boss,anim,6,8,6,bc,768x768,P1,ai,GPT,Boss di chuyen,
+
+boss_skill,boss,anim,8,10,6,bc,768x768,P1,ai,GPT,Boss xa skill dac biet,
+
+boss_death,boss,anim,8,10,6,bc,768x768,P2,ai,GPT,Boss tu tran,
+
+boss_projectile,boss,sprite,1,0,1,c,128x128,P1,ai,GPT,Don danh cua boss,
+
+fx_block_break,fx,anim,6,20,1.5,c,192x192,P0,ai,GEM,Manh dat vo khi pha block (co the thay bang Particle System),
+
+fx_drill_spark,fx,anim,4,20,0.75,c,96x96,P1,ai,GEM,Tia lua o mui khoan,
+
+fx_muzzle_flash,fx,anim,3,24,1,0.1;0.5,128x128,P1,ai,GEM,Chop lua dau nong phao - huong PHAI,
+
+fx_explosion,fx,anim,8,20,2,c,256x256,P1,ai,GEM,No chung (quai chet / bom),
+
+fx_hit_normal,fx,anim,4,24,1,c,128x128,P1,ai,GEM,Trung dan thuong,
+
+fx_hit_acid,fx,anim,6,16,1,c,128x128,P1,ai,GEM,Trung dan axit - bot xanh,
+
+fx_hit_fire,fx,anim,6,16,1,c,128x128,P1,ai,GEM,Trung dan lua - lua bung,
+
+fx_hit_ice,fx,anim,6,16,1,c,128x128,P1,ai,GEM,Trung dan bang - tinh the vo,
+
+fx_status_poison,fx,anim,4,8,0.5,c,64x64,P1,ai,GPT,Cham xanh doc lo lung tren dau quai,
+
+fx_status_burn,fx,anim,4,12,0.5,c,64x64,P1,ai,GPT,Ngon lua nho tren dau quai,
+
+fx_status_frozen,fx,sprite,1,0,0.5,c,64x64,P1,ai,GPT,Bong tuyet nho tren dau quai,
+
+fx_blast,fx,anim,8,20,3,c,384x384,P2,ai,GEM,No bom pha da,
+
+fx_teleport,fx,anim,6,16,2,c,256x256,P2,ai,GEM,Hieu ung dich chuyen,
+
+fx_deposit,fx,anim,6,16,1,c,128x128,P2,ai,GEM,Quang bay vao kho khi ve base,
+
+bg_surface_sky,bg,sprite,1,0,20,c,1920x1080,P0,ai,GEM,Bau troi hanh tinh la (lop xa nhat),
+
+sky,bg/00. Background,sprite_manual,1,0,16.74,c,1674x943,P0,final,,Troi cua nen nhieu lop,
+
+back 3,bg/00. Background,sprite_manual,1,0,16.74,c,1674x614,P0,final,,Nui xa cua nen nhieu lop,
+
+fog 1,bg/00. Background,sprite_manual,1,0,16.74,c,1674x867,P0,final,,Suong lop Fog1 dung sprite fog 1_0,
+
+back 2,bg/00. Background,sprite_manual,1,0,16.74,c,1674x729,P0,final,,Nui giua cua nen nhieu lop,
+
+fog 2,bg/00. Background,sprite_manual,1,0,16.74,c,1674x730,P0,final,,Suong lop Fog2 dung sprite fog 2_0,
+
+back 1,bg/00. Background,sprite_manual,1,0,20,c,1674x531,P0,final,,Tien canh cua nen nhieu lop,
+
+bg_surface_far,bg,sprite,1,0,20,c,1920x1080,P1,ai,GEM,Nui/vach da xa - nen trong suot phia tren - lap ngang,
+
+bg_surface_mid,bg,sprite,1,0,20,c,1920x1080,P1,ai,GEM,Doi/cay ngoai hanh tinh lop giua - lap ngang,
+
+bg_underground_far,bg,sprite,1,0,20,c,1920x1080,P0,ai,GEM,Nen hang dong mo toi - lap theo chieu DOC,
+
+bg_underground_mid,bg,sprite,1,0,20,c,1920x1080,P1,ai,GEM,Lop hang dong giua (re cay/tinh the) - lap doc,
+
+ui_panel,ui,ui,1,0,0,c,256x256,P0,final,CLA,Khung panel 9-slice (goc bo tron sci-fi),28;28;28;28
+
+ui_button,ui,ui,1,0,0,c,474x141,P0,final,CLA,Nut bam 9-slice,48;34;48;34
+
+ui_button_pressed,ui,ui,1,0,0,c,475x142,P1,final,CLA,Nut bam khi nhan,48;34;48;34
+
+ui_bar_frame,ui,ui,1,0,0,c,320x32,P0,final,CLA,Khung thanh mau / trong tai,12;8;12;8
+
+ui_bar_fill,ui,ui,1,0,0,c,512x64,P0,ai,CLA,Phan fill mau TRANG (code to mau),
+
+ui_wave_timer,ui,ui,1,0,0,c,160x160,P0,final,CLA,Dong ho tron dem nguoc wave,
+
+ui_wave_timer_fill,ui,ui,1,0,0,c,160x160,P0,final,CLA,Vong tron TRANG de code to mau va chay radial (dong ho wave),
+
+ui_wave_warning,ui,ui,1,0,0,c,520x100,P1,final,CLA,Banner canh bao WAVE INCOMING,52;24;52;24
+
+ui_ammo_slot,ui,ui,1,0,0,c,140x148,P0,final,CLA,O chon loai dan,
+
+ui_ammo_slot_selected,ui,ui,1,0,0,c,140x148,P1,final,CLA,O dan dang chon (vien sang),
+
+ui_depth_meter,ui,ui,1,0,0,c,96x512,P1,final,CLA,Thuoc do do sau doc,
+
+ui_crosshair,ui,ui,1,0,0,c,128x128,P0,final,CLA,Tam ngam,
+
+ui_upgrade_node,ui,ui,1,0,0,c,160x160,P1,ai,CLA,Node cay nang cap (mo khoa),
+
+ui_upgrade_node_locked,ui,ui,1,0,0,c,128x128,P1,final,CLA,Node cay nang cap (khoa),
+
+ui_logo,ui,ui,1,0,0,c,1024x512,P1,ai,GPT,Logo chu UNDERLAB,
+
+ui_bg_mainmenu,ui,ui,1,0,0,c,1920x1080,P1,final,GEM,Nen main menu,
+
+ui_screen_victory,ui,ui,1,0,0,c,1920x1080,P2,final,GEM,Nen man thang,
+
+ui_screen_gameover,ui,ui,1,0,0,c,1920x1080,P2,final,GEM,Nen man thua,
+
+icon_ore_iron,icon,ui,1,0,0,c,128x128,P0,final,CLA,Icon quang sat,
+
+icon_ore_sulfur,icon,ui,1,0,0,c,128x128,P0,final,CLA,Icon luu huynh,
+
+icon_ore_mg,icon,ui,1,0,0,c,128x128,P0,final,CLA,Icon Mg,
+
+icon_ore_kcl,icon,ui,1,0,0,c,128x128,P0,final,CLA,Icon KCl,
+
+icon_ammo_normal,icon,ui,1,0,0,c,265x287,P0,final,CLA,Icon dan thuong,
+
+icon_ammo_acid,icon,ui,1,0,0,c,266x287,P1,final,CLA,Icon dan axit,
+
+icon_ammo_fire,icon,ui,1,0,0,c,266x287,P1,final,CLA,Icon dan lua,
+
+icon_ammo_ice,icon,ui,1,0,0,c,267x289,P1,final,CLA,Icon dan bang,
+
+icon_up_drill,icon,ui,1,0,0,c,96x96,P1,final,CLA,Nang cap mui khoan,
+
+icon_up_move,icon,ui,1,0,0,c,96x96,P1,final,CLA,Nang cap toc do di chuyen,
+
+icon_up_jetpack,icon,ui,1,0,0,c,96x96,P1,final,CLA,Nang cap jetpack (luc bay),
+
+icon_up_carry,icon,ui,1,0,0,c,96x96,P1,final,CLA,Nang cap suc mang,
+
+icon_up_turret_dmg,icon,ui,1,0,0,c,96x96,P1,final,CLA,Nang cap sat thuong phao,
+
+icon_up_turret_rot,icon,ui,1,0,0,c,96x96,P1,final,CLA,Nang cap toc do xoay phao,
+
+icon_up_base_hp,icon,ui,1,0,0,c,254x273,P1,final,CLA,Nang cap mau base,
+
+icon_repair,icon,ui,1,0,0,c,96x96,P1,final,CLA,Sua base,
+
+icon_lift,icon,ui,1,0,0,c,96x96,P1,final,CLA,Thang may,
+
+icon_teleporter,icon,ui,1,0,0,c,96x96,P2,final,CLA,Teleporter,
+
+icon_blast,icon,ui,1,0,0,c,96x96,P1,final,CLA,Blast Mining,
+
+DomeHatch_Left,bld,sprite,1,0,0.625,rc,80x20,P0,final,GPT,Sliding hatch half - PPU128 pixel grid4 - closed local position 0;0.203125,
+
+DomeHatch_Right,bld,sprite,1,0,0.625,lc,80x20,P0,final,GPT,Sliding hatch half - PPU128 pixel grid4 - closed local position 0;0.203125,
+
+char_player_choke,char,anim,4,8,1.1,bc,256x256,P1,final,Spine,Ngat tho vi het oxy - tay om co - nhin sang PHAI - Bake tu rig Spine 3/4 (Tools/spine_bake.py),
+
+tile_hard_1,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 1 - granit xam xanh - seamless 4 phia,
+
+tile_hard_2,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 2 - bazan den cot da - seamless,
+
+tile_hard_3,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 3 - obsidian anh tim xanh - seamless,
+
+tile_gas_2,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Tui khi doc tang 2 - nen tile_dirt_2 + khe nut ro khi xanh la mo,
+
+tile_gas_3,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Tui khi doc tang 3 - nen tile_dirt_3 + khe nut ro khi xanh la mo,
+
+tile_crack_stone,tile,anim,4,0,1,c,128x128,P0,placeholder,GEM,Vet nut da tang 2 - goc canh tach phien - overlay trong suot,
+
+tile_crack_crystal,tile,anim,4,0,1,c,128x128,P0,placeholder,GEM,Vet nut tinh the tang 3 - toa tia nhu kinh vo phat sang tim xanh,
+
+tile_crack_hard,tile,anim,4,0,1,c,128x128,P0,placeholder,GEM,Vet nut da cung - khe nong do cam it nhanh,
+
+fx_break_stone,fx,anim,6,20,1.5,c,192x192,P0,placeholder,GEM,Vo da tang 2 - phien da xam tim goc canh it bui,
+
+fx_break_crystal,fx,anim,6,20,1.5,c,192x192,P0,placeholder,GEM,Vo tang 3 - manh tinh the tim xanh lap lanh,
+
+fx_break_hard,fx,anim,6,20,1.5,c,192x192,P0,placeholder,GEM,Vo da cung - khoi da to nang + tia lua cam + bui xam,
+
+fx_drill_denied,fx,anim,4,20,0.75,c,96x96,P0,placeholder,GEM,Khoan khong noi - tia lua trang vang bat nguoc,
+
+fx_gas_burst,fx,anim,8,16,2,c,256x256,P0,placeholder,GEM,Vo tui khi doc - dam khoi xanh la bung ra,
+
+ui_low_oxygen,ui,ui,1,0,0,c,1920x1080,P0,final,PROC,Vien man hinh ngat tho khi thieu oxy - giua trong suot,
+
+ui_panel_settings_bg,ui,ui,1,0,0,c,256x256,P0,final,PROC,Settings panel,28;28;28;28
+
+ui_title_divider,ui,ui,1,0,0,c,512x32,P0,final,PROC,Settings title ornament,
+
+ui_slider_track_bg,ui,ui,1,0,0,c,300x22,P0,final,PROC,Settings slider track,10;5;10;5
+
+ui_slider_fill,ui,ui,1,0,0,c,240x12,P0,final,PROC,Settings slider fill,4;3;4;3
+
+ui_slider_handle,ui,ui,1,0,0,c,40x52,P0,final,PROC,Settings slider handle,
+
+ui_arrow_left,ui,ui,1,0,0,c,64x64,P0,final,PROC,Settings left arrow,
+
+ui_arrow_right,ui,ui,1,0,0,c,64x64,P0,final,PROC,Settings right arrow,
+
+ui_btn_normal,ui,ui,1,0,0,c,474x141,P0,final,PROC,Settings button normal,48;34;48;34
+
+ui_btn_hover,ui,ui,1,0,0,c,475x142,P0,final,PROC,Settings button hover,48;34;48;34
+
+ui_btn_pressed,ui,ui,1,0,0,c,475x142,P0,final,PROC,Settings button pressed,48;34;48;34
+
+icon_oxygen,icon,ui,1,0,0,c,96x96,P0,final,GEM,Icon binh oxy,
+
+icon_hp,icon,ui,1,0,0,c,128x128,P0,final,GEM,Icon mau tho mo,
+
+icon_up_oxygen,icon,ui,1,0,0,c,128x128,P0,final,GEM,Nang cap binh oxy,
+
+
+
+Tile_IceOre_01,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + cum 3 tinh the bang xanh cyan goc canh,
+
+Tile_IceOre_02,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + mach tinh the bang xien 45 do,
+
+Tile_IceOre_03,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + vuong mien 4 tinh the bang xoe ngang,
+
+Tile_IceOre_04,tile,tile,1,0,1,c,128x128,P0,ai,GEM,Nen dat + cum tinh the bang doi kem manh bang nho,
+
+Resource_Ice_Pickup,item,sprite,1,0,0.5,c,64x64,P0,ai,GEM,Khoi tinh the bang roi ra khi dao,
+
+Icon_Ice,icon,ui,1,0,0,c,128x128,P0,final,GEM,Icon quang bang trong tui tho mo,
+
+Icon_Water,icon,ui,1,0,0,c,128x128,P0,final,GEM,Icon tai nguyen nuoc H2O trong kho Base,
+
+VFX_Ice_Break,fx,anim,6,20,1.5,c,192x192,P0,final,PROC,Hieu ung vo quang bang - manh bang va suong lanh,
+
+VFX_Ice_MiningParticles,fx,anim,6,20,0.75,c,96x96,P0,final,PROC,Hat manh bang va tia sang khi khoan quang bang,
+
+VFX_Ice_Shards,fx,anim,6,18,1,c,128x128,P1,final,PROC,Cac manh tinh the bang vang xoay,
+
+VFX_Ice_Sparkle,fx,anim,6,12,0.5,c,64x64,P1,final,PROC,Anh lap lanh tinh the bang,
+
+Anim_Ice_Melting,fx,anim,8,12,1,c,128x128,P1,final,PROC,Khoi bang tan thanh giot nuoc H2O tai Base,
+
+Equipment_GasValve,lab,ui,1,0,0,c,1312x1199,P1,ai,GPT,Chemistry Lab
+
+Equipment_Scale,lab,ui,1,0,0,c,1347x1167,P1,ai,GPT,Chemistry Lab
+
+Equipment_StirRod,lab,ui,1,0,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Product_KClSolution,lab,ui,1,0,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+ColdBar_Gradient,lab,ui,1,0,0,c,184x20,P1,final,PROC,Chemistry Lab
+
+Anim_Stir_4f,lab,anim,4,8,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Anim_Acid_Bubbling_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Anim_Acid_Vapor_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Anim_Ice_Reaction_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Panel_Inner,lab,ui,1,0,0,c,2172x724,P1,ai,GPT,Chemistry Lab
+
+Icon_Res_Herb,lab,ui,1,0,0,c,64x64,P1,ai,GPT,Chemistry Lab
+
+Anim_Catalyst_Glow_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Anim_Ice_Frost_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Anim_Fire_Reaction_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Anim_Cooler_Fan_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Anim_Heater_Glow_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Anim_Reaction_Success_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Anim_Overheat_Smoke_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Anim_Fire_Sparks_4f,lab,anim,4,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+Anim_Reaction_Failed_6f,lab,anim,6,10,0,c,256x256,P1,ai,GPT,Chemistry Lab
+
+cave_cross_center_four_inner_corners,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_edge_e,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_edge_n_01,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_edge_n_02,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_edge_n_custom_oversize,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_edge_s,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_edge_w,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_end_cap_edges_esw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_end_cap_edges_nes,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_end_cap_edges_new,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_end_cap_edges_nsw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_inner_corner_nw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_inner_corner_sw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_isolated_edges_nesw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_outer_corner_ne,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_outer_corner_nw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_outer_corner_se,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_outer_corner_sw,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_solid_center,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_solid_center1,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+unbreakable_rock_top_left,tiles,tile,1,0,1,c,130x130,P0,final,,Da khong dao duoc
+
+unbreakable_rock_top_center,tiles,tile,1,0,1,c,130x130,P0,final,,Da khong dao duoc
+
+unbreakable_rock_top_right,tiles,tile,1,0,1,c,130x130,P0,final,,Da khong dao duoc
+
+unbreakable_rock_mid_left,tiles,tile,1,0,1,c,130x130,P0,final,,Da khong dao duoc
+
+unbreakable_rock_mid_center,tiles,tile,1,0,1,c,130x130,P0,final,,Da khong dao duoc
+
+unbreakable_rock_mid_right,tiles,tile,1,0,1,c,130x130,P0,final,,Da khong dao duoc
+
+unbreakable_rock_bottom_left,tiles,tile,1,0,1,c,130x130,P0,final,,Da khong dao duoc
+
+unbreakable_rock_bottom_center,tiles,tile,1,0,1,c,130x130,P0,final,,Da khong dao duoc
+
+unbreakable_rock_bottom_right,tiles,tile,1,0,1,c,130x130,P0,final,,Da khong dao duoc
+
+cave_strip_horizontal_edges_ns,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+cave_strip_vertical_edges_ew,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
+
+Energy_ore,01. Ore,tile,1,0,0.921875,c,118x124,P0,final,,Lop quang trong suot
+
+Gold_ore,01. Ore,tile,1,0,0.9453125,c,121x120,P0,final,,Lop quang vang trong suot
+
+Kcl,01. Ore,tile,1,0,0.929688,c,119x122,P0,final,,Lop quang trong suot
+
+MG,01. Ore,tile,1,0,0.960938,c,123x113,P0,final,,Lop quang trong suot
+
+S,01. Ore,tile,1,0,0.882812,c,113x107,P0,final,,Lop quang trong suot
+
+01_Spaceship_Malfunction,Underlab_Intro_Frames,static,1,0,10,center,706x234,P0,final,,Intro comic panel,
+
+02_Crash_Landing,Underlab_Intro_Frames,static,1,0,10,center,704x234,P0,final,,Intro comic panel,
+
+03_Last_Reactor,Underlab_Intro_Frames,static,1,0,10,center,1349x211,P0,final,,Intro comic panel,
+
+04_Mining_And_Chemistry,Underlab_Intro_Frames,static,1,0,10,center,749x275,P0,final,,Intro comic panel,
+
+05_Defend_Reactor,Underlab_Intro_Frames,static,1,0,10,center,581x275,P0,final,,Intro comic panel,
+
+Opening_Space,Underlab_Intro_Frames,static,1,0,16,c,1920x1080,P0,ai,GPT,Opening space shot,
+
+Gemini_Generated_Image_rfapmhrfapmhrfap,Underlab_Intro_Frames,static,1,0,16,c,2752x1536,P0,ai,Gemini,Opening shot,
+
+ui_upg_background,UIUpdate,ui,1,0,0,c,320x192,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_category,UIUpdate,ui,1,0,0,c,160x84,P0,final,PROC,Upgrade Tree sprite,18;18;18;18
+
+ui_upg_details,UIUpdate,ui,1,0,0,c,160x84,P0,final,PROC,Upgrade Tree sprite,16;16;16;16
+
+ui_upg_inventory,UIUpdate,ui,1,0,0,c,160x84,P0,final,PROC,Upgrade Tree sprite,16;16;16;16
+
+ui_upg_inventory_row,UIUpdate,ui,1,0,0,c,80x32,P0,final,PROC,Upgrade Tree sprite,10;10;10;10
+
+ui_upg_header,UIUpdate,ui,1,0,0,c,128x48,P0,final,PROC,Upgrade Tree sprite,10;10;10;10
+
+ui_upg_footer,UIUpdate,ui,1,0,0,c,128x48,P0,final,PROC,Upgrade Tree sprite,10;10;10;10
+
+ui_upg_keycap,UIUpdate,ui,1,0,0,c,90x48,P0,final,PROC,Upgrade Tree sprite,12;12;12;12
+
+ui_upg_selection,UIUpdate,ui,1,0,0,c,224x100,P0,final,PROC,Upgrade Tree sprite,22;22;22;22
+
+ui_upg_price_available,UIUpdate,ui,1,0,0,c,144x56,P0,final,PROC,Upgrade Tree sprite,16;16;16;16
+
+ui_upg_price_locked,UIUpdate,ui,1,0,0,c,144x56,P0,final,PROC,Upgrade Tree sprite,16;16;16;16
+
+ui_upg_scroll_track,UIUpdate,ui,1,0,0,c,18x56,P0,final,PROC,Upgrade Tree sprite,0;12;0;8
+
+ui_upg_root,UIUpdate,ui,1,0,0,c,112x114,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_node_owned,UIUpdate,ui,1,0,0,c,80x80,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_node_available,UIUpdate,ui,1,0,0,c,80x80,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_node_locked,UIUpdate,ui,1,0,0,c,80x80,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_scroll_thumb,UIUpdate,ui,1,0,0,c,14x48,P0,final,PROC,Upgrade Tree sprite,0;6;0;6
+
+ui_upg_scroll_up,UIUpdate,ui,1,0,0,c,18x14,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_scroll_down,UIUpdate,ui,1,0,0,c,18x14,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_selection_pointer,UIUpdate,ui,1,0,0,c,18x12,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_owned_check,UIUpdate,ui,1,0,0,c,24x18,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_repeat,UIUpdate,ui,1,0,0,c,32x20,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_connector_dim,UIUpdate,ui,1,0,0,c,20x8,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_connector_lit,UIUpdate,ui,1,0,0,c,20x8,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_connector_vertical,UIUpdate,ui,1,0,0,c,8x20,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_connector_joint,UIUpdate,ui,1,0,0,c,10x10,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_title_mark,UIUpdate,ui,1,0,0,c,48x52,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_root_icon_miner,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_root_icon_dome,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_root_icon_turret,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_root_icon_module,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_resource_iron,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_resource_kcl,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_resource_mg,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_resource_water,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_drill_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_drill_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_drill_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_drill_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_drill_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_drill_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_drill_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_drill_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_boot_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_boot_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_boot_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_boot_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_boot_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_boot_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_boot_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_boot_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_oxygen_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_oxygen_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_oxygen_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_oxygen_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_oxygen_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_oxygen_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_oxygen_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_oxygen_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_pack_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_pack_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_pack_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_pack_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_pack_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_pack_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_pack_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_pack_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_shield_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_shield_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_shield_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_shield_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_shield_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_shield_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_shield_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_shield_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_wrench_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_wrench_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_bolt_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_bolt_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_bolt_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_bolt_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_bolt_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_bolt_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_bolt_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_bolt_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_burst_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_burst_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_burst_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_burst_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_burst_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_burst_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_burst_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_burst_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_rotate_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_rotate_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_rotate_2,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_rotate_2_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_rotate_3,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_rotate_3_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_rotate_4,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_rotate_4_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_radar_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_radar_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_bomb_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_bomb_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_portal_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_portal_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_lift_1,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+ui_upg_icon_lift_1_locked,UIUpdate,ui,1,0,0,c,48x48,P0,final,PROC,Upgrade Tree sprite,
+
+char_player_fall,char,anim,4,10,1.1,bc,256x256,P1,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
+
+char_player_land,char,anim,4,16,1.1,bc,256x256,P1,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
+
+char_player_stop,char,anim,5,16,1.1,bc,256x256,P1,final,Spine,Bake tu rig Spine 3/4 (Tools/spine_bake.py),
+
+char_player_takeoff,char,anim,8,32,1.1,bc,256x256,P1,final,Spine,Lay da cat canh jetpack (1 lan) - Tools/spine_bake.py,
+
+
+
+Drill 8fr,char/Phi hanh gia,sprite_manual,8,0,1,c,2296x274,P0,final,,Spritesheet Player Animator
+
+Drilldown 8fr,char/Phi hanh gia,sprite_manual,8,0,1,c,1528x288,P0,final,,Spritesheet Player Animator
+
+DrillFly 8fr,char/Phi hanh gia,sprite_manual,8,0,1,c,3224x310,P0,final,,Spritesheet Player Animator
+
+DrillUp 8fr,char/Phi hanh gia,sprite_manual,8,0,1,c,1432x507,P0,final,,Spritesheet Player Animator
+
+fly 12fr,char/Phi hanh gia,sprite_manual,12,0,1,c,3048x306,P0,final,,Spritesheet Player Animator
+
+flydown 12fr,char/Phi hanh gia,sprite_manual,12,0,1,c,2892x295,P0,final,,Spritesheet Player Animator
+
+flyup 12fr,char/Phi hanh gia,sprite_manual,12,0,1,c,1908x381,P0,final,,Spritesheet Player Animator
+
+idle,char/Phi hanh gia,sprite_manual,6,0,1,c,1158x280,P0,final,,Spritesheet Player Animator
+
+idlefly 12fr,char/Phi hanh gia,sprite_manual,12,0,1,c,2760x375,P0,final,,Spritesheet Player Animator
+
+idletofly 4fr,char/Phi hanh gia,sprite_manual,4,0,1,c,620x339,P0,final,,Spritesheet Player Animator
+
+Jump 11fr,char/Phi hanh gia,sprite_manual,11,0,1,c,2046x429,P0,final,,Spritesheet Player Animator
+
+run 12fr,char/Phi hanh gia,sprite_manual,12,0,1,c,2712x280,P0,final,,Spritesheet Player Animator
+
+ui_panel_metal,ui,ui,1,0,0,c,256x256,P0,final,UIKit,Khung panel kim loai HP 9-slice,28;28;28;28
+
+ui_panel_alert_metal,ui,ui,1,0,0,c,256x256,P0,final,UIKit,Khung panel canh bao kim loai HP 9-slice,28;28;28;28
+
+ui_panel_inset_metal,ui,ui,1,0,0,c,256x256,P0,final,UIKit,Khung con kim loai HP 9-slice,20;20;20;20
+
+ui_panel_inset_alert_metal,ui,ui,1,0,0,c,256x256,P0,final,UIKit,Khung con canh bao kim loai HP 9-slice,20;20;20;20
+
+ui_panel_frame,ui,ui,1,0,0,c,256x256,P0,final,UIKit,Vien khung kim loai trong suot 9-slice,24;24;24;24
+
+ui_panel_alert_frame,ui,ui,1,0,0,c,256x256,P0,final,UIKit,Vien khung canh bao trong suot 9-slice,24;24;24;24
+
+ui_dossier_panel,ui,ui,1,0,0,c,256x256,P0,final,UIKit,So cong thuc nen giay 9-slice,24;24;24;24
+
+ui_dossier_card,ui,ui,1,0,0,c,256x256,P0,final,UIKit,The cong thuc nen giay 9-slice,16;16;16;16
+
+ui_toast_warning,ui,ui,1,0,0,c,360x44,P0,final,UIKit,Thanh canh bao oxy noi 9-slice,16;12;16;12
+
+ui_mix_slot_filled,ui,ui,1,0,0,c,120x128,P0,final,UIKit,O nguyen lieu tram tron co chat 9-slice,18;18;18;18
+
+ui_mix_slot_empty,ui,ui,1,0,0,c,120x128,P0,final,UIKit,O nguyen lieu tram tron trong 9-slice,18;18;18;18
+
+ui_mix_output_panel,ui,ui,1,0,0,c,300x96,P0,final,UIKit,O ket qua tram tron 9-slice,18;18;18;18
+
+ui_footer_hint_bar,ui,ui,1,0,0,c,280x40,P0,final,UIKit,Thanh goi y phim chan trang 9-slice,16;10;16;14
+
+ui_button_hover,ui,ui,1,0,0,c,475x142,P0,final,UIKit,Nut bam khi hover 9-slice,48;34;48;34
+
+ui_keycap,ui,ui,1,0,0,c,88x56,P0,final,UIKit,O phim tat keycap 9-slice,14;14;14;12
+
+ui_bar_fill_hp,ui,ui,1,0,0,c,256x22,P0,final,UIKit,Thanh fill mau do 9-slice,6;4;6;4
+
+ui_bar_fill_cyan,ui,ui,1,0,0,c,256x22,P0,final,UIKit,Thanh fill oxy cyan 9-slice,6;4;6;4
+
+ui_bar_fill_amber,ui,ui,1,0,0,c,256x22,P0,final,UIKit,Thanh fill canh bao cam 9-slice,6;4;6;4
+
+ui_bar_fill_acid,ui,ui,1,0,0,c,256x22,P0,final,UIKit,Thanh fill tien do axit xanh la 9-slice,6;4;6;4
+
+ui_bar_fill_heat,ui,ui,1,0,0,c,256x22,P0,final,UIKit,Thanh gradient nhiet phan ung 9-slice,6;4;6;4
+
+ui_bar_fill_weight,ui,ui,1,0,0,c,256x22,P0,final,UIKit,Thanh fill tai trong tui 9-slice,6;4;6;4
+
+ui_depth_marker,ui,ui,1,0,0,c,160x18,P0,final,UIKit,Kim danh dau do sau,
+
+ui_mix_arrow,ui,ui,1,0,0,c,48x56,P0,final,UIKit,Mui ten huong ket qua tram tron,
+
+ui_upgrade_node_avail,ui,ui,1,0,0,c,128x128,P0,final,UIKit,Node cay nang cap kha dung,
+
+ui_upgrade_node_bought,ui,ui,1,0,0,c,254x256,P0,final,UIKit,Node cay nang cap da mua,
+
+ui_upgrade_node_selected,ui,ui,1,0,0,c,128x128,P0,final,UIKit,Node cay nang cap dang chon,
+
+ui_upgrade_root_frame,ui,ui,1,0,0,c,88x88,P0,final,UIKit,Khung goc nhanh cay nang cap,
+
+ui_upgrade_tag_avail,ui,ui,1,0,0,c,96x36,P0,final,UIKit,Nhan gia nang cap kha dung 9-slice,10;8;16;8
+
+ui_upgrade_tag_bought,ui,ui,1,0,0,c,96x36,P0,final,UIKit,Nhan gia nang cap da mua 9-slice,10;8;16;8
+
+ui_upgrade_tag_locked,ui,ui,1,0,0,c,96x36,P0,final,UIKit,Nhan gia nang cap dang khoa 9-slice,10;8;16;8
+
+ui_upgrade_tag_selected,ui,ui,1,0,0,c,96x36,P0,final,UIKit,Nhan gia nang cap dang chon 9-slice,10;8;16;8
+
+ui_pipe_done,ui,ui,1,0,0,c,64x12,P0,final,UIKit,Ong noi cay nang cap da mua,
+
+ui_pipe_lit,ui,ui,1,0,0,c,64x12,P0,final,UIKit,Ong noi cay nang cap sang,
+
+ui_pipe_locked,ui,ui,1,0,0,c,64x12,P0,final,UIKit,Ong noi cay nang cap khoa,
+
+ui_pip_ok,ui,ui,1,0,0,c,24x24,P0,final,UIKit,Dau cham xac nhan da mua,
+
+ui_cost_tag,ui,ui,1,0,0,c,160x56,P0,final,UIKit,Nhan gia 9-slice,10;8;10;8
+
+icon_audio_master,icon,ui,1,0,0,c,96x96,P0,final,UIKit,Icon am luong tong,
+
+icon_audio_music,icon,ui,1,0,0,c,96x96,P0,final,UIKit,Icon am nhac,
+
+icon_audio_sfx,icon,ui,1,0,0,c,96x96,P0,final,UIKit,Icon hieu ung am thanh,
+
+icon_power,icon,ui,1,0,0,c,96x96,P0,final,UIKit,Icon toc do ban phao / nang luong,
+
+icon_reactor_heat,icon,ui,1,0,0,c,231x295,P0,final,UIKit,Icon nhiet lo phan ung,
+
+icon_up_autofire,icon,ui,1,0,0,c,96x96,P0,final,UIKit,Icon nang cap tu dong ban,
+
+lab_bg_room,lab,ui,1,0,0,c,1920x1080,P0,final,GEM,Nen phong thi nghiem kim loai vom kinh,
+lab_workbench,lab,ui,1,0,0,c,1024x320,P0,final,GEM,Ban thi nghiem kim loai va dong,
+lab_shelf,lab,ui,1,0,0,c,360x260,P0,final,GEM,Ke thi nghiem treo tuong voi tinh the,
+lab_lamp,lab,ui,1,0,0,c,360x220,P0,final,GEM,Den treo tran phong thi nghiem,
+lab_blueprint,lab,ui,1,0,0,c,384x288,P0,final,GEM,Ban ve hologram dan va phan tu,
+lab_jar_sulfur,lab,ui,1,0,0,c,256x320,P0,final,GEM,Lo luu huynh S ve tay,
+lab_jar_mg,lab,ui,1,0,0,c,256x320,P0,final,GEM,Lo magie Mg ve tay,
+lab_jar_kcl,lab,ui,1,0,0,c,256x320,P0,final,GEM,Lo muoi KCl ve tay,
+lab_jar_oxygen,lab,ui,1,0,0,c,256x320,P0,final,GEM,Binh khi Oxy O2 ve tay,
+lab_jar_water,lab,ui,1,0,0,c,256x320,P0,final,GEM,Lo nuoc H2O ve tay,
+lab_jar_catalyst,lab,ui,1,0,0,c,256x320,P0,final,GEM,Lo xuc tac V2O5 ve tay,
+lab_reactor_base,lab,ui,1,0,0,c,320x360,P0,final,GEM,De binh phan ung kim loai,
+lab_reactor_glass_back,lab,ui,1,0,0,c,320x360,P0,final,GEM,Lop kinh sau binh phan ung,
+lab_reactor_liquid,lab,ui,1,0,0,c,320x360,P0,final,GEM,Lop dung dich binh phan ung to mau dong,
+lab_reactor_glass_front,lab,ui,1,0,0,c,320x360,P0,final,GEM,Lop kinh truoc va vach chia binh phan ung,
+lab_reactor_glow,lab,ui,1,0,0,c,320x360,P0,final,GEM,Lop phat sang binh phan ung,
+lab_catalyst_crystal,lab,ui,1,0,0,c,128x128,P0,final,GEM,Tinh the xuc tac V2O5,
+lab_catalyst_slot,lab,ui,1,0,0,c,128x128,P0,final,GEM,O gan xuc tac V2O5 kim loai,
+lab_prod_so2,lab,ui,1,0,0,c,128x128,P0,final,GEM,San pham trung gian SO2,
+lab_prod_so3,lab,ui,1,0,0,c,128x128,P0,final,GEM,San pham trung gian SO3,
+lab_prod_h2so4,lab,ui,1,0,0,c,128x128,P0,final,GEM,San pham H2SO4,
+lab_prod_mgo,lab,ui,1,0,0,c,128x128,P0,final,GEM,San pham MgO,
+lab_prod_heat,lab,ui,1,0,0,c,128x128,P0,final,GEM,San pham toa nhiet,
+lab_prod_cold,lab,ui,1,0,0,c,128x128,P0,final,GEM,San pham dung dich lanh,
+lab_cold_gradient,lab,ui,1,0,0,c,256x24,P0,final,GEM,Thanh gradient nhiet thu nhiet cho dan bang,
+lab_temp_target_zone,lab,ui,1,0,0,c,64x36,P0,final,GEM,Vung toi uu tren thanh nhiet 9-slice,8;6;8;6
+lab_temp_indicator,lab,ui,1,0,0,c,32x56,P0,final,GEM,Kim chi nhiet do phan ung,
+lab_icon_cool,lab,ui,1,0,0,c,64x64,P0,final,GEM,Nut giam nhiet phan ung,
+lab_icon_heat,lab,ui,1,0,0,c,64x64,P0,final,GEM,Nut tang nhiet phan ung,
+lab_icon_temp_low,lab,ui,1,0,0,c,64x64,P0,final,GEM,Trang thai nhiet thap,
+lab_icon_temp_valid,lab,ui,1,0,0,c,64x64,P0,final,GEM,Trang thai nhiet toi uu,
+lab_icon_temp_overheat,lab,ui,1,0,0,c,64x64,P0,final,GEM,Trang thai qua nhiet,
+lab_anim_acid_bubbling_6f,lab,anim,6,10,0,c,256x256,P0,final,GEM,Hieu ung bot axit soi 6 frame,
+lab_anim_acid_vapor_6f,lab,anim,6,10,0,c,256x256,P0,final,GEM,Hieu ung hoi axit 6 frame,
+lab_anim_fire_reaction_6f,lab,anim,6,10,0,c,256x256,P0,final,GEM,Hieu ung phan ung lua 6 frame,
+lab_anim_fire_sparks_4f,lab,anim,4,10,0,c,256x256,P0,final,GEM,Hieu ung tia lua 4 frame,
+lab_anim_ice_reaction_6f,lab,anim,6,10,0,c,256x256,P0,final,GEM,Hieu ung phan ung bang 6 frame,
+lab_anim_ice_frost_4f,lab,anim,4,10,0,c,256x256,P0,final,GEM,Hieu ung tinh the bang 4 frame,
+lab_anim_overheat_smoke_6f,lab,anim,6,10,0,c,256x256,P0,final,GEM,Hieu ung khoi qua nhiet 6 frame,
+lab_anim_catalyst_glow_4f,lab,anim,4,8,0,c,256x256,P0,final,GEM,Hieu ung phat sang xuc tac 4 frame,
+lab_anim_heater_glow_4f,lab,anim,4,10,0,c,256x256,P0,final,GEM,Hieu ung den gia nhiet 4 frame,
+lab_anim_cooler_fan_4f,lab,anim,4,12,0,c,256x256,P0,final,GEM,Hieu ung quat lam mat 4 frame,
+lab_anim_success_6f,lab,anim,6,12,0,c,256x256,P0,final,GEM,Hieu ung phan ung thanh cong 6 frame,
+lab_anim_failed_6f,lab,anim,6,12,0,c,256x256,P0,final,GEM,Hieu ung phan ung that bai 6 frame,

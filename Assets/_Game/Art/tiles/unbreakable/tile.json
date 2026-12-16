@@ -1,0 +1,28 @@
+{"skeleton":{"images":""},
+"bones":[{"name":"root"}],
+"slots":[
+	{"name":"unbreakable_rock_mid_center","bone":"root","attachment":"unbreakable_rock_mid_center"},
+	{"name":"unbreakable_rock_bottom_center","bone":"root","attachment":"unbreakable_rock_bottom_center"},
+	{"name":"unbreakable_rock_bottom_right","bone":"root","attachment":"unbreakable_rock_bottom_right"},
+	{"name":"unbreakable_rock_mid_right","bone":"root","attachment":"unbreakable_rock_mid_right"},
+	{"name":"unbreakable_rock_top_right","bone":"root","attachment":"unbreakable_rock_top_right"},
+	{"name":"unbreakable_rock_top_center","bone":"root","attachment":"unbreakable_rock_top_center"},
+	{"name":"unbreakable_rock_top_left","bone":"root","attachment":"unbreakable_rock_top_left"},
+	{"name":"unbreakable_rock_mid_left","bone":"root","attachment":"unbreakable_rock_mid_left"},
+	{"name":"unbreakable_rock_bottom_left","bone":"root","attachment":"unbreakable_rock_bottom_left"}
+],
+"skins":{
+	"default":{
+		"unbreakable_rock_bottom_left":{"unbreakable_rock_bottom_left":{"x":193,"y":572,"width":130,"height":130}},
+		"unbreakable_rock_mid_left":{"unbreakable_rock_mid_left":{"x":193,"y":700,"width":130,"height":130}},
+		"unbreakable_rock_top_left":{"unbreakable_rock_top_left":{"x":193,"y":828,"width":130,"height":130}},
+		"unbreakable_rock_top_center":{"unbreakable_rock_top_center":{"x":321,"y":828,"width":130,"height":130}},
+		"unbreakable_rock_top_right":{"unbreakable_rock_top_right":{"x":449,"y":828,"width":130,"height":130}},
+		"unbreakable_rock_mid_right":{"unbreakable_rock_mid_right":{"x":449,"y":700,"width":130,"height":130}},
+		"unbreakable_rock_bottom_right":{"unbreakable_rock_bottom_right":{"x":449,"y":572,"width":130,"height":130}},
+		"unbreakable_rock_bottom_center":{"unbreakable_rock_bottom_center":{"x":321,"y":572,"width":130,"height":130}},
+		"unbreakable_rock_mid_center":{"unbreakable_rock_mid_center":{"x":321,"y":700,"width":130,"height":130}}
+	}
+},
+"animations":{"animation":{}}
+}

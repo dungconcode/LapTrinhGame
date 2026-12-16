@@ -6,8 +6,10 @@ namespace Underlab.Defense
     public class DefenseAudio : MonoBehaviour
     {
         public DefenseAudioConfig config;
+        private const float DefenseFadeInSeconds = 0.25f;
         private AudioSource effects, music;
         private AudioClip shot, explosion, warning, miningTrack, defenseTrack;
+        private float musicGain = 1f;
         private void Awake()
         {
             effects = gameObject.AddComponent<AudioSource>(); effects.playOnAwake = false; effects.volume = config.effectsVolume;
@@ -15,18 +17,48 @@ namespace Underlab.Defense
             shot = config.shot ? config.shot : Tone("shot", new[] { config.shotFrequency }, config.effectSeconds, false);
             explosion = config.explosion ? config.explosion : Tone("explosion", new[] { config.explosionFrequency }, config.effectSeconds, true);
             warning = config.warning ? config.warning : Tone("warning", new[] { config.warningFrequency }, config.effectSeconds, false);
-            miningTrack = config.miningMusic ? config.miningMusic : Tone("mining", config.miningNotes, config.musicSeconds, false);
+            if (config.playMiningMusic)
+                miningTrack = config.miningMusic ? config.miningMusic : Tone("mining", config.miningNotes, config.musicSeconds, false);
             defenseTrack = config.defenseMusic ? config.defenseMusic : Tone("defense", config.defenseNotes, config.musicSeconds, false);
         }
         private void OnEnable() { GameEvents.PhaseChanged += Phase; GameEvents.WaveWarning += Warn; }
-        private void OnDisable() { GameEvents.PhaseChanged -= Phase; GameEvents.WaveWarning -= Warn; AudioListener.pause = false; }
+        private void OnDisable()
+        {
+            GameEvents.PhaseChanged -= Phase;
+            GameEvents.WaveWarning -= Warn;
+            music.Stop();
+            AudioListener.pause = false;
+        }
+
         private void Warn(int wave) => effects.PlayOneShot(warning);
-        private void Update() => music.volume = config.musicVolume * Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.music", 9) / 10f);
+
+        private void Update()
+        {
+            if (!music.isPlaying) return;
+            musicGain = Mathf.MoveTowards(musicGain, 1f, Time.unscaledDeltaTime / DefenseFadeInSeconds);
+            ApplyMusicVolume();
+        }
+
+        private void ApplyMusicVolume() =>
+            music.volume = musicGain * config.musicVolume * Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.music", 9) / 10f);
+
         private void Phase(GamePhase phase)
         {
             music.Stop();
-            if (phase == GamePhase.Mining || phase == GamePhase.Defense)
-            { music.clip = phase == GamePhase.Mining ? miningTrack : defenseTrack; music.Play(); }
+            bool defending = phase == GamePhase.Defense;
+            music.clip = defending ? defenseTrack : phase == GamePhase.Mining ? miningTrack : null;
+            if (!music.clip) return;
+
+            if (defending && config.defenseMusic)
+            {
+                // Bắt đầu ở đoạn nhạc vào rõ, rồi lên âm nhẹ để tránh bật đột ngột giữa bài.
+                int start = Mathf.RoundToInt(config.defenseMusicStartSeconds * music.clip.frequency);
+                music.timeSamples = Mathf.Clamp(start, 0, music.clip.samples - 1);
+            }
+
+            musicGain = defending ? 0f : 1f;
+            ApplyMusicVolume();
+            music.Play();
         }
         public void Shot() => effects.PlayOneShot(shot);
         public void Explosion() => effects.PlayOneShot(explosion);

@@ -125,6 +125,12 @@ MonoBehaviour:
     defaultLoop: 0
     speedMultiplier: 1
     sideSpeedMultiplier: 0
+  - gameId: char_player_choke
+    spineAnim: choke
+    sideSpineAnim: 
+    defaultLoop: 1
+    speedMultiplier: 1
+    sideSpeedMultiplier: 0
   - gameId: char_player_death
     spineAnim: death
     sideSpineAnim: 

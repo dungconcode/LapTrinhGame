@@ -44,6 +44,8 @@ namespace Underlab.Defense
         [Header("Dome Rail Movement")]
         [Tooltip("Tâm mái vòm (tọa độ local theo DefenseRoot nếu có parent, ngược lại là world).")]
         public Vector2 domeCenter = new Vector2(0f, -0.24f);
+        [SerializeField] private float boardingAnchorX;
+        [SerializeField] private float boardingAnchorY = 2f + DomeVisual.DomeOffsetY;
         [Min(0.1f)] public float radiusX = 2.28f;
         [Min(0.1f)] public float radiusY = 1.83f;
         [Range(0f, 180f)] public float minAngle = 10f;
@@ -72,13 +74,13 @@ namespace Underlab.Defense
             ? (Vector2)transform.parent.TransformPoint(domeCenter)
             : domeCenter;
 
-        // Giữ nguyên vị trí ghế máy tính cố định trong dome (hạ đồng bộ theo DomeOffsetY) khi pháo trượt dọc ray.
+        // Ghế máy tính cố định trong vòm, độc lập với vị trí pháo trên ray.
         public Vector2 BoardingPosition
         {
             get
             {
                 Vector2 anchor = transform.parent
-                    ? (Vector2)transform.parent.TransformPoint(new Vector3(0f, 2f + DomeVisual.DomeOffsetY, 0f))
+                    ? (Vector2)transform.parent.TransformPoint(new Vector3(boardingAnchorX, boardingAnchorY, 0f))
                     : initialWorldAnchor;
                 return anchor + pool.config.turretBoardingOffset;
             }
@@ -527,15 +529,13 @@ namespace Underlab.Defense
 
         private void SpawnMuzzleFlash(AmmoVisualSet visual, Vector3 firePos)
         {
-            if (activeMuzzleFlash) Destroy(activeMuzzleFlash);
-
             if (visual != null && visual.muzzleFlashPrefab)
             {
                 Transform anchor = firePoint ? firePoint : transform;
-                activeMuzzleFlash = Instantiate(visual.muzzleFlashPrefab, anchor, false);
-                activeMuzzleFlash.transform.localPosition = Vector3.zero;
-                activeMuzzleFlash.transform.localRotation = Quaternion.identity;
-                var vfx = activeMuzzleFlash.GetComponent<TurretVfxSprite>();
+                var flashObj = Instantiate(visual.muzzleFlashPrefab, anchor, false);
+                flashObj.transform.localPosition = Vector3.zero;
+                flashObj.transform.localRotation = Quaternion.identity;
+                var vfx = flashObj.GetComponent<TurretVfxSprite>();
                 if (vfx)
                 {
                     vfx.destroyOnFinish = true;
@@ -543,11 +543,13 @@ namespace Underlab.Defense
                 }
                 else
                 {
-                    Destroy(activeMuzzleFlash, Mathf.Max(0.05f, visual.muzzleFlashDuration));
+                    Destroy(flashObj, Mathf.Max(0.05f, visual.muzzleFlashDuration));
                 }
+                activeMuzzleFlash = flashObj;
                 return;
             }
 
+            if (activeMuzzleFlash) Destroy(activeMuzzleFlash);
             // Fallback về ArtFx cũ nếu chưa gắn prefab muzzle flash.
             var flash = Underlab.Art.ArtFx.Spawn("fx_muzzle_flash", firePos, 16, 0.9f, rotationZ: aimAngle);
             activeMuzzleFlash = flash;
@@ -564,7 +566,10 @@ namespace Underlab.Defense
             AmmoVisualSet visual = GetVisualSet(index);
             Vector3 firePos = MuzzlePosition;
             SpawnMuzzleFlash(visual, firePos);
-            Underlab.Art.Fx.Muzzle(firePos, aimAngle, index);
+            if (visual != null && visual.muzzleFlashPrefab)
+                Underlab.Art.Fx.Shake(0.025f, 0.055f);
+            else
+                Underlab.Art.Fx.Muzzle(firePos, aimAngle, index);
 
             Vector2 fireDirection = FireDirection;
             // Giữ đoạn kiểm tra va chạm ban đầu thẳng từ thân Turret tới miệng nòng.

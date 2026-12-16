@@ -1,0 +1,429 @@
+fileFormatVersion: 2
+guid: 61547db9b1184cc4c9765952b3a036c0
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2260917805583160039
+    second: idlefly 12fr_0
+  - first:
+      213: 2938866242045322847
+    second: idlefly 12fr_1
+  - first:
+      213: -1800723784831776530
+    second: idlefly 12fr_2
+  - first:
+      213: -7296179954025669246
+    second: idlefly 12fr_3
+  - first:
+      213: 5470043643818779374
+    second: idlefly 12fr_4
+  - first:
+      213: -5716869248101974612
+    second: idlefly 12fr_5
+  - first:
+      213: 176058321941432804
+    second: idlefly 12fr_6
+  - first:
+      213: 8707600030015919313
+    second: idlefly 12fr_7
+  - first:
+      213: 7917190315637593380
+    second: idlefly 12fr_8
+  - first:
+      213: -586911465380354583
+    second: idlefly 12fr_9
+  - first:
+      213: 3714930967577061007
+    second: idlefly 12fr_10
+  - first:
+      213: -526876103510131290
+    second: idlefly 12fr_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: idlefly 12fr_0
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 37
+        width: 197
+        height: 324
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e2d32ce3c4606f10800000000000000
+      internalID: 2260917805583160039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: idlefly 12fr_1
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 34
+        width: 198
+        height: 328
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f56af7fb643f8c820800000000000000
+      internalID: 2938866242045322847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: idlefly 12fr_2
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 28
+        width: 201
+        height: 336
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee84182224b8207e0800000000000000
+      internalID: -1800723784831776530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: idlefly 12fr_3
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 21
+        width: 204
+        height: 346
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28d59f61df2ceba90800000000000000
+      internalID: -7296179954025669246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: idlefly 12fr_4
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 14
+        width: 207
+        height: 356
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee2a3b766bf79eb40800000000000000
+      internalID: 5470043643818779374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: idlefly 12fr_5
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 9
+        width: 210
+        height: 363
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cadf68745b999a0b0800000000000000
+      internalID: -5716869248101974612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: idlefly 12fr_6
+      rect:
+        serializedVersion: 2
+        x: 1397
+        y: 6
+        width: 212
+        height: 367
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e9021b6c1c717200800000000000000
+      internalID: 176058321941432804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: idlefly 12fr_7
+      rect:
+        serializedVersion: 2
+        x: 1628
+        y: 9
+        width: 210
+        height: 363
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d4974ba71c97d870800000000000000
+      internalID: 8707600030015919313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: idlefly 12fr_8
+      rect:
+        serializedVersion: 2
+        x: 1859
+        y: 14
+        width: 207
+        height: 356
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 425ddbe15a28fdd60800000000000000
+      internalID: 7917190315637593380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: idlefly 12fr_9
+      rect:
+        serializedVersion: 2
+        x: 2090
+        y: 21
+        width: 204
+        height: 346
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e5666fb12fdad7f0800000000000000
+      internalID: -586911465380354583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: idlefly 12fr_10
+      rect:
+        serializedVersion: 2
+        x: 2322
+        y: 28
+        width: 201
+        height: 336
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f86678f48061e8330800000000000000
+      internalID: 3714930967577061007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: idlefly 12fr_11
+      rect:
+        serializedVersion: 2
+        x: 2553
+        y: 34
+        width: 198
+        height: 328
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6adf2a1b9f820b8f0800000000000000
+      internalID: -526876103510131290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      idlefly 12fr_0: 2260917805583160039
+      idlefly 12fr_1: 2938866242045322847
+      idlefly 12fr_10: 3714930967577061007
+      idlefly 12fr_11: -526876103510131290
+      idlefly 12fr_2: -1800723784831776530
+      idlefly 12fr_3: -7296179954025669246
+      idlefly 12fr_4: 5470043643818779374
+      idlefly 12fr_5: -5716869248101974612
+      idlefly 12fr_6: 176058321941432804
+      idlefly 12fr_7: 8707600030015919313
+      idlefly 12fr_8: 7917190315637593380
+      idlefly 12fr_9: -586911465380354583
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

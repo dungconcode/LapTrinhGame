@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="44" viewBox="0 0 360 44">
+  <defs>  <linearGradient id="twg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#40281c"/>
+    <stop offset="100%" stop-color="#2b1b14"/>
+  </linearGradient></defs>
+    <polygon points="8.5,1.5 351.5,1.5 358.5,8.5 358.5,35.5 351.5,42.5 8.5,42.5 1.5,35.5 1.5,8.5" fill="#d4943e"/>
+  <polygon points="9.5,3.5 350.5,3.5 356.5,9.5 356.5,34.5 350.5,40.5 9.5,40.5 3.5,34.5 3.5,9.5" fill="url(#twg)"/>
+  <polygon points="9.5,3.5 350.5,3.5 356.5,9.5 356.5,14 3.5,14 3.5,9.5" fill="#f7c879" opacity="0.14"/>
+</svg>

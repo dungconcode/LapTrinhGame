@@ -1,4 +1,5 @@
 using UnityEngine;
+using DG.Tweening;
 using Underlab.Art;
 using Underlab.Core;
 using Underlab.Mining;
@@ -18,6 +19,13 @@ namespace Underlab.Player
         [SerializeField] private float combatCameraY = 9f;
         [SerializeField, Min(0f)] private float verticalSmoothTime = 0.25f;
 
+        [SerializeField] private Vector3 baseAnchor = new Vector3(.57f, 1.49f, -10f);
+        [SerializeField, Min(.01f)] private float transitionSeconds = 1f;
+        [SerializeField] private Ease transitionEase = Ease.InOutSine;
+        private Tween transition;
+        private float baseWeight;
+        private bool anchoring;
+        private PlayerController player;
         private Camera cam;
         private float horizontalVelocity, verticalVelocity;
 
@@ -47,6 +55,9 @@ namespace Underlab.Player
             GameEvents.PhaseChanged -= OnPhaseChanged;
             Fx.ShakeRequested -= Shake;
             lastBaseHp = -1;
+            transition?.Kill();
+            anchoring = false;
+            baseWeight = 0f;
         }
 
         private void OnPhaseChanged(GamePhase phase) => defensePhase = phase == GamePhase.Defense;
@@ -94,7 +105,17 @@ namespace Underlab.Player
                 float k = shakeAmp * Mathf.Clamp01(shakeTime / shakeDuration);
                 shake = (Vector3)(Random.insideUnitCircle * k);
             }
-            transform.position = basePos + shake;
+            if (!player || player.transform != target) player = target.GetComponent<PlayerController>();
+            bool inside = !surfaceView && player && player.InBase;
+            if (anchoring != inside)
+            {
+                anchoring = inside;
+                transition?.Kill();
+                float goal = inside ? 1f : 0f;
+                transition = DOTween.To(() => baseWeight, value => baseWeight = value, goal,
+                    transitionSeconds * Mathf.Abs(goal - baseWeight)).SetEase(transitionEase).SetUpdate(true);
+            }
+            transform.position = Vector3.Lerp(basePos, baseAnchor, baseWeight) + shake;
         }
 
         private Vector3 Clamp(Vector3 p, bool surfaceView)

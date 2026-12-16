@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="100" viewBox="0 0 520 100">
+  <defs>  <pattern id="haz4" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="12" height="24" fill="#9e2f42"/><rect x="12" width="12" height="24" fill="#3b1420"/>
+  </pattern></defs>
+    <polygon points="17,4 503,4 517,18 517,82 503,96 17,96 3,82 3,18" fill="#5c2130"/>
+  <polygon points="17,6 503,6 515,18 515,82 503,94 17,94 5,82 5,18" fill="#cc495a"/>
+  <polygon points="18,9 502,9 512,19 512,81 502,91 18,91 8,81 8,19" fill="#26121d" fill-opacity="0.94"/>
+  <rect x="22" y="10" width="476" height="9" fill="url(#haz4)"/>
+  <rect x="22" y="81" width="476" height="9" fill="url(#haz4)"/>
+  <polygon points="15,28 31,28 38,50 31,72 15,72" fill="#d95262"/>
+  <polygon points="505,28 489,28 482,50 489,72 505,72" fill="#d95262"/>
+  <polygon points="24,45 29,50 24,55 19,50" fill="#ffd9de"/>
+  <polygon points="496,45 501,50 496,55 491,50" fill="#ffd9de"/>
+</svg>

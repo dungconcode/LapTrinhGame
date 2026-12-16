@@ -7,6 +7,8 @@ namespace Underlab.Defense
     {
         public AudioClip shot, explosion, warning, miningMusic, defenseMusic;
         [Range(0, 1)] public float effectsVolume = .2f, musicVolume = .08f;
+        public bool playMiningMusic = true;
+        [Min(0f)] public float defenseMusicStartSeconds;
         public float shotFrequency = 180, explosionFrequency = 60, warningFrequency = 660;
         public float effectSeconds = .12f, musicSeconds = 4;
         public float[] miningNotes = { 130.81f, 164.81f, 196, 164.81f };

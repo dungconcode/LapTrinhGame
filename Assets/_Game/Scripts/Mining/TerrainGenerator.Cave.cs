@@ -130,7 +130,16 @@ namespace Underlab.Mining
         private void PaintCaveCell(Vector3Int position)
         {
             if (!ToIndex(position, out int x, out int y)) return;
-            // Giữ collider vùng không đào được ở dải nền trên (rows 0..SurfaceBandRows-1) nhưng không vẽ tile che background mặt đất.
+            var cell = cells[x, y];
+            var unbreakable = cell.IsSolid && !cell.IsBreakable ? UnbreakableRockTile(position) : null;
+            if (unbreakable)
+            {
+                SetArtTile(caveVisuals, position, unbreakable, Matrix4x4.identity);
+                oreVisuals.SetTile(position, null);
+                SetGoldSparkle(position, false);
+                return;
+            }
+
             if (revealedCave[x, y] || (config.carveBaseEntrance && y < SurfaceBandRows))
             {
                 caveVisuals.SetTile(position, null);
@@ -139,7 +148,6 @@ namespace Underlab.Mining
                 return;
             }
 
-            var cell = cells[x, y];
             int sides = 0, corners = 0;
             if (cell.IsSolid)
             {
@@ -150,6 +158,7 @@ namespace Underlab.Mining
                 }
             }
 
+            if (sides == 0 && IsShaftFloorCorner(position)) corners = 0;
             uint variation = CaveVariation(position);
             TileBase ground = config.caveEdges[sides];
             Matrix4x4 transform = Matrix4x4.identity;
@@ -193,6 +202,44 @@ namespace Underlab.Mining
             SetArtTile(oreVisuals, position, ore, transform);
             SetGoldSparkle(position, goldRevealed);
         }
+
+        private TileBase UnbreakableRockTile(Vector3Int position)
+        {
+            var tiles = config.unbreakableRockTiles;
+            if (tiles == null || tiles.Length != 9) return null;
+
+            // Vách trong của giếng hiện sẵn. Các mặt khác chỉ lộ khi đào ô bên cạnh.
+            int row = IsExcavatedOpening(position + Vector3Int.up) ? 0 :
+                IsExcavatedOpening(position + Vector3Int.down) ? 2 : 1;
+            int column = IsVisibleRockSide(position + Vector3Int.left) ? 0 :
+                IsVisibleRockSide(position + Vector3Int.right) ? 2 : 1;
+            return row == 1 && column == 1 ? config.caveEdges[0] : tiles[row * 3 + column];
+        }
+
+        private bool IsVisibleRockSide(Vector3Int position)
+        {
+            if (IsExcavatedOpening(position)) return true;
+            int depth = -position.y;
+            int minDepth = HasElevatedDeck ? 1 : Mathf.Max(2, config.entranceChamberDepth);
+            if (depth < minDepth || depth > SurfaceBandRows ||
+                !TryGetCell(position, out var cell) || cell.IsSolid) return false;
+
+            int shaftWidth = ShaftWidth;
+            int shaftLeft = ShaftLeft;
+            return position.x >= shaftLeft && position.x < shaftLeft + shaftWidth;
+        }
+
+        private bool IsShaftFloorCorner(Vector3Int position)
+        {
+            // Hai ô chéo chân giếng chỉ lộ khi có một ô chung cạnh mở ra.
+            if (SurfaceBandRows == 0 || position.y != -SurfaceBandRows - 1) return false;
+            int shaftWidth = ShaftWidth;
+            int shaftLeft = ShaftLeft;
+            return position.x == shaftLeft - 1 || position.x == shaftLeft + shaftWidth;
+        }
+
+        private bool IsExcavatedOpening(Vector3Int position) =>
+            ToIndex(position, out int x, out int y) && revealedCave[x, y] && cells[x, y].excavated;
 
         private void SetGoldSparkle(Vector3Int position, bool visible)
         {

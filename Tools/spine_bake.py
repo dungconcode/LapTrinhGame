@@ -39,6 +39,7 @@ BAKE = {
     "char_player_takeoff":    ("takeoff",    8, (256, 256)),
     "char_player_land":       ("land",       4, (256, 256)),
     "char_player_hurt":       ("hurt",       2, (256, 256)),
+    "char_player_choke":      ("choke",      4, (256, 256)),
     "char_player_death":      ("death",      6, (256, 256)),
 }
 # rig 1/2: game id -> anim spine

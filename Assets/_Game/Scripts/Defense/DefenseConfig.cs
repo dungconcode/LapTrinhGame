@@ -11,10 +11,13 @@ namespace Underlab.Defense
             public EnemyKind kind;
             public float health = 40, speed = 1.8f, range = 2, attackSeconds = 1.5f;
             public int damage = 8;
+            [Min(1), Tooltip("Frame phát đòn (đếm từ 1 theo spritesheet).")]
+            public int attackImpactFrame = 5;
             [Tooltip("Kích thước hình")] public float visualScale = 1f;
             [Tooltip("Hệ số nhận sát thương theo đạn: Thường, Axit, Lửa, Băng. <1 kháng, >1 yếu, <0 hồi máu")]
             public float[] ammoTaken = { 1f, 1f, 1f, 1f };
             public bool immuneBurn;
+            public bool enableBossSkills;
             public Color tint = Color.white;
             [Tooltip("Tiền tố art id riêng (vd enemy_armored). Chưa có hình => dùng hình dự phòng đổi màu")]
             public string art;
@@ -40,8 +43,8 @@ namespace Underlab.Defense
         [Min(1f)] public float combatCameraSize = 11.5f;
         public EnemyStats[] enemies = {
             new EnemyStats { kind = EnemyKind.Melee, speed = 1.8f },
-            new EnemyStats { kind = EnemyKind.Flying, health = 25, speed = 2.8f, range = 2 },
-            new EnemyStats { kind = EnemyKind.Ranged, health = 35, speed = 1.6f, range = 8 },
+            new EnemyStats { kind = EnemyKind.Flying, health = 25, speed = 2.8f, range = 2, attackImpactFrame = 4 },
+            new EnemyStats { kind = EnemyKind.Ranged, health = 35, speed = 1.6f, range = 8, attackImpactFrame = 2 },
             new EnemyStats { kind = EnemyKind.Boss, health = 1600, speed = .95f, range = 4, damage = 25 }
         };
         public AmmoStats[] ammo = {

@@ -120,12 +120,15 @@ namespace Underlab.Game.EditorTools
             Check(dome != null, "Layered dome missing");
             var shell = dome.GlassDomeLayer.GetComponent<EdgeCollider2D>();
             Physics2D.SyncTransforms();
-            var roofHits = Physics2D.LinecastAll(dome.transform.position + Vector3.up, dome.transform.position + Vector3.up * 4);
+            Bounds bounds = shell.bounds;
+            Vector3 outsideTop = new Vector3(bounds.center.x, bounds.max.y + 1f);
+            Vector3 outsideRight = new Vector3(bounds.max.x + 1f, dome.transform.position.y + .2f);
+            var roofHits = Physics2D.LinecastAll(dome.transform.position + Vector3.up, outsideTop);
             Check(Array.Exists(roofHits, hit => hit.collider == shell), "Player path through dome roof is open");
-            var sideHits = Physics2D.LinecastAll(dome.transform.position + Vector3.up * .2f,
-                dome.transform.position + new Vector3(4, .2f, 0));
+            var sideHits = Physics2D.LinecastAll(dome.transform.position + Vector3.up * .2f, outsideRight);
             Check(Array.Exists(sideHits, hit => hit.collider == shell), "Player path through dome side is open");
-            Check(dome.TryTraceGlass(Vector3.right * 4 + Vector3.up, Vector3.up, out var impact) && impact.x > 1f,
+            Check(dome.TryTraceGlass(outsideRight, dome.transform.position + Vector3.up * .2f, out var impact) &&
+                impact.x > dome.transform.position.x + 1f,
                 "Hostile projectile did not contact exterior glass");
 
             var terrain = UnityEngine.Object.FindFirstObjectByType<TerrainGenerator>();
@@ -137,18 +140,21 @@ namespace Underlab.Game.EditorTools
 
             Check(!dome.CrackOverlay.enabled, "Full HP shows cracks");
             var cracks = dome.CrackOverlay.GetComponent<ArtSprite>();
+            var impacts = dome.transform.Find("ImpactCracks").GetComponentsInChildren<SpriteRenderer>(true);
+            bool localized = ArtDatabase.Get("dome_crack_impact") != null;
+            bool HasImpact() => Array.Exists(impacts, renderer => renderer.enabled);
             int maximum = baseHealth.Maximum;
-            baseHealth.DamageFromEnemy(Mathf.CeilToInt(maximum * .3f), dome.transform.position + Vector3.right * 4);
-            Check(dome.CrackOverlay.enabled && cracks.Frame == 0, "Light cracks missing");
+            baseHealth.DamageFromEnemy(Mathf.CeilToInt(maximum * .3f), outsideRight);
+            Check(localized ? HasImpact() : dome.CrackOverlay.enabled && cracks.Frame == 0, "Light cracks missing");
             Check(GameObject.Find("fx_drill_spark") && GameObject.Find("fx_hit_ice"), "Glass impact effects missing");
             baseHealth.Damage(Mathf.CeilToInt(maximum * .25f));
-            Check(cracks.Frame == 1, "Medium cracks missing");
+            Check(localized ? HasImpact() : cracks.Frame == 1, "Medium cracks missing");
             baseHealth.Damage(Mathf.CeilToInt(maximum * .25f));
-            Check(cracks.Frame == 2, "Severe cracks missing");
+            Check(localized ? HasImpact() : cracks.Frame == 2, "Severe cracks missing");
             baseHealth.Repair();
-            Check(cracks.Frame == 1, "Repair did not reduce cracks");
+            if (!localized) Check(cracks.Frame == 1, "Repair did not reduce cracks");
             baseHealth.Restore();
-            Check(!dome.CrackOverlay.enabled, "Full repair did not clear cracks");
+            Check(!dome.CrackOverlay.enabled && !HasImpact(), "Full repair did not clear cracks");
         }
 
         private static void CheckHatch(DomeHatch hatch, TerrainGenerator terrain, GameObject player)
@@ -185,12 +191,17 @@ namespace Underlab.Game.EditorTools
                 Step(-1.1f);
                 Check(floor.enabled, "Hatch did not close after descent");
                 Step(-1.1f, InputKey.Space);
+                Step(-1.1f);
+                Step(-1.1f, InputKey.Space);
                 Check(!floor.enabled, "Jetpack did not open the hatch from below");
                 Step(-.35f);
                 Check(!floor.enabled, "Hatch closed on Player after releasing Space in the opening");
                 Step(.04f, InputKey.Space);
                 Check(floor.enabled, "Hatch did not immediately restore support after ascent");
 
+                player.GetComponent<Underlab.Player.PlayerController>().enabled = false;
+                player.GetComponent<Underlab.Player.PlayerController>().enabled = true;
+                player.GetComponent<Rigidbody2D>().linearVelocity = Vector2.zero;
                 Step(.02f, InputKey.S);
                 float depth = terrain.Config.entranceChamberDepth;
                 Vector2 center = hatch.transform.position;

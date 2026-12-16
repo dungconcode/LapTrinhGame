@@ -28,22 +28,23 @@ namespace Underlab.UI
             Time.timeScale = 1f;
             AudioListener.pause = false;
             AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.master", 10) / 10f);
-            foreach (var label in GetComponentsInChildren<TextMeshProUGUI>(true))
+            var menuRoot = continueButton ? continueButton.GetComponentInParent<Canvas>()?.transform : transform;
+            foreach (var label in (menuRoot ? menuRoot : transform).GetComponentsInChildren<TextMeshProUGUI>(true))
                 label.font = GameFonts.MainTMP;
             ShowContinue(IsCompatible(SaveManager.LoadGame()));
         }
 
         private void ShowContinue(bool available)
         {
-            continueButton.gameObject.SetActive(available);
-            if (newGameButton && newGameButton.parent && newGameButton.parent.GetComponent<HorizontalLayoutGroup>())
+            if (continueButton) continueButton.gameObject.SetActive(available);
+            if (newGameButton && newGameButton.parent && newGameButton.parent.GetComponent<LayoutGroup>())
             {
                 LayoutRebuilder.ForceRebuildLayoutImmediate(newGameButton.parent as RectTransform);
                 return;
             }
             if (available) return;
-            newGameButton.anchoredPosition = new Vector2(0f, newGameButton.anchoredPosition.y);
-            enterHint.anchoredPosition = new Vector2(0f, enterHint.anchoredPosition.y);
+            if (newGameButton) newGameButton.anchoredPosition = new Vector2(0f, newGameButton.anchoredPosition.y);
+            if (enterHint) enterHint.anchoredPosition = new Vector2(0f, enterHint.anchoredPosition.y);
         }
 
         private void Update()
@@ -111,36 +112,58 @@ namespace Underlab.UI
             SaveManager.LoadScene(SaveManager.GameplayScene);
         }
 
+        public void QuitGame()
+        {
+            if (loading || settings?.IsOpen == true) return;
+            Application.Quit();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#endif
+        }
+
         internal static (Button continueButton, TextMeshProUGUI errorText) BuildView(Transform parent,
             UnityEngine.Events.UnityAction newGame, UnityEngine.Events.UnityAction continueGame)
         {
-            Stretch(Img(parent, "Dim", null, Vector2.zero, Vector2.zero, Vector2.zero)).color = new Color(0.04f, 0.03f, 0.1f, 1f);
+            Stretch(Img(parent, "Dim", null, Vector2.zero, Vector2.zero, Vector2.zero)).color = new Color(0.05f, 0.07f, 0.13f, 1f);
             var bg = Stretch(Img(parent, "Background", "ui_bg_mainmenu", Vector2.zero, Vector2.zero, Vector2.zero));
-            bg.color = new Color(1, 1, 1, 0.55f);
+            bg.color = Color.white;
             bg.preserveAspect = false;
-            var logo = Img(parent, "Logo", "ui_logo", new Vector2(0.5f, 1), new Vector2(0, -40), new Vector2(480, 240), new Vector2(0.5f, 1));
-            logo.preserveAspect = true;
 
-            var panel = Img(parent, "Controls", "ui_panel", new Vector2(0.5f, 0.5f), new Vector2(0, -60), new Vector2(560, 210), new Vector2(0.5f, 0.5f));
-            panel.type = Image.Type.Sliced;
-            panel.pixelsPerUnitMultiplier = 1.5f;
-            Txt(panel.transform, "Text",
-                "<color=#3FE0D0>Đào quặng · Về base · Sống qua 10 wave</color>\n" +
-                "A/D: đi   ·   Space: bay   ·   W/S: khoan\n" +
-                "E: cửa hàng ở base   ·   Esc: tạm dừng\n" +
-                "Gần máy tính: chuột trái để dùng  ·  1–4: chọn đạn  ·  Q: thoát",
-                18, Color.white, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520, 180), new Vector2(0.5f, 0.5f));
+            // Khối tiêu đề góc trên trái theo HTML 01 · Menu chính
+            Txt(parent, "Sector", "OUTPOST // SECTOR-09", 12, Amber, TextAlignmentOptions.MidlineLeft,
+                new Vector2(0, 1), new Vector2(88, -56), new Vector2(360, 20));
+            var title = Txt(parent, "Title", "UNDERLAB", 72, TextPrimary, TextAlignmentOptions.MidlineLeft,
+                new Vector2(0, 1), new Vector2(88, -78), new Vector2(520, 76));
+            title.outlineColor = new Color32(18, 26, 44, 255);
+            title.outlineWidth = 0.22f;
+            Txt(parent, "Subtitle", "THE LAST REACTOR", 18, Cyan, TextAlignmentOptions.MidlineLeft,
+                new Vector2(0, 1), new Vector2(90, -158), new Vector2(420, 26));
 
-            float newGameX = continueGame == null ? 0f : 140f;
-            BigButton(parent, "BẮT ĐẦU", new Vector2(newGameX, 90), newGame);
+            // Dock nút bên trái (Kim loại HP)
+            var dock = Img(parent, "MenuDock", "ui_panel_metal", new Vector2(0, 1), new Vector2(88, -220), new Vector2(320, continueGame != null ? 214 : 146), new Vector2(0, 1));
+            dock.type = Image.Type.Sliced;
+            dock.pixelsPerUnitMultiplier = 1.4f;
+
+            BigButton(dock.transform, "BẮT ĐẦU", new Vector2(0, -18), newGame, new Vector2(0.5f, 1));
             var continueButton = continueGame == null ? null :
-                BigButton(parent, "CHƠI TIẾP", new Vector2(-140, 90), continueGame);
-            var errorText = Txt(parent, "SaveError", "", 16, new Color(1f, .35f, .35f), TextAlignmentOptions.Center,
-                new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(540, 24), new Vector2(0.5f, 0));
-            Txt(parent, "EnterHint", "(hoặc Enter)", 14, new Color(1, 1, 1, 0.5f), TextAlignmentOptions.Center,
-                new Vector2(0.5f, 0), new Vector2(newGameX, 66), new Vector2(200, 20), new Vector2(0.5f, 0));
+                BigButton(dock.transform, "CHƠI TIẾP", new Vector2(0, -88), continueGame, new Vector2(0.5f, 1));
+
+            // Thẻ điều khiển góc trên phải
+            var panel = Img(parent, "Controls", "ui_panel_metal", new Vector2(1, 1), new Vector2(-32, -30), new Vector2(268, 178), new Vector2(1, 1));
+            panel.type = Image.Type.Sliced;
+            panel.pixelsPerUnitMultiplier = 1.6f;
+            Txt(panel.transform, "Text",
+                "<color=#46D8E6>WASD / Space</color>  Di chuyển · Bay · Khoan\n" +
+                "<color=#46D8E6>E / T</color>  Nâng cấp · Trạm trộn\n" +
+                "<color=#46D8E6>Chuột</color>  Ngắm & bắn pháo (1–4)\n" +
+                "<color=#46D8E6>Esc</color>  Tạm dừng",
+                13, TextPrimary, TextAlignmentOptions.MidlineLeft, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 150), new Vector2(0.5f, 0.5f));
+
+            var errorText = Txt(parent, "SaveError", "", 15, CrimsonText, TextAlignmentOptions.Left,
+                new Vector2(0, 1), new Vector2(88, -450), new Vector2(420, 24));
+            Txt(parent, "EnterHint", "(Nhấn Enter để bắt đầu)", 13, TextMuted, TextAlignmentOptions.Left,
+                new Vector2(0, 0), new Vector2(88, 28), new Vector2(280, 22), new Vector2(0, 0));
             return (continueButton, errorText);
         }
-
     }
 }

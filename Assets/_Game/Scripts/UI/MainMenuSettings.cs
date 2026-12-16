@@ -7,11 +7,17 @@ using UnityEngine.UI;
 
 namespace Underlab.UI
 {
+    /// <summary>
+    /// Hộp thoại Cài đặt theo bộ Kim loại HP (HTML 07 · Cài đặt).
+    /// Giữ nguyên toàn bộ chức năng đang chạy: Âm lượng tổng, Âm nhạc, Mặc định, Hủy, Lưu và điều hướng bàn phím.
+    /// </summary>
     internal sealed class MainMenuSettings
     {
-        private const float Width = 1200f, Height = 896f;
+        private const float Width = 980f, Height = 560f;
         private const int Maximum = 10, DefaultMusic = 9;
-        private static readonly Color32 Cream = new Color32(255, 230, 128, 255);
+        private static readonly Color32 Cyan = new Color32(70, 216, 230, 255);
+        private static readonly Color32 Amber = new Color32(224, 158, 56, 255);
+        private static readonly Color32 TextPrimary = new Color32(240, 237, 230, 255);
 
         private readonly Button opener;
         private readonly RectTransform overlay, panel;
@@ -28,34 +34,36 @@ namespace Underlab.UI
             var dim = AddRect(canvas.transform, "Settings Overlay").gameObject.AddComponent<Image>();
             overlay = dim.rectTransform;
             Stretch(overlay);
-            dim.color = new Color(0.08f, 0.03f, 0.13f, 0.84f);
+            dim.color = new Color(0.05f, 0.07f, 0.13f, 0.84f);
             overlay.gameObject.SetActive(false);
 
             panel = AddRect(overlay, "Settings Panel");
             panel.sizeDelta = new Vector2(Width, Height);
-            var frame = Artwork(panel, "Outer Frame", "ui_panel_settings_bg", 0, 0, Width, Height);
+            var frame = Artwork(panel, "Outer Frame", "ui_panel_metal", 0, 0, Width, Height);
             frame.type = Image.Type.Sliced;
-            frame.pixelsPerUnitMultiplier = 0.65f;
-            frame.color = new Color32(200, 163, 210, 255);
-            var body = Artwork(panel, "Inner Frame", "ui_panel_settings_bg", 15, 14, 1170, 786);
-            body.type = Image.Type.Sliced;
+            frame.pixelsPerUnitMultiplier = 1.0f;
 
-            Label(panel, "Title", "CÀI ĐẶT", 300, 38, 600, 95, 78, Cream);
-            Artwork(panel, "Title Divider", "ui_title_divider", 244, 137, 712, 50);
+            Label(panel, "Title", "CÀI ĐẶT", 240, 22, 500, 56, 42, TextPrimary);
+            Artwork(panel, "Title Divider", "ui_title_divider", 234, 82, 512, 24);
 
-            sound = new VolumeRow(panel, "ÂM THANH", 242);
-            music = new VolumeRow(panel, "ÂM NHẠC", 345);
-            var defaults = AddButton(panel, "Defaults", null, 465, 692, 270, 74,
-                () => SetValues(Maximum, DefaultMusic));
-            Label(defaults.transform, "Label", "MẶC ĐỊNH", 0, 0, 270, 74, 44, Color.white);
-            var cancel = AddFooterButton("HỦY", 400, Close);
-            var save = AddFooterButton("LƯU", 610, Save);
+            var inner = Artwork(panel, "Inner Card", "ui_panel_inset_metal", 46, 122, Width - 92, 306);
+            inner.type = Image.Type.Sliced;
+            inner.pixelsPerUnitMultiplier = 1.2f;
+
+            Label(inner.transform, "Section", "ÂM THANH", 28, 18, 240, 30, 20, Amber, TextAlignmentOptions.MidlineLeft);
+
+            sound = new VolumeRow(inner.transform, "ÂM LƯỢNG TỔNG", "icon_audio_master", 74);
+            music = new VolumeRow(inner.transform, "NHẠC NỀN", "icon_audio_music", 182);
+
+            var cancel = AddFooterButton("HỦY", 150, Close);
+            var defaults = AddFooterButton("MẶC ĐỊNH", 370, () => SetValues(Maximum, DefaultMusic));
+            var save = AddFooterButton("ÁP DỤNG", 590, Save);
 
             Navigate(sound.Slider, defaults, music.Slider);
             Navigate(music.Slider, sound.Slider, defaults);
-            Navigate(defaults, music.Slider, cancel);
-            Navigate(cancel, defaults, sound.Slider, right: save);
-            Navigate(save, defaults, sound.Slider, left: cancel);
+            Navigate(cancel, music.Slider, sound.Slider, right: defaults);
+            Navigate(defaults, music.Slider, sound.Slider, left: cancel, right: save);
+            Navigate(save, music.Slider, sound.Slider, left: defaults);
         }
 
         public void Open()
@@ -79,8 +87,8 @@ namespace Underlab.UI
 
         public void UpdateView()
         {
-            var available = overlay.rect.size - new Vector2(24f, 24f);
-            var scale = Mathf.Max(0f, Mathf.Min(available.x / Width, available.y / Height));
+            var available = overlay.rect.size - new Vector2(36f, 36f);
+            var scale = Mathf.Max(0f, Mathf.Min(1f, Mathf.Min(available.x / Width, available.y / Height)));
             panel.localScale = Vector3.one * scale;
 
             if (!EventSystem.current) return;
@@ -109,19 +117,19 @@ namespace Underlab.UI
 
         private Button AddFooterButton(string caption, int x, UnityAction click)
         {
-            var button = AddButton(panel, caption, "ui_btn_normal", x, 808, 190, 62, click);
+            var button = AddButton(panel, caption, "ui_button", x, 456, 200, 62, click);
             var image = (Image)button.targetGraphic;
             image.type = Image.Type.Sliced;
-            image.pixelsPerUnitMultiplier = 0.55f;
+            image.pixelsPerUnitMultiplier = 1.5f;
             button.transition = Selectable.Transition.SpriteSwap;
-            var hover = ArtDatabase.GetSprite("ui_btn_hover");
+            var hover = ArtDatabase.GetSprite("ui_button_hover");
             button.spriteState = new SpriteState
             {
                 highlightedSprite = hover,
                 selectedSprite = hover,
-                pressedSprite = ArtDatabase.GetSprite("ui_btn_pressed")
+                pressedSprite = ArtDatabase.GetSprite("ui_button_pressed")
             };
-            Label(button.transform, "Label", caption, 0, 0, 190, 58, 35, Color.white);
+            Label(button.transform, "Label", caption, 0, 0, 200, 60, 22, TextPrimary);
             return button;
         }
 
@@ -133,42 +141,52 @@ namespace Underlab.UI
             private readonly TMP_Text valueLabel;
             private readonly Image fill;
 
-            public VolumeRow(Transform parent, string caption, int y)
+            public VolumeRow(Transform parent, string caption, string iconId, int y)
             {
-                marker = Artwork(parent, $"{caption} Marker", "ui_arrow_right", 81, y + 27, 32, 32);
-                Label(parent, caption, caption, 130, y, 320, 83, 52, Color.white, TextAlignmentOptions.MidlineLeft);
+                var rowBg = Artwork(parent, $"{caption} Bg", "ui_panel_inset_metal", 24, y, 840, 82);
+                rowBg.type = Image.Type.Sliced;
+                rowBg.pixelsPerUnitMultiplier = 1.6f;
 
-                var area = Place(parent, $"{caption} Slider", 530, y + 13, 474, 56);
+                marker = Artwork(rowBg.transform, "Marker", "ui_arrow_right", 14, 27, 26, 26);
+                marker.preserveAspect = true;
+                var icon = Artwork(rowBg.transform, "Icon", iconId, 46, 21, 38, 38);
+                icon.preserveAspect = true;
+                Label(rowBg.transform, "Caption", caption, 96, 18, 250, 44, 22, TextPrimary, TextAlignmentOptions.MidlineLeft);
+
+                decrease = AddButton(rowBg.transform, "Decrease", "ui_arrow_left", 358, 23, 34, 34, () => Adjust(-1));
+                ((Image)decrease.targetGraphic).preserveAspect = true;
+
+                var area = Place(rowBg.transform, "Slider", 404, 15, 310, 50);
                 area.gameObject.AddComponent<Image>().color = Color.clear;
                 Slider = area.gameObject.AddComponent<Slider>();
                 Slider.transition = Selectable.Transition.None;
                 Slider.maxValue = Maximum;
                 Slider.wholeNumbers = true;
 
-                var track = Artwork(area, "Track", "ui_slider_track_bg", -9, 12, 492, 32);
+                var track = Artwork(area, "Track", "ui_slider_track_bg", 0, 14, 310, 22);
                 track.type = Image.Type.Sliced;
-                track.pixelsPerUnitMultiplier = 0.5f;
+                track.pixelsPerUnitMultiplier = 1.0f;
 
-                var fillArea = Place(area, "Fill Area", 0, 12, 474, 32);
-                var mask = AddRect(fillArea, "Fill Mask");
-                Stretch(mask);
-                mask.gameObject.AddComponent<RectMask2D>();
-                // Cắt phần tô theo giá trị để các vạch chia giữ nguyên vị trí khi kéo.
-                fill = Artwork(mask, "Fill", "ui_slider_fill", 0, 0, 95, 16);
-                fill.type = Image.Type.Tiled;
-                fill.rectTransform.localScale = new Vector3(5f, 2f, 1f);
-                Slider.fillRect = mask;
+                var fillArea = Place(area, "Fill Area", 6, 18, 298, 14);
+                var fillImg = Artwork(fillArea, "Fill", "ui_slider_fill", 0, 0, 298, 14);
+                Stretch(fillImg.rectTransform);
+                fillImg.type = Image.Type.Sliced;
+                fillImg.color = Color.white;
+                fill = fillImg;
+                Slider.fillRect = fillImg.rectTransform;
 
-                var handleArea = Place(area, "Handle Area", 0, 7, 474, 42);
-                var handle = Artwork(handleArea, "Handle", "ui_slider_handle", 0, 0, 24, 42);
+                var handleArea = Place(area, "Handle Area", 0, 5, 310, 40);
+                var handle = Artwork(handleArea, "Handle", "ui_slider_handle", 0, 0, 30, 40);
+                handle.preserveAspect = true;
                 handle.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-                handle.rectTransform.sizeDelta = new Vector2(24f, 0f);
+                handle.rectTransform.sizeDelta = new Vector2(30f, 0f);
                 handle.rectTransform.anchoredPosition = Vector2.zero;
                 Slider.handleRect = handle.rectTransform;
 
-                valueLabel = Label(parent, $"{caption} Value", "", 1020, y, 60, 83, 38, Color.white);
-                decrease = AddButton(parent, $"{caption} Decrease", "ui_arrow_left", 465, y + 22, 42, 42, () => Adjust(-1));
-                increase = AddButton(parent, $"{caption} Increase", "ui_arrow_right", 1090, y + 22, 42, 42, () => Adjust(1));
+                increase = AddButton(rowBg.transform, "Increase", "ui_arrow_right", 724, 23, 34, 34, () => Adjust(1));
+                ((Image)increase.targetGraphic).preserveAspect = true;
+
+                valueLabel = Label(rowBg.transform, "Value", "", 766, 18, 60, 44, 26, Cyan);
                 decrease.navigation = new Navigation { mode = Navigation.Mode.None };
                 increase.navigation = new Navigation { mode = Navigation.Mode.None };
                 Slider.onValueChanged.AddListener(RefreshValue);
@@ -267,8 +285,8 @@ namespace Underlab.UI
             label.fontSize = size;
             label.alignment = alignment;
             label.color = color;
-            label.outlineColor = new Color32(35, 11, 38, 255);
-            label.outlineWidth = 0.2f;
+            label.outlineColor = new Color32(14, 20, 34, 255);
+            label.outlineWidth = 0.16f;
             label.raycastTarget = false;
             return label;
         }

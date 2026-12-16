@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>  <linearGradient id="pa_fill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2b1623" stop-opacity="0.86"/>
+    <stop offset="100%" stop-color="#1b0f18" stop-opacity="0.93"/>
+  </linearGradient></defs>
+    <polygon points="16,2 240,2 254,16 254,240 240,254 16,254 2,240 2,16" fill="#5c2130"/>
+  <polygon points="16.5,3.5 239.5,3.5 252.5,16.5 252.5,239.5 239.5,252.5 16.5,252.5 3.5,239.5 3.5,16.5" fill="#9e3f50"/>
+  <polygon points="16.5,3.5 239.5,3.5 252.5,16.5 246,20 236,9 20,9 9,20 9,236 3.5,239.5 3.5,16.5" fill="#d96e7d" opacity="0.85"/>
+  <polygon points="252.5,16.5 252.5,239.5 239.5,252.5 16.5,252.5 20,247 236,247 247,236 247,20" fill="#59202e"/>
+  <polygon points="18,8 238,8 248,18 248,238 238,248 18,248 8,238 8,18" fill="url(#pa_fill)"/>
+  <path d="M16,3.5 L38,3.5 L35,8 L18,8 L8,18 L8,35 L3.5,38 L3.5,16 Z" fill="#c28d67"/>
+  <path d="M240,3.5 L218,3.5 L221,8 L238,8 L248,18 L248,35 L252.5,38 L252.5,16 Z" fill="#c28d67"/>
+  <polygon points="88,2.5 168,2.5 163,8.5 93,8.5" fill="#4f1a28"/>
+  <polygon points="92,3.5 164,3.5 160,7.5 96,7.5" fill="#e86878"/>
+  <polygon points="98,3.5 136,3.5 132,6 96,6" fill="#ffc4cb"/>
+</svg>

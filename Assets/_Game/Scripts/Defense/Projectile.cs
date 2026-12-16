@@ -12,6 +12,8 @@ namespace Underlab.Defense
         public float speedOverride = 0f;
         [Tooltip("Prefab hiệu ứng nổ/trúng mục tiêu tương ứng với loại đạn này.")]
         public GameObject hitVfxPrefab;
+        [Tooltip("Bật vệt TrailRenderer mặc định (tắt khi prefab đạn đã có ParticleSystem trail riêng theo art).")]
+        public bool useDefaultTrail = true;
 
         private CombatPool pool;
         private Vector3 velocity;
@@ -22,6 +24,7 @@ namespace Underlab.Defense
         private Camera boundsCamera;
         private TurretVfxSprite vfxSprite;
         private ArtSprite artSprite;
+        private ParticleSystem[] childParticles;
         private const float GroundY = 0f;
         private const float OffscreenPadding = 2.5f;
 
@@ -33,6 +36,7 @@ namespace Underlab.Defense
             EnsurePhysics();
             vfxSprite = GetComponent<TurretVfxSprite>();
             artSprite = GetComponent<ArtSprite>();
+            childParticles = GetComponentsInChildren<ParticleSystem>(true);
         }
 
         private void EnsurePhysics()
@@ -77,9 +81,26 @@ namespace Underlab.Defense
             float offset = angleOffsetOverride ?? (vfxSprite ? spriteAngleOffset : 0f);
             transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + offset);
 
-            SetupTrail(hostile
-                ? (ammoIndex < 0 ? new Color(0.8f, 0.5f, 1f) : new Color(0.5f, 1f, 0.3f))
-                : Fx.AmmoColor[Mathf.Clamp(ammo, 0, Fx.AmmoColor.Length - 1)]);
+            if (useDefaultTrail || hostile)
+            {
+                SetupTrail(hostile
+                    ? (ammoIndex < 0 ? new Color(0.8f, 0.5f, 1f) : new Color(0.5f, 1f, 0.3f))
+                    : Fx.AmmoColor[Mathf.Clamp(ammo, 0, Fx.AmmoColor.Length - 1)]);
+            }
+            else if (trail != null)
+            {
+                trail.emitting = false;
+                trail.Clear();
+            }
+
+            if (childParticles == null) childParticles = GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < childParticles.Length; i++)
+            {
+                var ps = childParticles[i];
+                if (!ps) continue;
+                ps.Clear(true);
+                ps.Play(true);
+            }
 
             if (vfxSprite && vfxSprite.frames != null && vfxSprite.frames.Length > 0)
             {
@@ -109,21 +130,22 @@ namespace Underlab.Defense
             trail.endColor = new Color(c.r, c.g, c.b, 0f);
             trail.Clear();
         }
-        private static float SegmentDistance(Vector3 a, Vector3 b, Vector3 point)
-        {
-            Vector3 delta = b - a;
-            return Vector3.Distance(a + delta * Mathf.Clamp01(Vector3.Dot(point - a, delta) / Mathf.Max(delta.sqrMagnitude, .00001f)), point);
-        }
-
-        private void SpawnHitVfx(Vector3 contact)
+        private void SpawnHitVfx(Vector3 contact, bool bigImpact)
         {
             if (hitVfxPrefab)
             {
                 var fx = Instantiate(hitVfxPrefab, contact, Quaternion.identity);
+                if (bigImpact)
+                {
+                    var vfx = fx.GetComponent<TurretVfxSprite>();
+                    if (vfx) vfx.ApplyImpactMultiplier(1.3f);
+                    else fx.transform.localScale *= 1.3f;
+                }
                 fx.SetActive(true);
                 return;
             }
             ArtFx.Spawn(HitFx[Mathf.Clamp(ammo, 0, HitFx.Length - 1)], contact, 16, ammo == 2 ? 1.2f : 1f);
+            Fx.EnemyHit(contact, ammo, velocity);
         }
 
         private bool IsOffScreen(Vector3 pos)
@@ -169,15 +191,16 @@ namespace Underlab.Defense
                 foreach (var e in pool.Enemies)
                 {
                     if (!e.gameObject.activeSelf) continue;
-                    Vector3 center = e.HitCenter;
-                    if (SegmentDistance(from, to, center) > pool.config.hitRadius * (e.Kind == EnemyKind.Boss ? 3 : 1)) continue;
-                    float d = (center - from).sqrMagnitude;
-                    if (d < along) { nearest = e; along = d; }
+                    if (e.TraceShot(from, to, out float fraction) && fraction < along)
+                    {
+                        nearest = e;
+                        along = fraction;
+                    }
                 }
                 if (nearest)
                 {
-                    SpawnHitVfx(to);
-                    Fx.EnemyHit(to, ammo, velocity);
+                    bool bigImpact = nearest.Health <= damage;
+                    SpawnHitVfx(Vector3.Lerp(from, to, along), bigImpact);
                     nearest.Hit(damage, pool.config.ammo[ammo], ammo);
                     gameObject.SetActive(false);
                     return;

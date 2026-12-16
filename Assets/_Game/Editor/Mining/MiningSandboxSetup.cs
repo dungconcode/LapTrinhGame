@@ -70,14 +70,14 @@ namespace Underlab.EditorTools.Mining
             zone.size = new Vector2(3f, 2.5f);
             zone.offset = new Vector2(0f, 1.25f);
             baseGo.AddComponent<DepositZone>();
+            gen.AuthorEntranceFloors(baseGo.transform);
 
             // Player
             var player = new GameObject("Player");
             player.transform.position = new Vector3(0f, 0.05f, 0f);
+            player.transform.localScale = new Vector3(0.8f, 0.8f, 1f);
             var sr = player.AddComponent<SpriteRenderer>();
             sr.sortingOrder = 10;
-            var art = player.AddComponent<ArtSprite>();
-            Set(art, "artId", "char_player_idle");
             var prb = player.AddComponent<Rigidbody2D>();
             prb.freezeRotation = true;
             var cap = player.AddComponent<CapsuleCollider2D>();
@@ -86,7 +86,7 @@ namespace Underlab.EditorTools.Mining
             cap.offset = new Vector2(0f, 0.4f);
             var pc = player.AddComponent<PlayerController>();
             Set(pc, "config", playerConfig);
-            Set(pc, "art", art);
+            Underlab.EditorTools.Mining.PlayerAnimatorAuthoring.Install(player);
 
             // Vết nứt trên ô đang khoan (không làm con của Player để không bị lật theo)
             var crack = new GameObject("DrillCrack");
@@ -164,7 +164,7 @@ namespace Underlab.EditorTools.Mining
 
             ArtDatabaseBuilder.EnsureFolder("Assets/_Game/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
-            Debug.Log($"[Mining] Đã dựng {ScenePath}. Bấm Play: A/D đi, giữ Space bay, giữ S/A/D/W vào đất để khoan.");
+            Debug.Log($"[Mining] Đã dựng {ScenePath}. A/D đi, Space nhảy, Space hai lần để bay, W/A/S/D để lái hoặc khoan.");
         }
 
         private static TerrainConfig GetOrCreateTerrainConfig()

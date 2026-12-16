@@ -2,14 +2,16 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Underlab.Core;
+using Underlab.UI;
 
 namespace Underlab.Lab
 {
     /// <summary>
-    /// Giao diện chính Phòng Thí Nghiệm Hóa Học (ChemistryLabUI.prefab).
+    /// Giao diện chính Trạm Trộn (ChemistryLabUI.prefab).
+    /// Kết hợp bố cục ý tưởng gốc + phong cách Kim loại HP & Sổ công thức giấy + logic LabStation.
     /// Triển khai IChemistryLabView theo ChemistryLab_API_Contract.md:
     /// KHÔNG tự tính công thức, KHÔNG tự trừ tài nguyên, KHÔNG tự chạy logic nhiệt.
-    /// Toàn bộ trạng thái đọc từ LabStation và cập nhật qua event.
+    /// Giữ nguyên FormulaTarget, RatioTarget, IngredientTarget, CraftTarget, CloseTarget cho phần hướng dẫn.
     /// </summary>
     public class ChemistryLabUI : MonoBehaviour, IChemistryLabView
     {
@@ -26,13 +28,14 @@ namespace Underlab.Lab
         [SerializeField] private TextMeshProUGUI miningTimerText;
         [SerializeField] private Button closeButton;
 
-        [Header("Left Ammo Tabs")]
-        [SerializeField] private LabAmmoTab[] ammoTabs = new LabAmmoTab[3];
+        [Header("Left Ammo Tabs (4 loại đạn)")]
+        [SerializeField] private LabAmmoTab[] ammoTabs = new LabAmmoTab[4];
 
         [Header("Center Workbench Ingredients")]
         [SerializeField] private LabIngredientSlot[] ingredientSlots = new LabIngredientSlot[3];
+        [SerializeField] private GameObject normalAmmoNotice;
 
-        [Header("Right Info Panel")]
+        [Header("Right Dossier Info Panel (Nền giấy)")]
         [SerializeField] private Image infoAmmoIcon;
         [SerializeField] private TextMeshProUGUI infoAmmoName;
         [SerializeField] private TextMeshProUGUI infoFormulaText;
@@ -55,10 +58,18 @@ namespace Underlab.Lab
         private Color transientColor = Color.white;
         private float transientUntil;
 
+        private static readonly AmmoType[] TabOrder = { AmmoType.Normal, AmmoType.Acid, AmmoType.Fire, AmmoType.Ice };
+        private static readonly string[] TabLabels = { "Đạn thường", "Đạn Axit", "Đạn Lửa", "Đạn Băng" };
+        private static readonly string[] TabIcons = { "Ammo_Normal", "Ammo_Acid", "Ammo_Fire", "Ammo_Ice" };
 
-        private static readonly AmmoType[] TabOrder = { AmmoType.Acid, AmmoType.Fire, AmmoType.Ice };
-        private static readonly string[] TabLabels = { "Đạn Axit", "Đạn Lửa", "Đạn Băng" };
-        private static readonly string[] TabIcons = { "Ammo_Acid", "Ammo_Fire", "Ammo_Ice" };
+        private void Awake()
+        {
+            // Đảm bảo mọi TMP trong prefab dùng GameFonts.MainTMP (đủ dấu tiếng Việt & mũi tên →)
+            var font = GameFonts.MainTMP;
+            if (font != null)
+                foreach (var tmp in GetComponentsInChildren<TextMeshProUGUI>(true))
+                    tmp.font = font;
+        }
 
         public void Bind(LabStation owner)
         {
@@ -81,7 +92,10 @@ namespace Underlab.Lab
             }
 
             if (resultPanel)
+            {
                 resultPanel.BindAction(OnActionButtonClicked);
+                resultPanel.BindClear(OnClearIngredientsClicked);
+            }
 
             BindTabs();
 
@@ -181,6 +195,14 @@ namespace Underlab.Lab
             station.SetCatalystEnabled(!station.CatalystEnabled);
         }
 
+        private void OnClearIngredientsClicked()
+        {
+            if (station == null || station.CurrentRecipe == null || IsRunningState(station.State)) return;
+            int count = station.CurrentRecipe.ingredients != null ? station.CurrentRecipe.ingredients.Length : 0;
+            for (int i = 0; i < count; i++)
+                station.SetIngredientAmount(i, 0);
+        }
+
         private void OnActionButtonClicked()
         {
             if (station == null) return;
@@ -200,8 +222,8 @@ namespace Underlab.Lab
             int secs = total % 60;
             miningTimerText.text = $"{mins:00}:{secs:00}";
             miningTimerText.color = remainingSeconds <= 15f
-                ? new Color(1f, 0.38f, 0.32f)
-                : new Color(0.95f, 0.88f, 0.55f);
+                ? new Color32(245, 144, 154, 255)
+                : new Color32(70, 216, 230, 255);
         }
 
         private void OnBankChanged(ResourceType type, int balance)
@@ -247,7 +269,7 @@ namespace Underlab.Lab
             SetEditingInteractable(!running);
 
             if (state == ReactionState.Cancelled)
-                ShowTransientStatus("Đã dừng phản ứng.", LabUi.Gold);
+                ShowTransientStatus("Đã dừng phản ứng.", new Color32(247, 202, 114, 255));
 
             RefreshResultAndVisuals();
         }
@@ -268,7 +290,7 @@ namespace Underlab.Lab
             if (visualController) visualController.PlaySuccessVisual();
             TriggerFlash(true);
             string ammoName = station?.CurrentRecipe?.displayName ?? type.ToString();
-            ShowTransientStatus($"Hoàn thành! +{addedCount} {ammoName}", LabUi.Green);
+            ShowTransientStatus($"Hoàn thành! +{addedCount} {ammoName}", new Color32(105, 224, 96, 255));
             RefreshResourceBar();
             RefreshInfoAmmoStock();
             RefreshResultPanel();
@@ -281,7 +303,7 @@ namespace Underlab.Lab
             string msg = failure == ReactionFailure.UnsafeTemperature
                 ? "Nhiệt độ vượt giới hạn an toàn! Phản ứng thất bại."
                 : "Tài nguyên thay đổi khi đang phản ứng! Phản ứng thất bại.";
-            ShowTransientStatus(msg, LabUi.Red);
+            ShowTransientStatus(msg, new Color32(245, 144, 154, 255));
             RefreshResultAndVisuals();
         }
 
@@ -293,7 +315,7 @@ namespace Underlab.Lab
             var recipe = station.CurrentRecipe;
             bool running = IsRunningState(station.State);
 
-            // Left sidebar tabs
+            // Left sidebar 4 tabs
             for (int i = 0; i < ammoTabs.Length; i++)
             {
                 if (!ammoTabs[i]) continue;
@@ -301,8 +323,9 @@ namespace Underlab.Lab
                 ammoTabs[i].SetInteractable(!running);
             }
 
-            // Workbench ingredient slots (only show ingredients needed for selected ammo)
+            // Workbench ingredient slots
             int ingCount = recipe.ingredients != null ? recipe.ingredients.Length : 0;
+            if (normalAmmoNotice) normalAmmoNotice.SetActive(ingCount == 0);
             for (int i = 0; i < ingredientSlots.Length; i++)
             {
                 var slot = ingredientSlots[i];
@@ -321,7 +344,7 @@ namespace Underlab.Lab
                     () => station?.DecreaseIngredient(capturedIdx));
             }
 
-            // Right Info Panel
+            // Right Dossier Panel (Sổ công thức nền giấy)
             if (infoAmmoIcon)
             {
                 infoAmmoIcon.sprite = visualController ? visualController.GetSprite(recipe.ammoSpriteName) : null;
@@ -386,9 +409,10 @@ namespace Underlab.Lab
         {
             if (!infoCurrentAmmoText || station == null || station.CurrentRecipe == null) return;
             var recipe = station.CurrentRecipe;
+            // Màu mực tối dễ đọc trên nền giấy Sổ công thức (#E4D7BC)
             infoCurrentAmmoText.text = recipe.craftable
-                ? $"Đang có trong pháo: <color=#F2D35B>{station.GetAmmoCount(recipe.ammoType)}</color>"
-                : "Đạn pháo mặc định: <color=#7BE8FF>Vô hạn</color>";
+                ? $"Đang có trong pháo: <color=#8A4B08><b>{station.GetAmmoCount(recipe.ammoType)} viên</b></color>"
+                : "Đạn pháo mặc định: <color=#135A6B><b>Vô hạn</b></color>";
         }
 
         private void RefreshResultAndVisuals()
@@ -403,6 +427,12 @@ namespace Underlab.Lab
             var recipe = station.CurrentRecipe;
             bool running = IsRunningState(station.State);
             int previewOutput = station.GetPreviewOutput();
+
+            bool hasAnySelected = false;
+            int ingCount = recipe.ingredients != null ? recipe.ingredients.Length : 0;
+            for (int i = 0; i < ingCount; i++)
+                if (station.GetIngredientAmount(i) > 0) { hasAnySelected = true; break; }
+            resultPanel.SetClearInteractable(!running && recipe.craftable && hasAnySelected && !station.TutorialInProgress);
 
             Sprite ammoSpr = visualController ? visualController.GetSprite(recipe.ammoSpriteName) : null;
             resultPanel.SetOutput(ammoSpr, recipe.displayName, previewOutput, recipe.craftable);
@@ -419,12 +449,12 @@ namespace Underlab.Lab
                 statusMsg = tempState == ReactionTempState.Overheat
                     ? "Cảnh báo: Quá nhiệt! Giảm nhiệt ngay!"
                     : "Cảnh báo: Nhiệt quá thấp! Tăng nhiệt ngay!";
-                statusCol = tempState == ReactionTempState.Overheat ? LabUi.Red : new Color(0.45f, 0.85f, 1f);
+                statusCol = tempState == ReactionTempState.Overheat ? new Color32(245, 144, 154, 255) : new Color32(70, 216, 230, 255);
             }
             else if (station.State == ReactionState.Reacting)
             {
                 statusMsg = "Đang phản ứng...";
-                statusCol = LabUi.Green;
+                statusCol = new Color32(105, 224, 96, 255);
             }
             else if (station.State >= ReactionState.Completed && Time.time < transientUntil)
             {
@@ -433,28 +463,28 @@ namespace Underlab.Lab
             }
             else if (!recipe.craftable)
             {
-                statusMsg = "Đạn tiêu chuẩn luôn sẵn sàng";
-                statusCol = LabUi.Teal;
+                statusMsg = "Đạn tiêu chuẩn luôn sẵn sàng (vô hạn)";
+                statusCol = new Color32(70, 216, 230, 255);
             }
             else if (station.State == ReactionState.Completed)
             {
                 statusMsg = "Phản ứng hoàn thành. Chọn nguyên liệu cho mẻ mới.";
-                statusCol = LabUi.Green;
+                statusCol = new Color32(105, 224, 96, 255);
             }
             else if (station.TutorialStage == LabTutorialStage.ReadFormula && station.SelectedAmmoType == AmmoType.Acid)
             {
-                statusMsg = "Đọc tỷ lệ và xác nhận trước khi pha mẻ đầu.";
-                statusCol = LabUi.Gold;
+                statusMsg = "Đọc tỷ lệ trong Sổ công thức và xác nhận trước khi pha.";
+                statusCol = new Color32(247, 202, 114, 255);
             }
             else if (station.CanStartReaction())
             {
                 statusMsg = "Sẵn sàng phản ứng!";
-                statusCol = LabUi.Green;
+                statusCol = new Color32(105, 224, 96, 255);
             }
             else if (!station.RecipeValid)
             {
                 statusMsg = "Chọn đúng tỉ lệ nguyên liệu để chế tạo";
-                statusCol = LabUi.Gold;
+                statusCol = new Color32(247, 202, 114, 255);
             }
             else if (recipe.requiresCatalyst && !station.CatalystEnabled)
             {
@@ -465,9 +495,9 @@ namespace Underlab.Lab
             {
                 bool tooHot = station.ReactionTemperature > Mathf.Min(recipe.optimalTempMax * 100f, recipe.maxTemperature);
                 statusMsg = tooHot
-                    ? "Nhiệt quá cao — hãy giảm nhiệt vào vùng Tối ưu"
-                    : "Nhiệt quá thấp — hãy tăng nhiệt vào vùng Tối ưu";
-                statusCol = tooHot ? LabUi.Red : new Color(0.45f, 0.85f, 1f);
+                    ? "Nhiệt quá cao — giảm nhiệt vào vùng Tối ưu"
+                    : "Nhiệt quá thấp — tăng nhiệt vào vùng Tối ưu";
+                statusCol = tooHot ? new Color32(245, 144, 154, 255) : new Color32(70, 216, 230, 255);
             }
             else
             {
@@ -480,13 +510,14 @@ namespace Underlab.Lab
                     statusMsg = $"Thiếu {recipe.ingredients[i].displayName}: có {available}, cần {selected}";
                     break;
                 }
-                statusCol = LabUi.Red;
+                statusCol = new Color32(245, 144, 154, 255);
             }
 
             resultPanel.SetProgress(station.ReactionProgress, recipe.craftable ? recipe.reactionDuration : 0f, statusMsg, statusCol);
             resultPanel.SetButtonState(running, station.CanStartReaction(), recipe.craftable ? null : "VÔ HẠN");
         }
 
+        // Giữ nguyên 5 target cho TutorialOverlayController
         internal RectTransform FormulaTarget => infoFormulaText.rectTransform;
         internal RectTransform RatioTarget => infoRatioText.rectTransform;
         internal RectTransform IngredientTarget(int index) => ingredientSlots[index].PlusTarget;
@@ -535,12 +566,11 @@ namespace Underlab.Lab
                 if (showFlash)
                 {
                     var c = flashOverlay.color;
-                    c.a = Mathf.Clamp01((flashUntil - Time.time) / 0.35f) * 0.30f;
+                    c.a = Mathf.Clamp01((flashUntil - Time.time) / 0.35f) * 0.28f;
                     flashOverlay.color = c;
                 }
             }
 
-            // Cập nhật live lượng O2 đang tự nạp và tắt pulse heater/cooler khi hết thời gian
             if (station != null)
             {
                 if (oxygenCountText) oxygenCountText.text = $"{station.GetOxygenUnits()}";
@@ -570,7 +600,7 @@ namespace Underlab.Lab
         private void TriggerFlash(bool success)
         {
             if (!flashOverlay) return;
-            flashOverlay.color = success ? new Color(0.4f, 1f, 0.5f, 0.30f) : new Color(1f, 0.25f, 0.2f, 0.30f);
+            flashOverlay.color = success ? new Color(0.35f, 0.92f, 0.55f, 0.28f) : new Color(0.88f, 0.26f, 0.32f, 0.28f);
             flashUntil = Time.time + 0.35f;
         }
     }

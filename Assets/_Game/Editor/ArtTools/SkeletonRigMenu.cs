@@ -11,10 +11,9 @@ namespace Underlab.EditorTools.Art
 {
     /// <summary>
     /// Công cụ Editor cho rig xương Spine của Player (Rig 3/4 + Rig 1/2 nhìn ngang):
-    ///  - Tự động tạo, cập nhật và liên kết Assets/_Game/Data/Player/SkeletonConfig.asset vào PlayerConfig.asset.
+    ///  - Tạo/cập nhật Assets/_Game/Data/Player/SkeletonConfig.asset khi chạy menu thủ công.
     ///  - Dựng scene kiểm thử đối chiếu rig runtime với ảnh bake gốc.
     /// </summary>
-    [InitializeOnLoad]
     public static class SkeletonRigMenu
     {
         public const string RigJsonPath = RigPartPostprocessor.RigPlayerFolder + "player_rig_34.json";
@@ -23,11 +22,6 @@ namespace Underlab.EditorTools.Art
         public const string SkeletonConfigPath = SkeletonConfigFolder + "/SkeletonConfig.asset";
         public const string PlayerConfigPath = "Assets/_Game/Data/Mining/PlayerConfig.asset";
         public const string TestScenePath = "Assets/_Game/Scenes/Test_SkeletonRig.unity";
-
-        static SkeletonRigMenu()
-        {
-            EditorApplication.delayCall += () => EnsureSkeletonConfig(verbose: false);
-        }
 
         [MenuItem("Underlab/Art/Ensure Player SkeletonConfig Asset", priority = 19)]
         public static void EnsureSkeletonConfigMenu()
@@ -120,14 +114,7 @@ namespace Underlab.EditorTools.Art
                 if (dirty) EditorUtility.SetDirty(cfg);
             }
 
-            var playerCfg = AssetDatabase.LoadAssetAtPath<PlayerConfig>(PlayerConfigPath);
-            if (playerCfg != null && playerCfg.skeletonConfig != cfg)
-            {
-                playerCfg.skeletonConfig = cfg;
-                EditorUtility.SetDirty(playerCfg);
-                dirty = true;
-            }
-
+            // Không tự gán lại vào PlayerConfig.asset — Player mặc định chạy thuần sprite frame (ArtSprite).
             if (dirty) AssetDatabase.SaveAssets();
             if (verbose)
             {

@@ -19,7 +19,6 @@ namespace Underlab.Mining
     {
         /// <summary>Id nâng cấp bình oxy (để ở đây, không sửa UpgradeIds trong Core).</summary>
         public const string OxygenUpgradeId = "oxygen";
-        private const string ChokeAnim = "char_player_choke";
 
         [SerializeField] private VitalsConfig config;
 
@@ -36,7 +35,7 @@ namespace Underlab.Mining
         public bool IsFainted { get; private set; }
         /// <summary>Ở base hoặc trên mặt đất: có không khí.</summary>
         public bool IsSafe => atBase || Depth <= 0;
-        public int Depth => TerrainGenerator.DepthOf(transform.position);
+        public int Depth => terrain ? terrain.DepthAt(transform.position) : Mathf.Max(0, Mathf.CeilToInt(-transform.position.y));
         public float Temperature => config.TemperatureAt(Depth);
         /// <summary>Hệ số hao do nhiệt — hệ thống pin (khi có) nhân vào tốc độ hao pin.</summary>
         public float HeatDrainMultiplier => config.HeatMultiplierAt(Depth);
@@ -45,7 +44,6 @@ namespace Underlab.Mining
         private PlayerController player;
         private Carrier carrier;
         private Drill drill;
-        private ArtSprite art;
         private SpriteRenderer sprite;
         private TerrainGenerator terrain;
         private CameraFollow cameraFollow;
@@ -58,8 +56,7 @@ namespace Underlab.Mining
             player = GetComponent<PlayerController>();
             carrier = GetComponent<Carrier>();
             drill = GetComponent<Drill>();
-            art = GetComponent<ArtSprite>();
-            sprite = GetComponent<SpriteRenderer>();
+            sprite = player.VisualRenderer;
             terrain = FindFirstObjectByType<TerrainGenerator>();
             if (Camera.main != null) cameraFollow = Camera.main.GetComponent<CameraFollow>();
             if (config == null) config = ScriptableObject.CreateInstance<VitalsConfig>();
@@ -149,7 +146,7 @@ namespace Underlab.Mining
             if (now && !wasSuffocating)
                 FloatingText.Spawn("HẾT OXY! VỀ BASE!", transform.position + Vector3.up * 1.5f, new Color(1f, 0.35f, 0.3f), duration: 1.6f);
             if (now != wasSuffocating)
-                player.IdleAnimId = now ? RockArt.Or(ChokeAnim, PlayerController.DefaultIdleAnim) : PlayerController.DefaultIdleAnim;
+                player.SetSuffocating(now);
             wasSuffocating = now;
 
             // Nhấp nháy đỏ khi đang mất máu (PlayerJuice chép màu này sang hình hiển thị)
@@ -178,8 +175,7 @@ namespace Underlab.Mining
             SetControl(false);
             player.Body.linearVelocity = Vector2.zero;
             if (sprite != null) sprite.color = Color.white;
-            if (player.Skeleton != null) player.Skeleton.Play("char_player_death", loop: false, restart: true);
-            else if (art != null) art.Play("char_player_death", loop: false, restart: true);
+            player.SetFainted(true);
             FloatingText.Spawn("NGẤT XỈU!", transform.position + Vector3.up * 1.4f, new Color(1f, 0.35f, 0.3f), duration: config.faintSeconds);
         }
 
@@ -187,6 +183,7 @@ namespace Underlab.Mining
         public bool TeleportHome()
         {
             if (IsFainted || IsSafe) return false;
+            player.EndFlight();
             transform.position = home;
             player.Body.position = home;
             player.Body.linearVelocity = Vector2.zero;
@@ -207,7 +204,8 @@ namespace Underlab.Mining
             Hp = MaxHp * config.reviveHp;
             IsFainted = false;
             wasSuffocating = false;
-            player.IdleAnimId = PlayerController.DefaultIdleAnim;
+            player.SetFainted(false);
+            player.SetSuffocating(false);
             SetControl(true);
             FloatingText.Spawn(lost > 0 ? $"Được kéo về base (mất {lost} quặng)" : "Được kéo về base",
                 home + Vector3.up * 1.5f, new Color(1f, 0.8f, 0.4f), duration: 2.2f);
@@ -215,7 +213,7 @@ namespace Underlab.Mining
 
         private void SetControl(bool on)
         {
-            if (drill != null) drill.enabled = on; // tắt khoan trước: OnDisable trả lại AnimLocked
+            if (drill != null) drill.enabled = on;
             player.enabled = on;
         }
     }

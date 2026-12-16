@@ -12,12 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e7a779317c428f43a85a45dc03b6526, type: 3}
   m_Name: PlayerConfig
   m_EditorClassIdentifier: 
-  moveSpeed: 5
+  walkSpeed: 5
+  jumpForce: 9
+  fullLoadJumpMultiplier: 0.92
   groundAccel: 60
   airAccel: 30
   thrustAccel: 35
-  maxRiseSpeed: 5
+  flySpeed: 5
+  doubleTapWindow: 0.3
+  flyLockDuration: 0.15
   maxFallSpeed: 14
   gravityScale: 2.5
-  groundCheckDistance: 0.06
-  skeletonConfig: {fileID: 11400000, guid: 02edb296fc58eee4fa56d67d53b67d99, type: 2}
+  groundCheckRadius: 0.06
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295

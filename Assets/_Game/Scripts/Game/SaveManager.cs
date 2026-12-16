@@ -93,6 +93,7 @@ namespace Underlab.Game
                 (data.phase != GamePhase.Mining && data.phase != GamePhase.Defense) ||
                 data.domeHp <= 0 || data.domeHp > data.domeMaxHp ||
                 !Finite(data.playerPosition) || !Finite(data.playerVelocity) || !Finite(data.liftPosition) ||
+                !float.IsFinite(data.terrainSurfaceY) ||
                 !NonNegative(data.playerHp) || !NonNegative(data.playerOxygen) ||
                 !NonNegative(data.faintTime) || !NonNegative(data.labOxygen) ||
                 data.bombs < 0 || data.turretDamageLevel < 0 || data.turretRotationLevel < 0 ||

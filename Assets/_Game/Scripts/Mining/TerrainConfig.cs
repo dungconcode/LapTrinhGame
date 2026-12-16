@@ -74,6 +74,8 @@ namespace Underlab.Mining
         public TileBase layer2Tile;
         public TileBase layer3Tile;
         public TileBase bedrockTile;
+        [Tooltip("Đá không đào được theo lưới 3×3: trên, giữa, dưới; mỗi hàng từ trái sang phải.")]
+        public TileBase[] unbreakableRockTiles = new TileBase[9];
         [Tooltip("Đá cứng theo tầng 1-2-3. Trống = dùng tile đất cùng tầng")]
         public TileBase[] hardRockTiles = new TileBase[3];
         [Tooltip("Túi khí theo tầng 1-2-3 (tầng 1 không dùng). Trống = giấu hẳn, nhìn như đất thường")]

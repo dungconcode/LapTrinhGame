@@ -20,6 +20,8 @@ namespace Underlab.EditorTools.Art
         private void OnPreprocessTexture()
         {
             if (!ArtManifest.TryGetForAsset(assetPath, out var e)) return;
+            // Các lớp BG đã được cắt trong Sprite Editor; giữ nguyên vùng cắt và GUID của từng sprite.
+            if (e.type == "sprite_manual") return;
             var ti = (TextureImporter)assetImporter;
 
             if (!ArtManifest.TryReadPngSize(assetPath, out int w, out int h))
@@ -44,24 +46,20 @@ namespace Underlab.EditorTools.Art
             bool isIceOreAsset =
                 e.id.StartsWith("Tile_IceOre_", StringComparison.Ordinal) ||
                 e.id == "Resource_Ice_Pickup" ||
-                e.id == "Icon_Ice" ||
-                e.id == "Icon_Water" ||
                 e.id.StartsWith("VFX_Ice_", StringComparison.Ordinal) ||
                 e.id == "Anim_Ice_Melting";
 
+            bool isBaseAsset = e.category == "base";
             bool isLabAsset = e.category == "lab";
             bool isCaveAsset = e.category == "tiles" || e.category == "01. ore";
             bool isUpgradeTreeAsset = e.category == "uiupdate";
-            bool isSettingsAsset = e.category == "ui" &&
-                (e.id == "ui_panel_settings_bg" || e.id == "ui_title_divider" ||
-                 e.id == "ui_slider_track_bg" || e.id == "ui_slider_fill" || e.id == "ui_slider_handle" ||
-                 e.id == "ui_arrow_left" || e.id == "ui_arrow_right" ||
-                 e.id == "ui_btn_normal" || e.id == "ui_btn_hover" || e.id == "ui_btn_pressed");
+            bool isUiAsset = e.IsUi || e.category == "ui" || e.category == "icon";
+            // Bộ UI mới và hình Lab vẽ tay dùng Bilinear (không nén để sắc nét).
             ti.filterMode = e.id.StartsWith("bld_dome_", StringComparison.Ordinal) ||
                             e.id.StartsWith("DomeHatch_", StringComparison.Ordinal) ||
-                            isIceOreAsset || isLabAsset || isCaveAsset || isSettingsAsset || isUpgradeTreeAsset
+                            isIceOreAsset || isCaveAsset || isUpgradeTreeAsset
                 ? FilterMode.Point : FilterMode.Bilinear;
-            if (isIceOreAsset || isLabAsset || isCaveAsset || isSettingsAsset || isUpgradeTreeAsset)
+            if (isBaseAsset || isIceOreAsset || isLabAsset || isCaveAsset || isUiAsset || isUpgradeTreeAsset)
                 ti.textureCompression = TextureImporterCompression.Uncompressed;
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.maxTextureSize = NextPow2(Mathf.Max(w, h));

@@ -99,7 +99,9 @@ namespace Underlab.Game
             saveShop.bank.RestoreBalances(data.bank);
             baseHealth.RestoreHealth(data.domeHp, data.domeMaxHp);
             turret.RestoreBuild(data.turretDamageLevel, data.turretRotationLevel, data.ammunition, data.selectedAmmo);
-            if (lift) lift.RestoreStation(data.liftUnlocked, data.hasLift, data.liftPosition);
+            // Save cũ không có terrainSurfaceY nên mặc định là mốc mặt đất cũ (Y = 0).
+            Vector2 terrainShift = Vector2.up * (terrain.SurfaceY - data.terrainSurfaceY);
+            if (lift) lift.RestoreStation(data.liftUnlocked, data.hasLift, data.liftPosition + terrainShift);
             if (blast) blast.RestoreCharges(data.bombs);
             if (lab)
             {
@@ -107,12 +109,19 @@ namespace Underlab.Game
                 lab.RestoreTutorial(data.labTutorialStage, data.hasCompletedCraftingTutorial);
             }
             var position = player.transform.position;
-            player.transform.position = new Vector3(data.playerPosition.x, data.playerPosition.y, position.z);
-            player.Body.position = data.playerPosition;
+            Vector2 restoredPosition = data.playerPosition;
+            if (restoredPosition.y < data.terrainSurfaceY - .01f) restoredPosition += terrainShift;
+            player.transform.position = new Vector3(restoredPosition.x, restoredPosition.y, position.z);
+            player.Body.position = restoredPosition;
             player.Body.linearVelocity = data.playerVelocity;
             vitals.RestoreVitals(data.playerHp, data.playerOxygen, data.faintTime);
             var collider = player.GetComponent<Collider2D>();
-            foreach (var drop in data.drops) OrePickup.Restore(drop, collider);
+            foreach (var savedDrop in data.drops)
+            {
+                var drop = savedDrop;
+                if (drop.position.y < data.terrainSurfaceY) drop.position += terrainShift;
+                OrePickup.Restore(drop, collider);
+            }
             Physics2D.SyncTransforms();
 
             Started = persistentRun = true;
@@ -141,6 +150,7 @@ namespace Underlab.Game
                 phase = phase,
                 wave = Wave,
                 remaining = Remaining,
+                terrainSurfaceY = terrain.SurfaceY,
                 playerPosition = player.transform.position,
                 playerVelocity = player.Body.linearVelocity,
                 playerHp = vitals.Hp,

@@ -93,8 +93,10 @@ namespace Underlab.EditorTools.Art
                     missing.Add(e.id);
                     continue;
                 }
-                var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>()
-                    .OrderBy(s => FrameIndex(s.name)).ToArray();
+                var orderedSprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>()
+                    .OrderBy(s => FrameIndex(s.name));
+                // Các PNG cắt thủ công có thể chứa thêm vùng phụ chỉ dùng trong Sprite Editor.
+                var sprites = e.type == "sprite_manual" ? orderedSprites.Take(e.frames).ToArray() : orderedSprites.ToArray();
                 if (sprites.Length == 0) continue;
                 if (sprites.Length != e.frames) unsliced.Add($"{e.id} ({sprites.Length}/{e.frames})");
 
