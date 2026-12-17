@@ -279,7 +279,9 @@ tile_hard_1,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 1 - granit
 
 tile_hard_2,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 2 - bazan den cot da - seamless,
 
-tile_hard_3,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 3 - obsidian anh tim xanh - seamless,
+tile_hard_3,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Da cung tang 3 - obsidian anh tim xanh - seamless,
+tile_hard_slab_1,tile,tile,1,0,1,c,128x128,P0,final,GEM,Da cung khoi granit xam thep - vung kho dao - seamless 4 phia,
+tile_hard_slab_2,tile,tile,1,0,1,c,128x128,P0,final,GEM,Da cung khoi bazan obsidian toi anh cyan - vung kho dao sau - seamless 4 phia,
 
 tile_gas_2,tile,tile,1,0,1,c,128x128,P0,placeholder,GEM,Tui khi doc tang 2 - nen tile_dirt_2 + khe nut ro khi xanh la mo,
 
@@ -289,7 +291,7 @@ tile_crack_stone,tile,anim,4,0,1,c,128x128,P0,placeholder,GEM,Vet nut da tang 2 
 
 tile_crack_crystal,tile,anim,4,0,1,c,128x128,P0,placeholder,GEM,Vet nut tinh the tang 3 - toa tia nhu kinh vo phat sang tim xanh,
 
-tile_crack_hard,tile,anim,4,0,1,c,128x128,P0,placeholder,GEM,Vet nut da cung - khe nong do cam it nhanh,
+tile_crack_hard,tile,anim,4,0,1,c,128x128,P0,final,GEM,Vet nut da cung - khe nut toi kem mep da vat sang ro vet vo tile,
 
 fx_break_stone,fx,anim,6,20,1.5,c,192x192,P0,placeholder,GEM,Vo da tang 2 - phien da xam tim goc canh it bui,
 
@@ -452,6 +454,71 @@ unbreakable_rock_bottom_left,tiles,tile,1,0,1,c,130x130,P0,final,,Da khong dao d
 unbreakable_rock_bottom_center,tiles,tile,1,0,1,c,130x130,P0,final,,Da khong dao duoc
 
 unbreakable_rock_bottom_right,tiles,tile,1,0,1,c,130x130,P0,final,,Da khong dao duoc
+unbreakable_rock_single,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_horiz_left,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_horiz_mid,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_horiz_right,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_vert_top,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_vert_mid,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_vert_bottom,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_outer_tl_inner_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_outer_tr_inner_bl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_outer_bl_inner_tr,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_outer_br_inner_tl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_top_inner_bl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_top_inner_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_top_inner_bl_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_bottom_inner_tl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_bottom_inner_tr,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_bottom_inner_tl_tr,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_left_inner_tr,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_left_inner_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_left_inner_tr_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_right_inner_tl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_right_inner_bl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_right_inner_tl_bl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_tl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_tr,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_bl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_tl_tr,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_bl_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_tl_bl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_tr_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_tl_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_tr_bl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_tl_tr_bl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_tl_tr_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_tl_bl_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_tr_bl_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_rock_inner_all4,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_S_top_right,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_S_top_left,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_S_mid_right,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_S_mid_left,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_S_vert_top,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_S_vert_mid,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_S_top_inner_bl,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_S_top_inner_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_S_top_inner_bl_br,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_N_bottom_right,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_N_bottom_left,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_N_mid_right,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_N_mid_left,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_N_vert_bottom,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_N_vert_mid,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_E_top_left,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_E_top_center,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_E_bottom_left,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_E_bottom_center,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_E_horiz_left,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_E_horiz_mid,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_W_top_right,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_W_top_center,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_W_bottom_right,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_W_bottom_center,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_W_horiz_right,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
+unbreakable_to_brk_W_horiz_mid,tiles,tile,1,0,1,c,128x128,P0,final,,Da khong dao duoc
 
 cave_strip_horizontal_edges_ns,tiles,tile,1,0,1,c,130x130,P0,final,,Vien hang UNDERLAB
 
@@ -860,4 +927,24 @@ lab_anim_catalyst_glow_4f,lab,anim,4,8,0,c,256x256,P0,final,GEM,Hieu ung phat sa
 lab_anim_heater_glow_4f,lab,anim,4,10,0,c,256x256,P0,final,GEM,Hieu ung den gia nhiet 4 frame,
 lab_anim_cooler_fan_4f,lab,anim,4,12,0,c,256x256,P0,final,GEM,Hieu ung quat lam mat 4 frame,
 lab_anim_success_6f,lab,anim,6,12,0,c,256x256,P0,final,GEM,Hieu ung phan ung thanh cong 6 frame,
-lab_anim_failed_6f,lab,anim,6,12,0,c,256x256,P0,final,GEM,Hieu ung phan ung that bai 6 frame,
+lab_anim_failed_6f,lab,anim,6,12,0,c,256x256,P0,final,GEM,Hieu ung phan ung that bai 6 frame,
+ui_hold_ring,ui,ui,1,0,0,c,256x256,P0,final,PROC,Vong tron trang chay radial khi giu phim (bo qua intro),
+icon Iron,01. Ore/icon ore,sprite,1,0,0.5,c,49x39,P0,final,,Quang sat roi khi dao,
+icon kcl,01. Ore/icon ore,sprite,1,0,0.5,c,39x44,P0,final,,Quang KCl roi khi dao,
+icon Mg,01. Ore/icon ore,sprite,1,0,0.5,c,50x47,P0,final,,Quang Mg roi khi dao,
+icon s,01. Ore/icon ore,sprite,1,0,0.5,c,41x45,P0,final,,Quang luu huynh roi khi dao,
+icon_Gold,01. Ore/icon ore,sprite,1,0,0.5,c,41x39,P0,final,,Quang vang roi khi dao,
+bg_cave_cavity_01,decals,sprite,1,0,2,c,256x128,P0,final,,Trang tri nen hang,
+bg_cave_cavity_02,decals,sprite,1,0,2,c,256x256,P0,final,,Trang tri nen hang,
+bg_cave_cavity_03,decals,sprite,1,0,2,c,256x256,P0,final,,Trang tri nen hang,
+bg_cave_embedded_rocks_01,decals,sprite,1,0,1,c,128x128,P0,final,,Trang tri nen hang,
+bg_cave_embedded_rocks_02,decals,sprite,1,0,1,c,128x128,P0,final,,Trang tri nen hang,
+bg_cave_embedded_rocks_03,decals,sprite,1,0,1,c,128x128,P0,final,,Trang tri nen hang,
+bg_cave_embedded_rocks_04,decals,sprite,1,0,1,c,128x128,P0,final,,Trang tri nen hang,
+bg_cave_strata_01,decals,sprite,1,0,2,c,256x128,P0,final,,Trang tri nen hang,
+bg_cave_strata_02,decals,sprite,1,0,2,c,256x128,P0,final,,Trang tri nen hang,
+bg_cave_strata_03,decals,sprite,1,0,1,c,128x256,P0,final,,Trang tri nen hang,
+bg_cave_strata_04,decals,sprite,1,0,1,c,128x256,P0,final,,Trang tri nen hang,
+bg_cave_strata_05,decals,sprite,1,0,2,c,256x256,P0,final,,Trang tri nen hang,
+bg_cave_strata_06,decals,sprite,1,0,2,c,256x256,P0,final,,Trang tri nen hang,
+title game,ui,ui,1,0,0,c,1672x941,P0,final,,Nen menu chinh kem logo UNDERLAB,

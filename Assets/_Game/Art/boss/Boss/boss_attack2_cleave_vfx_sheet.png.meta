@@ -1,0 +1,526 @@
+fileFormatVersion: 2
+guid: 0f9b32be2ed3aac4aa85b579340d09ba
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4728858355397919237
+    second: boss_attack2_cleave_vfx_sheet_0
+  - first:
+      213: -2607878804299236485
+    second: boss_attack2_cleave_vfx_sheet_1
+  - first:
+      213: 4919582533722292400
+    second: boss_attack2_cleave_vfx_sheet_2
+  - first:
+      213: 4009673661569587908
+    second: boss_attack2_cleave_vfx_sheet_3
+  - first:
+      213: 1271465371784696345
+    second: boss_attack2_cleave_vfx_sheet_4
+  - first:
+      213: -1889832209881022545
+    second: boss_attack2_cleave_vfx_sheet_5
+  - first:
+      213: -2449174664867151745
+    second: boss_attack2_cleave_vfx_sheet_6
+  - first:
+      213: 8514765801576744417
+    second: boss_attack2_cleave_vfx_sheet_7
+  - first:
+      213: -1417027886409312704
+    second: boss_attack2_cleave_vfx_sheet_8
+  - first:
+      213: -4463111825372998142
+    second: boss_attack2_cleave_vfx_sheet_9
+  - first:
+      213: -1828037328886759566
+    second: boss_attack2_cleave_vfx_sheet_10
+  - first:
+      213: 4812733966386095689
+    second: boss_attack2_cleave_vfx_sheet_11
+  - first:
+      213: 1346149794362280675
+    second: boss_attack2_cleave_vfx_sheet_12
+  - first:
+      213: 3104951696227624273
+    second: boss_attack2_cleave_vfx_sheet_13
+  - first:
+      213: -7305763453336453936
+    second: boss_attack2_cleave_vfx_sheet_14
+  - first:
+      213: 1490237625669707628
+    second: boss_attack2_cleave_vfx_sheet_15
+  - first:
+      213: -4410224728114250293
+    second: boss_attack2_cleave_vfx_sheet_16
+  - first:
+      213: -5573241051837130603
+    second: boss_attack2_cleave_vfx_sheet_17
+  - first:
+      213: -5619685554275047564
+    second: boss_attack2_cleave_vfx_sheet_18
+  - first:
+      213: 4151958914438523097
+    second: boss_attack2_cleave_vfx_sheet_19
+  - first:
+      213: 905236310885372659
+    second: boss_attack2_cleave_vfx_sheet_20
+  - first:
+      213: -6406705307028937797
+    second: boss_attack2_cleave_vfx_sheet_21
+  - first:
+      213: -6882541052571839762
+    second: boss_attack2_cleave_vfx_sheet_22
+  - first:
+      213: 1386151608242984624
+    second: boss_attack2_cleave_vfx_sheet_23
+  - first:
+      213: -7908872724646380856
+    second: boss_attack2_cleave_vfx_sheet_24
+  - first:
+      213: -6276292657305895447
+    second: boss_attack2_cleave_vfx_sheet_25
+  - first:
+      213: -5684212150316128666
+    second: boss_attack2_cleave_vfx_sheet_26
+  - first:
+      213: -5928589656986370304
+    second: boss_attack2_cleave_vfx_sheet_27
+  - first:
+      213: 8948867724238550643
+    second: boss_attack2_cleave_vfx_sheet_28
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: 0.55, y: 0.1}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12a8c0d34d496274b80f0af7cf5c7c0e
+      internalID: 1076503850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_01
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb54eab28884100469041f7bfb776528
+      internalID: 1599434602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_02
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0105a6275aa7384b94cf3996cfc3d88
+      internalID: 311388575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_03
+      rect:
+        serializedVersion: 2
+        x: 1632
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c486a2cdb7bb864ebf70d927e2712a7
+      internalID: 1146448744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_04
+      rect:
+        serializedVersion: 2
+        x: 2176
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fd1ef7ea47091a47918d0c48ff80302
+      internalID: -1438921452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_05
+      rect:
+        serializedVersion: 2
+        x: 2720
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 393c34c9d92ef374285f58a6201fe1c3
+      internalID: 1299845474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_06
+      rect:
+        serializedVersion: 2
+        x: 3264
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1790058d9aebe09428aafec091c0a775
+      internalID: 1802210903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_07
+      rect:
+        serializedVersion: 2
+        x: 3808
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1bc19142e70774044825cc75215040ed
+      internalID: 1224670037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_08
+      rect:
+        serializedVersion: 2
+        x: 4352
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1a253fa384893234cb2521bf9663e35f
+      internalID: 1541559568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_09
+      rect:
+        serializedVersion: 2
+        x: 4896
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6500336aea085c24d99c1873c979de17
+      internalID: 1677479893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_10
+      rect:
+        serializedVersion: 2
+        x: 5440
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a74872328f44e7f49acb22830c71be13
+      internalID: 512712111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_11
+      rect:
+        serializedVersion: 2
+        x: 5984
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83b5f552ed1915747824c1b98b7a2504
+      internalID: 1801956621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_12
+      rect:
+        serializedVersion: 2
+        x: 6528
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0808fbf366aa20e498e0a5f183d79f51
+      internalID: -1189433533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss_attack2_cleave_vfx_sheet_13
+      rect:
+        serializedVersion: 2
+        x: 7072
+        y: 0
+        width: 544
+        height: 340
+      alignment: 9
+      pivot: {x: 0.55, y: 0.1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 550c786985df4254084e90b941555eb9
+      internalID: -599075611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 22876607d29ee144099615ec8358f897
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      boss_attack2_cleave_vfx_sheet_00: 1076503850
+      boss_attack2_cleave_vfx_sheet_01: 1599434602
+      boss_attack2_cleave_vfx_sheet_02: 311388575
+      boss_attack2_cleave_vfx_sheet_03: 1146448744
+      boss_attack2_cleave_vfx_sheet_04: -1438921452
+      boss_attack2_cleave_vfx_sheet_05: 1299845474
+      boss_attack2_cleave_vfx_sheet_06: 1802210903
+      boss_attack2_cleave_vfx_sheet_07: 1224670037
+      boss_attack2_cleave_vfx_sheet_08: 1541559568
+      boss_attack2_cleave_vfx_sheet_09: 1677479893
+      boss_attack2_cleave_vfx_sheet_10: 512712111
+      boss_attack2_cleave_vfx_sheet_11: 1801956621
+      boss_attack2_cleave_vfx_sheet_12: -1189433533
+      boss_attack2_cleave_vfx_sheet_13: -599075611
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
