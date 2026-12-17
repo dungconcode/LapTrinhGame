@@ -24,7 +24,6 @@ namespace Underlab.Lab
         [SerializeField] private TextMeshProUGUI waterCountText;
         [SerializeField] private TextMeshProUGUI magnesiumCountText;
         [SerializeField] private TextMeshProUGUI kclCountText;
-        [SerializeField] private TextMeshProUGUI catalystCountText;
         [SerializeField] private TextMeshProUGUI miningTimerText;
         [SerializeField] private Button closeButton;
 
@@ -85,7 +84,6 @@ namespace Underlab.Lab
 
             if (reactionProcess)
             {
-                reactionProcess.BindCatalystToggle(OnCatalystToggleClicked);
                 if (reactionProcess.TemperatureBar)
                     reactionProcess.TemperatureBar.BindControls(OnHeatUpClicked, OnCoolDownClicked,
                         temperature => station?.SetReactionTemperature(temperature));
@@ -132,7 +130,6 @@ namespace Underlab.Lab
             station.OnIngredientsChanged += HandleIngredientsChanged;
             station.OnRecipeValidityChanged += HandleRecipeValidityChanged;
             station.OnTemperatureChanged += HandleTemperatureChanged;
-            station.OnCatalystChanged += HandleCatalystChanged;
             station.OnReactionStateChanged += HandleReactionStateChanged;
             station.OnReactionProgressChanged += HandleReactionProgressChanged;
             station.OnReactionStageChanged += HandleReactionStageChanged;
@@ -148,7 +145,6 @@ namespace Underlab.Lab
             station.OnIngredientsChanged -= HandleIngredientsChanged;
             station.OnRecipeValidityChanged -= HandleRecipeValidityChanged;
             station.OnTemperatureChanged -= HandleTemperatureChanged;
-            station.OnCatalystChanged -= HandleCatalystChanged;
             station.OnReactionStateChanged -= HandleReactionStateChanged;
             station.OnReactionProgressChanged -= HandleReactionProgressChanged;
             station.OnReactionStageChanged -= HandleReactionStageChanged;
@@ -187,12 +183,6 @@ namespace Underlab.Lab
         {
             if (station != null && station.DecreaseTemperature())
                 coolerPulseUntil = Time.time + 0.5f;
-        }
-
-        private void OnCatalystToggleClicked()
-        {
-            if (station == null) return;
-            station.SetCatalystEnabled(!station.CatalystEnabled);
         }
 
         private void OnClearIngredientsClicked()
@@ -253,13 +243,6 @@ namespace Underlab.Lab
         {
             if (reactionProcess && reactionProcess.TemperatureBar)
                 reactionProcess.TemperatureBar.SetTemperature(temp0To100);
-            RefreshResultAndVisuals();
-        }
-
-        private void HandleCatalystChanged(bool enabled)
-        {
-            if (reactionProcess)
-                reactionProcess.SetCatalystState(enabled, !IsRunningState(station.State));
             RefreshResultAndVisuals();
         }
 
@@ -360,10 +343,7 @@ namespace Underlab.Lab
             // Reaction Process & Temperature Bar
             if (reactionProcess)
             {
-                Sprite catSpr = visualController ? visualController.GetSprite("Resource_Catalyst") : null;
-                Sprite[] catAnim = visualController ? visualController.GetAnim("Anim_Catalyst_Glow") : null;
-                reactionProcess.DisplayRecipe(recipe, k => visualController ? visualController.GetSprite(k) : null, catSpr, catAnim);
-                reactionProcess.SetCatalystState(station.CatalystEnabled, !running);
+                reactionProcess.DisplayRecipe(recipe, k => visualController ? visualController.GetSprite(k) : null);
                 reactionProcess.SetActiveStage(station.ReactionStage, running);
                 if (reactionProcess.TemperatureBar)
                 {
@@ -385,7 +365,6 @@ namespace Underlab.Lab
             if (waterCountText) waterCountText.text = station.GetOreBalance(ResourceType.Water).ToString();
             if (magnesiumCountText) magnesiumCountText.text = station.GetOreBalance(ResourceType.Magnesium).ToString();
             if (kclCountText) kclCountText.text = station.GetOreBalance(ResourceType.KCl).ToString();
-            if (catalystCountText) catalystCountText.text = "V<sub>2</sub>O<sub>5</sub>";
         }
 
         private void RefreshIngredientSlots()
@@ -486,11 +465,6 @@ namespace Underlab.Lab
                 statusMsg = "Chọn đúng tỉ lệ nguyên liệu để chế tạo";
                 statusCol = new Color32(247, 202, 114, 255);
             }
-            else if (recipe.requiresCatalyst && !station.CatalystEnabled)
-            {
-                statusMsg = "Cần gắn xúc tác V<sub>2</sub>O<sub>5</sub> để phản ứng";
-                statusCol = new Color(0.84f, 0.65f, 1f);
-            }
             else if (!station.IsReactionTemperatureReady)
             {
                 bool tooHot = station.ReactionTemperature > Mathf.Min(recipe.optimalTempMax * 100f, recipe.maxTemperature);
@@ -553,8 +527,6 @@ namespace Underlab.Lab
                 if (ammoTabs[i]) ammoTabs[i].SetInteractable(canEdit);
             for (int i = 0; i < ingredientSlots.Length; i++)
                 if (ingredientSlots[i]) ingredientSlots[i].SetInteractable(canEdit);
-            if (reactionProcess && station != null)
-                reactionProcess.SetCatalystState(station.CatalystEnabled, canEdit);
         }
 
         private void Update()

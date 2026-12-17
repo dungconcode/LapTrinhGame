@@ -51,7 +51,7 @@ namespace Underlab.Lab
             waterFill.type = Image.Type.Filled;
             waterFill.fillMethod = Image.FillMethod.Vertical;
             waterFill.fillAmount = 0f;
-            crystals = LabUi.Img(frame.transform, "Crystals", "icon_ore_kcl", new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(60, 40), new Vector2(0.5f, 0));
+            crystals = LabUi.Img(frame.transform, "Crystals", "icon kcl", new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(60, 40), new Vector2(0.5f, 0));
             crystals.enabled = false;
             for (float v = 50; v <= cfg.beakerCapacity; v += 50)
             {

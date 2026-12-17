@@ -233,7 +233,7 @@ namespace Underlab.Art
             var t = go.AddComponent<TextMesh>();
             t.text = text; t.characterSize = size; t.fontSize = 48; t.anchor = anchor;
             t.alignment = TextAlignment.Center; t.color = new Color(1f, 0.85f, 0.6f);
-            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font == null) font = Underlab.UI.GameFonts.Main;
             t.font = font;
             var mr = go.GetComponent<MeshRenderer>();
             mr.sharedMaterial = font.material;

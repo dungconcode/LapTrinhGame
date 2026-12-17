@@ -29,7 +29,7 @@ namespace Underlab.EditorTools.Mining
             ("FlyDown", "flydown 12fr", 12, 12, true, .58f, 0f),
             ("Dig", "Drill 8fr", 8, 14, true, .27f, 0f),
             ("DigFly", "DrillFly 8fr", 8, 14, true, .37f, 0f),
-            ("DigDown", "Drilldown 8fr", 8, 14, true, .53f, .23f),
+            ("DigDown", "Drilldown 8fr", 8, 14, true, .53f, 0f),
             ("DrillUp", "DrillUp 8fr", 8, 14, true, .50f, .08f),
         };
 
@@ -101,6 +101,7 @@ namespace Underlab.EditorTools.Mining
                 y.AddKey(time, usePivot ? 0f : -Mathf.Lerp(bounds.min.y, bounds.max.y, foot) * scale);
                 AnimationUtility.SetKeyRightTangentMode(x, i, AnimationUtility.TangentMode.Constant);
                 AnimationUtility.SetKeyRightTangentMode(y, i, AnimationUtility.TangentMode.Constant);
+                if (name == "DigDown") AnimationUtility.SetKeyLeftTangentMode(y, i, AnimationUtility.TangentMode.Constant);
             }
 
             AnimationUtility.SetObjectReferenceCurve(clip, EditorCurveBinding.PPtrCurve(SpritePath,

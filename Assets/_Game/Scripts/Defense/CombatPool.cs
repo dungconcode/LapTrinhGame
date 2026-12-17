@@ -15,7 +15,14 @@ namespace Underlab.Defense
 
         public Enemy Spawn(EnemyKind kind, Vector3 position, float healthScale = 1, float speedScale = 1)
         {
-            var enemy = Enemies.Find(e => !e.gameObject.activeSelf);
+            var prefab = config.Stats(kind).prefab;
+            var enemy = Enemies.Find(e => !e.gameObject.activeSelf && e.SourcePrefab == prefab);
+            if (!enemy && prefab)
+            {
+                enemy = Instantiate(prefab, transform);
+                enemy.SourcePrefab = prefab;
+                Enemies.Add(enemy);
+            }
             if (!enemy)
             {
                 var go = new GameObject("Enemy", typeof(SpriteRenderer), typeof(ArtSprite));
@@ -25,8 +32,8 @@ namespace Underlab.Defense
                 Enemies.Add(enemy);
             }
             enemy.transform.position = position;
-            enemy.Initialize(this, kind, healthScale, speedScale);
             enemy.gameObject.SetActive(true);
+            enemy.Initialize(this, kind, healthScale, speedScale);
             return enemy;
         }
 

@@ -133,6 +133,7 @@ namespace Underlab.Mining
             ReinforceSurfaceBand(true);
             CarveBaseEntrance();
             PlaceIce(seed);
+            PlaceScatteredOres(seed);
             PaintAll();
             PaintCave(seed);
 
@@ -482,20 +483,7 @@ namespace Underlab.Mining
                     for (int s = 0; s < size; s++)
                     {
                         if (x >= 1 && x <= config.width && y >= 1 && y < config.depth && AllowsOre(MinX + x - 1, y))
-                        {
-                            var ground = BaseCell(y);
-                            int baseHp = ground.maxHp;
-                            cells[x, y] = new TerrainCell
-                            {
-                                kind = TileKind.Ore,
-                                ore = rule.type,
-                                oreAmount = rule.dropAmount,
-                                maxHp = baseHp + rule.extraHp,
-                                hp = baseHp + rule.extraHp,
-                                layer = ground.layer,
-                                requiredDrillLevel = ground.requiredDrillLevel,
-                            };
-                        }
+                            cells[x, y] = OreCell(rule, y);
                         // đi ngẫu nhiên 4 hướng => mạch quặng liền nhau
                         switch (rng.Next(4))
                         {
@@ -507,6 +495,100 @@ namespace Underlab.Mining
                     }
                 }
             }
+        }
+
+        private TerrainCell OreCell(TerrainConfig.OreRule rule, int row)
+        {
+            var ground = BaseCell(row);
+            int hp = Mathf.Max(1, ground.maxHp + rule.extraHp);
+            return new TerrainCell
+            {
+                kind = TileKind.Ore,
+                ore = rule.type,
+                oreAmount = rule.dropAmount,
+                maxHp = hp,
+                hp = hp,
+                layer = ground.layer,
+                requiredDrillLevel = ground.requiredDrillLevel,
+            };
+        }
+
+        private const int ScatterSamples = 24; // số ô bốc thử cho mỗi viên quặng đơn
+        private const int ScatterRadius = 4;   // xa quặng hơn bán kính này thì coi như trống hẳn
+
+        /// <summary>
+        /// Rải quặng đơn vào các khoảng trống giữa những mạch. Mỗi viên bốc thử vài ô ngẫu nhiên
+        /// rồi chọn ô xa quặng gần nhất, nên quặng phủ đều mà không thành lưới và ít khi dính vào mạch.
+        /// </summary>
+        private void PlaceScatteredOres(int seed)
+        {
+            // Luồng RNG riêng để mạch quặng, hang và đá cứng giữ nguyên với cùng seed.
+            var random = new System.Random(seed ^ 0x5CA77E2);
+            var free = new List<Vector2Int>();
+            var queue = new List<TerrainConfig.OreRule>();
+
+            for (int layer = 1; layer <= 3; layer++)
+            {
+                free.Clear();
+                queue.Clear();
+                int layerCells = 0;
+                for (int y = 0; y < config.depth; y++)
+                {
+                    if (BaseCell(y).layer != layer) continue;
+                    layerCells += config.width;
+                    for (int x = 1; x <= config.width; x++)
+                    {
+                        var cell = cells[x, y];
+                        if (IsPlainRock(cell) && !cell.hardRock && !cell.gas && AllowsOre(MinX + x - 1, y))
+                            free.Add(new Vector2Int(x, y));
+                    }
+                }
+
+                foreach (var rule in config.ores)
+                {
+                    if (rule.type == ResourceType.Water) continue;
+                    int count = Mathf.RoundToInt(layerCells * rule.scatterByLayer[layer - 1]);
+                    for (int i = 0; i < count; i++) queue.Add(rule);
+                }
+
+                // Bốc loại quặng ngẫu nhiên để các loại trộn đều, không loại nào giành hết chỗ trống.
+                while (queue.Count > 0 && free.Count > 0)
+                {
+                    int pick = random.Next(queue.Count);
+                    var rule = queue[pick];
+                    queue[pick] = queue[queue.Count - 1];
+                    queue.RemoveAt(queue.Count - 1);
+
+                    int best = 0, bestDistance = -1;
+                    for (int i = 0; i < ScatterSamples; i++)
+                    {
+                        int index = random.Next(free.Count);
+                        int distance = OreDistanceSqr(free[index]);
+                        if (distance <= bestDistance) continue;
+                        best = index;
+                        bestDistance = distance;
+                    }
+
+                    var spot = free[best];
+                    free[best] = free[free.Count - 1];
+                    free.RemoveAt(free.Count - 1);
+                    cells[spot.x, spot.y] = OreCell(rule, spot.y);
+                }
+            }
+        }
+
+        /// <summary>Bình phương khoảng cách tới ô quặng gần nhất trong ScatterRadius.</summary>
+        private int OreDistanceSqr(Vector2Int point)
+        {
+            int nearest = int.MaxValue;
+            for (int dx = -ScatterRadius; dx <= ScatterRadius; dx++)
+            for (int dy = -ScatterRadius; dy <= ScatterRadius; dy++)
+            {
+                int x = point.x + dx, y = point.y + dy;
+                if (x < 1 || x > config.width || y < 0 || y >= config.depth) continue;
+                if (cells[x, y].kind == TileKind.Ore) nearest = Mathf.Min(nearest, dx * dx + dy * dy);
+            }
+            return nearest;
         }
 
         private void PlaceIce(int seed)
@@ -608,7 +690,7 @@ namespace Underlab.Mining
 
         private TileBase TileFor(TerrainCell c, int x, int y)
         {
-            TileBase special = c.hardRock ? LayerTile(config.hardRockTiles, c.layer)
+            TileBase special = c.hardRock ? HardRockTileFor(c.layer, x, y)
                 : c.gas ? LayerTile(config.gasTiles, c.layer) : null;
             if (special) return special;
             switch (c.kind)
@@ -636,6 +718,21 @@ namespace Underlab.Mining
 
         private static TileBase LayerTile(TileBase[] tiles, int layer) =>
             tiles != null && layer >= 1 && layer <= tiles.Length ? tiles[layer - 1] : null;
+
+        /// <summary>Trộn tile đá cứng của tầng với các tile đá khối bổ sung để vùng khó đào nổi khối rõ ràng.</summary>
+        private TileBase HardRockTileFor(int layer, int x, int y)
+        {
+            TileBase primary = LayerTile(config.hardRockTiles, layer);
+            var extras = config.hardRockExtraTiles;
+            if (extras == null || extras.Length == 0) return primary;
+
+            int hash = Mathf.Abs(x * 31 + y * 17);
+            if (hash % 3 == 0 && primary) return primary;
+            if (layer <= 1) return extras[0] ? extras[0] : primary;
+            if (layer >= 3) return extras[extras.Length - 1] ? extras[extras.Length - 1] : primary;
+            var picked = extras[hash % extras.Length];
+            return picked ? picked : primary;
+        }
 
         private static TerrainCell Make(TileKind kind, int hp, int layer = 0, int requiredDrillLevel = 0) =>
             new TerrainCell { kind = kind, maxHp = hp, hp = hp, layer = layer, requiredDrillLevel = requiredDrillLevel };

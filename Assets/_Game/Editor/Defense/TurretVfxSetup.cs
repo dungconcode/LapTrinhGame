@@ -11,6 +11,39 @@ namespace Underlab.Editor.Defense
 {
     public static class TurretVfxSetup
     {
+        public static void ConfigureCannon(Turret turret)
+        {
+            var barrel = turret.barrel ? turret.barrel : turret.transform.Find("Barrel");
+            if (!barrel || barrel == turret.transform) barrel = new GameObject("Barrel").transform;
+            barrel.SetParent(turret.transform, false);
+            barrel.localPosition = Vector3.zero;
+            barrel.localRotation = Quaternion.identity;
+            barrel.localScale = Vector3.one;
+            turret.barrel = barrel;
+
+            var muzzle = turret.firePoint ? turret.firePoint : turret.transform.Find("Muzzle");
+            if (!muzzle) muzzle = barrel.Find("Muzzle");
+            if (!muzzle) muzzle = new GameObject("Muzzle").transform;
+            muzzle.SetParent(turret.transform, false);
+            muzzle.localPosition = Vector3.up * .84f;
+            muzzle.localRotation = Quaternion.identity;
+            muzzle.localScale = Vector3.one;
+            turret.firePoint = muzzle;
+
+            ConfigureVisual(turret.gameObject, "chan_cannon", 5);
+            ConfigureVisual(barrel.gameObject, "nong_cannon", 4);
+        }
+
+        private static void ConfigureVisual(GameObject part, string id, int order)
+        {
+            if (!part.TryGetComponent<SpriteRenderer>(out var renderer)) renderer = part.AddComponent<SpriteRenderer>();
+            if (!part.TryGetComponent<DefenseVisual>(out var visual)) visual = part.AddComponent<DefenseVisual>();
+            visual.artId = id;
+            renderer.sprite = Underlab.Art.ArtDatabase.GetSprite(id);
+            renderer.sortingOrder = order;
+            renderer.enabled = true;
+        }
+
         private const string VfxRoot = "Assets/_Game/Art/VFX pháo";
         private const string PrefabDir = "Assets/_Game/Prefabs/VFX/Turret";
         private const string MaterialDir = "Assets/_Game/Materials/VFX";
@@ -904,29 +937,7 @@ namespace Underlab.Editor.Defense
                     return;
                 }
 
-                Transform firePoint = turret.firePoint;
-                if (!firePoint)
-                {
-                    var found = turret.transform.Find("Muzzle") ?? (turret.barrel ? turret.barrel.Find("Muzzle") : null);
-                    if (found) firePoint = found;
-                }
-                if (!firePoint)
-                {
-                    var go = new GameObject("Muzzle");
-                    firePoint = go.transform;
-                }
-                firePoint.SetParent(turret.transform, false);
-                firePoint.localPosition = new Vector3(0f, 0.52f, 0f);
-                firePoint.localRotation = Quaternion.identity;
-                firePoint.localScale = Vector3.one;
-                turret.firePoint = firePoint;
-
-                Transform barrel = turret.barrel ? turret.barrel : turret.transform.Find("Barrel");
-                if (barrel && barrel != turret.transform)
-                {
-                    UnityEngine.Object.DestroyImmediate(barrel.gameObject);
-                }
-                turret.barrel = null;
+                ConfigureCannon(turret);
 
                 string[] labels = { "Pháo Năng Lượng (0)", "Pháo Axit (1)", "Pháo Lửa (2)", "Pháo Băng (3)" };
                 float[] durations = { 0.095f, 0.23f, 0.24f, 0.22f };

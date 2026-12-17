@@ -27,6 +27,7 @@ namespace Underlab.Player
         private bool anchoring;
         private PlayerController player;
         private Camera cam;
+        private float normalSize, lastSize;
         private float horizontalVelocity, verticalVelocity;
 
         public Transform Target { get => target; set => target = value; }
@@ -39,6 +40,7 @@ namespace Underlab.Player
         private void Awake()
         {
             cam = GetComponent<Camera>();
+            lastSize = normalSize = cam.orthographicSize;
             basePos = transform.position;
         }
 
@@ -82,11 +84,21 @@ namespace Underlab.Player
         {
             if (target == null) return;
             var desired = (Vector3)((Vector2)target.position + offset);
-            bool surfaceView = !target.gameObject.activeInHierarchy;
-            if (surfaceView) desired.y += 2f;
+            if (!player || player.transform != target) player = target.GetComponent<PlayerController>();
+            bool mounted = !target.gameObject.activeInHierarchy;
+            bool inBase = player && player.InBase;
+            // Hạ góc nhìn ngay khi pháo bắt đầu thu zoom để người chơi vẫn nằm trong khung.
+            bool wideView = cam.orthographicSize > normalSize && cam.orthographicSize >= lastSize;
+            lastSize = cam.orthographicSize;
+            bool combatView = (mounted && defensePhase) || (inBase && wideView);
+            bool surfaceView = mounted || combatView;
+            // Khi lên pháo, nhân vật ẩn ở ghế bên phải. Giữ khung hình theo tâm base.
+            if (surfaceView) desired = baseAnchor;
             // Kẹp đích trước khi làm mượt để camera không bị kéo giật theo biên map khi đổi zoom.
             desired = Clamp(desired, surfaceView);
-            float desiredY = surfaceView && defensePhase ? combatCameraY : desired.y;
+            if (inBase && !mounted && !combatView && cam.orthographicSize > normalSize)
+                desired = baseAnchor;
+            float desiredY = combatView ? combatCameraY : desired.y;
             float cameraY = Mathf.SmoothDamp(basePos.y, desiredY, ref verticalVelocity,
                 verticalSmoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
             if (Mathf.Abs(cameraY - desiredY) < 0.001f)
@@ -105,8 +117,7 @@ namespace Underlab.Player
                 float k = shakeAmp * Mathf.Clamp01(shakeTime / shakeDuration);
                 shake = (Vector3)(Random.insideUnitCircle * k);
             }
-            if (!player || player.transform != target) player = target.GetComponent<PlayerController>();
-            bool inside = !surfaceView && player && player.InBase;
+            bool inside = !combatView && (inBase || mounted);
             if (anchoring != inside)
             {
                 anchoring = inside;

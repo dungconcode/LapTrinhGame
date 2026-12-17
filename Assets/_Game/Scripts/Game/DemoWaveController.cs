@@ -1,6 +1,7 @@
 using TMPro;
 using Underlab.Core;
 using Underlab.Defense;
+using Underlab.Lab;
 using Underlab.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,7 +9,7 @@ using UnityEngine.UI;
 namespace Underlab.Game
 {
     /// <summary>
-    /// Điều khiển scene demo (Demo_Scene): vào chơi ngay, đạn đặc biệt vô hạn,
+    /// Điều khiển scene demo (Demo_Scene): vào chơi ngay, đạn đặc biệt và tài nguyên vô hạn,
     /// panel chọn đội hình quái và nút bắt đầu wave tức thì.
     /// Không sửa asset: làm việc trên bản sao WaveConfig tạo lúc chạy.
     /// Scene khác Main_Scene => GameManager không ghi save.
@@ -19,6 +20,8 @@ namespace Underlab.Game
         public Turret turret;
         [Tooltip("Số đạn mỗi loại luôn được nạp lại")]
         [Min(1)] public int ammoRefill = 999;
+        [Tooltip("Mỗi loại tài nguyên trong kho luôn được bù về ít nhất số này")]
+        [Min(1)] public int resourceRefill = 999;
         [Tooltip("Máu base tụt dưới tỉ lệ này thì tự hồi đầy (khi bật Base bất tử)")]
         [Range(0f, 1f)] public float immortalThreshold = 0.3f;
         public bool immortalBase = true;
@@ -32,14 +35,17 @@ namespace Underlab.Game
 
         private WaveConfig source, demo;
         private WaveSpawner spawner;
+        private ResourceBank bank;
+        private LabStation lab;
         private readonly int[] counts = new int[4];
         private readonly int[] alive = new int[4];
         private int template;                            // wave mẫu (0-based) lấy đội hình + độ khó
 
+        private Canvas canvas;
         private GameObject body;
         private TextMeshProUGUI templateText, totalText, statusText, mainLabel, immortalLabel;
         private readonly TextMeshProUGUI[] countTexts = new TextMeshProUGUI[4];
-        private Button mainButton;
+        private Button mainButton, bossButton;
         private bool collapsed;
 
         private void Awake()
@@ -53,6 +59,8 @@ namespace Underlab.Game
                 return;
             }
             spawner = game.spawner;
+            bank = FindFirstObjectByType<ResourceBank>();
+            lab = FindFirstObjectByType<LabStation>();
             source = game.config;
             demo = Instantiate(source);
             demo.name = source.name + " (Demo)";
@@ -83,9 +91,25 @@ namespace Underlab.Game
             if (turret)
                 for (int i = 1; i < turret.Ammunition.Length; i++)
                     turret.Ammunition[i] = ammoRefill;
+            RefillResources();
 
             var hp = game.baseHealth;
             if (immortalBase && hp && game.Started && hp.Current > 0 && hp.Current < hp.Maximum * immortalThreshold) hp.Restore();
+        }
+
+        // Tài nguyên vô hạn: vừa tiêu là bù lại ngay. Băng gửi về base thành Nước nên không cần bù Băng.
+        private void RefillResources()
+        {
+            if (lab) lab.FillOxygen();
+            if (!bank) return;
+            int[] balances = null;
+            foreach (ResourceType type in System.Enum.GetValues(typeof(ResourceType)))
+            {
+                if (type == ResourceType.Ice || bank.Balance(type) >= resourceRefill) continue;
+                balances ??= bank.CaptureBalances();
+                balances[(int)type] = resourceRefill;
+            }
+            if (balances != null) bank.RestoreBalances(balances);
         }
 
         private void LateUpdate() => Refresh();
@@ -101,16 +125,24 @@ namespace Underlab.Game
 
         private int Total => counts[0] + counts[1] + counts[2] + counts[3];
 
-        private void StartWave()
+        private void StartWave() => StartDemoWave(bossOnly: false);
+
+        private void StartDemoWave(bool bossOnly)
         {
-            if (!game.Started || game.Phase != GamePhase.Mining || Total == 0) return;
-            var src = source.waves[template];
+            if (!game.Started || game.Paused || game.Phase != GamePhase.Mining || (!bossOnly && Total == 0)) return;
+            // Gọi riêng boss theo wave gốc, giữ đội hình người chơi đang chỉnh.
+            int index = bossOnly ? System.Array.FindIndex(source.waves, wave => wave.bosses > 0) : template;
+            if (index < 0) return;
+            var src = source.waves[index];
             var w = demo.waves[game.Wave];
-            w.melee = counts[0]; w.flying = counts[1]; w.ranged = counts[2]; w.bosses = counts[3];
+            w.melee = bossOnly ? 0 : counts[0];
+            w.flying = bossOnly ? 0 : counts[1];
+            w.ranged = bossOnly ? 0 : counts[2];
+            w.bosses = bossOnly ? 1 : counts[3];
             w.spawnDelay = src.spawnDelay;
             // Máu/tốc độ quái giống wave mẫu trong game gốc.
-            w.healthScale = source.GetHealthScale(template);
-            w.speedScale = source.GetSpeedScale(template);
+            w.healthScale = source.GetHealthScale(index);
+            w.speedScale = source.GetSpeedScale(index);
             game.BeginWave();
         }
 
@@ -132,9 +164,9 @@ namespace Underlab.Game
         {
             var canvasGo = new GameObject("Demo Panel", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas = canvasGo.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 40; // trên DefenseHud (30)
+            canvas.sortingOrder = 35; // trên DefenseHud (30), dưới phòng lab (40)
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1280, 720);
@@ -142,7 +174,7 @@ namespace Underlab.Game
             var root = canvasGo.transform;
 
             var corner = new Vector2(1, 0);
-            Small(root, "Toggle", "DEMO ẨN/HIỆN", corner, new Vector2(-12, 420), new Vector2(144, 30), () =>
+            Small(root, "Toggle", "DEMO ẨN/HIỆN", corner, new Vector2(-130, 420), new Vector2(144, 30), () =>
             {
                 collapsed = !collapsed;
                 body.SetActive(!collapsed);
@@ -161,8 +193,10 @@ namespace Underlab.Game
             var textPrimary = new Color32(240, 237, 230, 255);
             var textMuted = new Color32(174, 184, 207, 255);
 
-            DefenseHud.Txt(p, "Title", "DEMO WAVE", 18, cyan, TextAlignmentOptions.Left, top, new Vector2(18, -12), new Vector2(200, 24));
-            DefenseHud.Txt(p, "Ammo", "Đạn: <color=#F7CA72>VÔ HẠN</color> (phím 1–4)", 13, textPrimary, TextAlignmentOptions.Left, top, new Vector2(18, -38), new Vector2(270, 20));
+            DefenseHud.Txt(p, "Title", "DEMO WAVE", 18, cyan, TextAlignmentOptions.Left, top, new Vector2(18, -12), new Vector2(132, 24));
+            bossButton = Small(p, "SpawnBoss", "GỌI BOSS 1", top, new Vector2(152, -9), new Vector2(132, 28),
+                () => StartDemoWave(bossOnly: true));
+            DefenseHud.Txt(p, "Ammo", "Đạn (phím 1–4) + tài nguyên: <color=#F7CA72>VÔ HẠN</color>", 13, textPrimary, TextAlignmentOptions.Left, top, new Vector2(18, -38), new Vector2(270, 20));
 
             DefenseHud.Txt(p, "TemplateLabel", "Wave mẫu", 14, textPrimary, TextAlignmentOptions.Left, top, new Vector2(18, -66), new Vector2(110, 28));
             Small(p, "TplPrev", "<", top, new Vector2(152, -66), new Vector2(32, 28), () => LoadTemplate(template - 1));
@@ -210,6 +244,9 @@ namespace Underlab.Game
 
         private void Refresh()
         {
+            if (!canvas) return;
+            // Không che cây nâng cấp và menu tạm dừng.
+            canvas.enabled = !game.Paused && !(turret && turret.shop && turret.shop.Open);
             if (!body || !body.activeSelf) return;
             templateText.text = $"{template + 1}/{source.waves.Length}";
             for (int i = 0; i < counts.Length; i++) countTexts[i].text = counts[i].ToString();
@@ -217,6 +254,7 @@ namespace Underlab.Game
             immortalLabel.text = immortalBase ? "Bất tử: BẬT" : "Bất tử: TẮT";
 
             bool defense = game.Phase == GamePhase.Defense;
+            bossButton.interactable = game.Started && !game.Paused && game.Phase == GamePhase.Mining;
             mainLabel.text = defense ? "DỪNG WAVE" : "BẮT ĐẦU WAVE";
             mainButton.interactable = game.Started && !game.Paused &&
                 (defense || (game.Phase == GamePhase.Mining && Total > 0));

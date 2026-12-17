@@ -47,8 +47,9 @@ namespace Underlab.Defense
                 headCollider.sharedMaterial = body.sharedMaterial;
         }
 
-        private bool IsInside()
+        internal bool IsInside()
         {
+            if (!player || !mask) return false;
             Vector3 local = mask.transform.InverseTransformPoint(player.transform.position);
             // Tính theo hệ toạ độ của DomeMask để khớp khi Base đổi tỉ lệ hoặc cao độ.
             return player.activeInHierarchy && Mathf.Abs(local.x) <= DomeVisual.DomeRadiusX &&

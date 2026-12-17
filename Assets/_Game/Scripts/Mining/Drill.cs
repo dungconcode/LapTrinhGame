@@ -23,6 +23,10 @@ namespace Underlab.Mining
         [Tooltip("SpriteRenderer + ArtSprite (tile_crack) đặt lên ô đang khoan")]
         [SerializeField] private ArtSprite crackOverlay;
 
+        [Tooltip("Dùng mảnh đá có mặt cắt theo màu hang thay cho tia lửa và bụi cam.")]
+        [SerializeField] private bool facetedDebris;
+        public bool FacetedDebris => facetedDebris;
+
         public float DamageMultiplier { get; set; } = 1f;
         /// <summary>Cấp mũi khoan (MiningUpgrades đặt) — so với TerrainCell.requiredDrillLevel.</summary>
         public int Level { get; set; }
@@ -271,6 +275,11 @@ namespace Underlab.Mining
         {
             if (Time.time < nextSpark) return;
             nextSpark = Time.time + 0.18f;
+            if (facetedDebris)
+            {
+                Fx.CutRock(contact, dir, RockTint(data));
+                return;
+            }
             SpawnDirectionalSpark(RockArt.MiningSpark(data), contact, dir, 0.8f);
             Fx.DrillSpark(contact, dir, DirtColor(data));
         }
@@ -311,6 +320,15 @@ namespace Underlab.Mining
         }
 
         /// <summary>Màu bụi/mảnh vụn theo tầng đất (khớp tông tile).</summary>
+        // Các tầng dùng cùng bộ viền hang #3C2434 và #4A2F40. Nâng sáng mặt vỡ để thấy trên nền tối.
+        private static Color RockTint(TerrainCell cell)
+        {
+            if (cell.kind == TileKind.Ore && cell.ore == Underlab.Core.ResourceType.Ice)
+                return new Color32(136, 211, 238, 255);
+            if (cell.hardRock) return new Color32(103, 123, 147, 255);
+            return new Color32(113, 72, 96, 255);
+        }
+
         private static Color DirtColor(TerrainCell data) => data.kind switch
         {
             TileKind.Surface => new Color(0.62f, 0.45f, 0.36f),
@@ -332,8 +350,22 @@ namespace Underlab.Mining
         {
             ShowCrack(false);
             var center = terrain.CellCenter(cell);
-            ArtFx.Spawn(RockArt.Break(RockArt.MaterialOf(data)), center, 20);
-            Fx.BlockBreak(center, DirtColor(data), data.kind == TileKind.Ore, OreColor(data.ore));
+            if (facetedDebris)
+            {
+                Color? mineral = data.kind == TileKind.Ore ? data.ore switch
+                {
+                    Underlab.Core.ResourceType.Ice => RockTint(data),
+                    Underlab.Core.ResourceType.Gold => new Color32(242, 196, 87, 255),
+                    Underlab.Core.ResourceType.Iron => new Color32(173, 99, 100, 255),
+                    _ => OreColor(data.ore)
+                } : null;
+                Fx.ShatterRock(center, RockTint(data), mineral);
+            }
+            else
+            {
+                ArtFx.Spawn(RockArt.Break(RockArt.MaterialOf(data)), center, 20);
+                Fx.BlockBreak(center, DirtColor(data), data.kind == TileKind.Ore, OreColor(data.ore));
+            }
 
             if (data.kind == TileKind.Ore)
                 OrePickup.Spawn(data.ore, data.oreAmount, center, playerCollider, config.dropPopSpeed, config.dropPickupDelay);

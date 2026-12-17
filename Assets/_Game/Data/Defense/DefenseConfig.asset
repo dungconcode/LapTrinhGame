@@ -51,15 +51,19 @@ MonoBehaviour:
     damage: 8
     attackImpactFrame: 2
   - kind: 3
-    art: enemy_melee
-    visualScale: 2.5
+    prefab: {fileID: 8225507878877448989, guid: afc7ab8632bbe0948aec6b18e960659f, type: 3}
+    attackCycle: 000000000000000001000000
+    slamDamage: 22
+    hurtHealthStep: 0.2
+    art:
+    visualScale: 1.6
     tint: {r: 1, g: 1, b: 1, a: 1}
     enableBossSkills: 0
     health: 4700
     speed: 0.55
     range: 4
     attackSeconds: 3
-    damage: 14
+    damage: 10
     attackImpactFrame: 5
   ammo:
   - artId: proj_normal

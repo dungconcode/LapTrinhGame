@@ -132,7 +132,9 @@ namespace Underlab.EditorTools.Mining
             // Vòng chơi giả + HUD (A09) + cảnh báo wave (A10)
             var systems = new GameObject("[Mining Systems]");
             systems.AddComponent<DebugWaveClock>();
-            var miningHud = systems.AddComponent<Underlab.UI.MiningHud>();
+            var miningHud = ((GameObject)PrefabUtility.InstantiatePrefab(
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/UI/MiningHudCanvas.prefab"),
+                systems.transform)).GetComponent<Underlab.UI.MiningHud>();
             Set(miningHud, "carrier", carrier);
             Set(miningHud, "dropper", player.AddComponent<OreDropper>());
             var upgrades = systems.AddComponent<MiningUpgrades>();
@@ -150,7 +152,9 @@ namespace Underlab.EditorTools.Mining
             Set(blast, "terrain", gen);
             Set(blast, "cameraFollow", follow);
 
-            var alert = systems.AddComponent<WaveAlert>();
+            var alert = ((GameObject)PrefabUtility.InstantiatePrefab(
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/UI/WaveAlertCanvas.prefab"),
+                systems.transform)).GetComponent<WaveAlert>();
             Set(alert, "player", pc);
             Set(alert, "cameraFollow", follow);
 

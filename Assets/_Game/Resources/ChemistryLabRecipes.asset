@@ -26,7 +26,6 @@ MonoBehaviour:
     outputPerBatch: 0
     reactionDuration: 1
     requiresCatalyst: 0
-    catalystSymbol: V<sub>2</sub>O<sub>5</sub>
     optimalTempMin: 0.3
     optimalTempMax: 0.7
     ambientTemp: 0.5
@@ -47,15 +46,13 @@ MonoBehaviour:
     craftable: 1
     ammoSpriteName: Ammo_Acid
     formulaText: "S + O<sub>2</sub> + H<sub>2</sub>O \u2192 H<sub>2</sub>SO<sub>4</sub>"
-    ratioText: "1 S : 1 O<sub>2</sub> : 1 H<sub>2</sub>O (c\u1EA7n x\xFAc t\xE1c
-      V<sub>2</sub>O<sub>5</sub>)"
+    ratioText: "1 S : 1 O<sub>2</sub> : 1 H<sub>2</sub>O \u2192 5 vi\u00ean"
     effectText: "\u0102n m\xF2n gi\xE1p d\u1EA7n theo th\u1EDDi gian\n(ch\u1EA5m
       xanh tr\xEAn \u0111\u1EA7u qu\xE1i)"
     reactorImpactText: "Kh\xF4ng"
-    outputPerBatch: 1
+    outputPerBatch: 5
     reactionDuration: 5
-    requiresCatalyst: 1
-    catalystSymbol: V<sub>2</sub>O<sub>5</sub>
+    requiresCatalyst: 0
     optimalTempMin: 0.6
     optimalTempMax: 0.8
     ambientTemp: 0.6
@@ -65,8 +62,7 @@ MonoBehaviour:
     heatIncreasePerClick: 5
     heatDecreasePerClick: 5
     overheatGraceTime: 2
-    gameplayDescription: "B\u1EADt x\xFAc t\xE1c v\xE0 gi\u1EEF nhi\u1EC7t t\u1ED1i
-      \u01B0u trong khi chuy\u1EC3n h\xF3a t\u1EF1 \u0111\u1ED9ng."
+    gameplayDescription: "Gi\u1eef nhi\u1ec7t \u0111\u1ed9 trong v\u00f9ng t\u1ed1i \u01b0u \u0111\u1ec3 ho\u00e0n t\u1ea5t ph\u1ea3n \u1ee9ng."
     liquidColor: {r: 0.36, g: 0.94, b: 0.26, a: 0.92}
     mainAnimName: Anim_Acid_Bubbling
     secondaryAnimName: Anim_Acid_Vapor
@@ -115,16 +111,15 @@ MonoBehaviour:
     displayName: "\u0110\u1EA1n L\u1EEDa"
     craftable: 1
     ammoSpriteName: Ammo_Fire
-    formulaText: "2Mg + O<sub>2</sub> \u2192 2MgO + Nhi\u1EC7t"
-    ratioText: "2 Mg : 1 O<sub>2</sub> (nhi\u1EC7t ph\u1EA3n \u1EE9ng cao)"
+    formulaText: "Mg + O<sub>2</sub> \u2192 MgO + Nhi\u1EC7t"
+    ratioText: "1 Mg : 1 O<sub>2</sub> \u2192 5 vi\xEAn (nhi\u1EC7t ph\u1EA3n \u1EE9ng cao)"
     effectText: "S\xE1t th\u01B0\u01A1ng n\u1ED5 l\u1EDBn & thi\xEAu \u0111\u1ED1t\n(g\xE2y
       ch\xE1y lan tr\xEAn m\u1EE5c ti\xEAu)"
     reactorImpactText: "T\u0103ng nh\u1EB9 nhi\u1EC7t l\xF2 khi b\u1EAFn li\xEAn
       t\u1EE5c"
-    outputPerBatch: 1
+    outputPerBatch: 5
     reactionDuration: 3
     requiresCatalyst: 0
-    catalystSymbol: V<sub>2</sub>O<sub>5</sub>
     optimalTempMin: 0.7
     optimalTempMax: 0.9
     ambientTemp: 0.7
@@ -145,7 +140,7 @@ MonoBehaviour:
       isLabSupply: 0
       usesBaseOxygen: 0
       oxygenLitersPerUnit: 12
-      requiredCount: 2
+      requiredCount: 1
       containerSpriteName: Container_Magnesium
       resourceIconName: Resource_Magnesium
     - symbol: O<sub>2</sub>
@@ -180,10 +175,9 @@ MonoBehaviour:
     effectText: "L\xE0m ch\u1EADm m\u1EA1nh & \u0111\xF3ng b\u0103ng qu\xE1i\n(kh\u1EAFc
       ch\u1EBF qu\xE1i dung nham)"
     reactorImpactText: "L\xE0m m\xE1t nh\u1EB9 l\xF2 ph\u1EA3n \u1EE9ng"
-    outputPerBatch: 1
+    outputPerBatch: 5
     reactionDuration: 3
     requiresCatalyst: 0
-    catalystSymbol: V<sub>2</sub>O<sub>5</sub>
     optimalTempMin: 0.1
     optimalTempMax: 0.3
     ambientTemp: 0.3

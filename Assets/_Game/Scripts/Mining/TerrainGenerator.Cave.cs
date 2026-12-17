@@ -19,11 +19,16 @@ namespace Underlab.Mining
         private readonly Dictionary<Vector3Int, GameObject> goldSparkles = new Dictionary<Vector3Int, GameObject>();
         private Transform goldSparkleRoot;
 
-        private void OnDestroy() => ClearAllGoldSparkles();
+        private void OnDestroy()
+        {
+            ClearAllGoldSparkles();
+            ClearDecals();
+        }
 
         private void PaintCave(int seed)
         {
             ClearAllGoldSparkles();
+            ClearDecals();
             var terrainRenderer = tilemap.GetComponent<TilemapRenderer>();
             bool enabled = config.caveEdges != null && config.caveEdges.Length == 16 && config.caveEdges[0];
             if (!enabled)
@@ -51,6 +56,7 @@ namespace Underlab.Mining
             for (int x = 0; x < cells.GetLength(0); x++)
             for (int y = 0; y < cells.GetLength(1); y++)
                 PaintCaveCell(ToCell(x, y));
+            PaintDecals(seed);
         }
 
         private Tilemap GetVisualMap(Tilemap map, string suffix, TilemapRenderer source, int orderOffset)
@@ -158,7 +164,6 @@ namespace Underlab.Mining
                 }
             }
 
-            if (sides == 0 && IsShaftFloorCorner(position)) corners = 0;
             uint variation = CaveVariation(position);
             TileBase ground = config.caveEdges[sides];
             Matrix4x4 transform = Matrix4x4.identity;
@@ -203,18 +208,63 @@ namespace Underlab.Mining
             SetGoldSparkle(position, goldRevealed);
         }
 
+        // Thứ tự trong bảng 47 mẫu. Bit từ Bắc (1) theo chiều kim đồng hồ đến Tây Bắc (128).
+        private static readonly int[] RockMasks =
+        {
+            28, 124, 112, 31, 255, 241, 7, 199, 193, // bộ 3×3 cũ
+            0, 4, 68, 64, 16, 17, 1, 20, 80, 5, 65, 92, 116, 84, 71, 197, 69,
+            29, 23, 21, 113, 209, 81, 127, 253, 223, 247, 125, 215, 95, 245,
+            119, 221, 93, 117, 87, 213, 85
+        };
+
+        // Cùng thứ tự với bảng 27 mẫu nối. Duyệt từ đầu để ưu tiên Nam, Bắc, Đông, Tây.
+        private static readonly int[] TransitionMasks =
+        {
+            112, 28, 241, 31, 16, 17, 92, 116, 84, // Nam
+            193, 7, 241, 31, 1, 17,               // Bắc
+            28, 124, 7, 199, 4, 68,               // Đông
+            112, 124, 193, 199, 64, 68            // Tây
+        };
+
         private TileBase UnbreakableRockTile(Vector3Int position)
         {
-            var tiles = config.unbreakableRockTiles;
-            if (tiles == null || tiles.Length != 9) return null;
+            bool north = !IsExcavatedOpening(position + Vector3Int.up);
+            bool south = !IsExcavatedOpening(position + Vector3Int.down);
+            bool east = !IsVisibleRockSide(position + Vector3Int.right);
+            bool west = !IsVisibleRockSide(position + Vector3Int.left);
 
-            // Vách trong của giếng hiện sẵn. Các mặt khác chỉ lộ khi đào ô bên cạnh.
-            int row = IsExcavatedOpening(position + Vector3Int.up) ? 0 :
-                IsExcavatedOpening(position + Vector3Int.down) ? 2 : 1;
-            int column = IsVisibleRockSide(position + Vector3Int.left) ? 0 :
-                IsVisibleRockSide(position + Vector3Int.right) ? 2 : 1;
-            return row == 1 && column == 1 ? config.caveEdges[0] : tiles[row * 3 + column];
+            // Chỉ xét góc lõm khi cả hai cạnh kề vẫn kín.
+            int mask = (north ? 1 : 0) | (east ? 4 : 0) | (south ? 16 : 0) | (west ? 64 : 0);
+            if (north && east && !IsExcavatedOpening(position + Vector3Int.up + Vector3Int.right)) mask |= 2;
+            if (south && east && !IsExcavatedOpening(position + Vector3Int.down + Vector3Int.right)) mask |= 8;
+            if (south && west && !IsExcavatedOpening(position + Vector3Int.down + Vector3Int.left)) mask |= 32;
+            if (north && west && !IsExcavatedOpening(position + Vector3Int.up + Vector3Int.left)) mask |= 128;
+            if (mask == 255) return config.caveEdges[0];
+
+            var transitions = config.unbreakableTransitionTiles;
+            for (int i = 0; transitions != null && i < transitions.Length && i < TransitionMasks.Length; i++)
+            {
+                if (TransitionMasks[i] != mask || !transitions[i]) continue;
+                var side = i < 9 ? Vector3Int.down : i < 15 ? Vector3Int.up :
+                    i < 21 ? Vector3Int.right : Vector3Int.left;
+                if (TryGetCell(position + side, out var neighbor) && neighbor.IsBreakable)
+                    return transitions[i];
+            }
+
+            var tiles = config.unbreakableRockTiles;
+            int index = System.Array.IndexOf(RockMasks, mask);
+            var tile = index < 9 ? RockAt(tiles, index) : RockAt(config.unbreakableExtraTiles, index - 9);
+            if (tile) return tile;
+
+            // Thiếu mẫu mới thì giữ cách chọn 3×3 cũ, ưu tiên mặt trên và bên trái.
+            int row = !north ? 0 : !south ? 2 : 1;
+            int column = !west ? 0 : !east ? 2 : 1;
+            var fallback = RockAt(tiles, row * 3 + column);
+            return row == 1 && column == 1 || !fallback ? config.caveEdges[0] : fallback;
         }
+
+        private static TileBase RockAt(TileBase[] tiles, int index) =>
+            tiles != null && index >= 0 && index < tiles.Length ? tiles[index] : null;
 
         private bool IsVisibleRockSide(Vector3Int position)
         {
@@ -227,15 +277,6 @@ namespace Underlab.Mining
             int shaftWidth = ShaftWidth;
             int shaftLeft = ShaftLeft;
             return position.x >= shaftLeft && position.x < shaftLeft + shaftWidth;
-        }
-
-        private bool IsShaftFloorCorner(Vector3Int position)
-        {
-            // Hai ô chéo chân giếng chỉ lộ khi có một ô chung cạnh mở ra.
-            if (SurfaceBandRows == 0 || position.y != -SurfaceBandRows - 1) return false;
-            int shaftWidth = ShaftWidth;
-            int shaftLeft = ShaftLeft;
-            return position.x == shaftLeft - 1 || position.x == shaftLeft + shaftWidth;
         }
 
         private bool IsExcavatedOpening(Vector3Int position) =>

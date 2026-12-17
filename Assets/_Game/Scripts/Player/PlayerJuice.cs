@@ -92,8 +92,18 @@ namespace Underlab.Player
                     {
                         float k = Mathf.Clamp01(speed / 12f);
                         Kick(new Vector2(landSquash * k, -landSquash * k));
-                        ArtFx.Spawn("fx_block_break", transform.position + Vector3.up * 0.05f, 9, 0.45f + 0.3f * k);
-                        Fx.LandDust(transform.position + Vector3.up * 0.05f, k);
+                        var feet = transform.position + Vector3.up * .05f;
+                        if (drill && drill.FacetedDebris && player.Depth > 0)
+                        {
+                            Fx.RockDust(feet, 15f, .7f + k);
+                            Fx.RockDust(feet, 165f, .7f + k);
+                            if (k > .6f) Fx.Shake(.06f * k, .12f);
+                        }
+                        else
+                        {
+                            ArtFx.Spawn("fx_block_break", feet, 9, .45f + .3f * k);
+                            Fx.LandDust(feet, k);
+                        }
                     }
                     Landed?.Invoke(speed);
                 }
@@ -110,7 +120,10 @@ namespace Underlab.Player
             if (player.IsGrounded && Mathf.Abs(player.Body.linearVelocity.x) > 2.5f && Time.time >= nextFootDust)
             {
                 nextFootDust = Time.time + 0.16f;
-                Fx.FootDust(transform.position + Vector3.up * 0.04f, player.Facing);
+                var feet = transform.position + Vector3.up * .04f;
+                if (drill && drill.FacetedDebris && player.Depth > 0)
+                    Fx.RockDust(feet, player.Facing > 0 ? 160f : 20f, .55f);
+                else Fx.FootDust(feet, player.Facing);
             }
             wasGrounded = player.IsGrounded;
             wasThrusting = player.ThrustActive;
@@ -130,7 +143,9 @@ namespace Underlab.Player
             visualRoot.localScale = new Vector3(player.Facing * scale.x, scale.y, 1f);
             if (drill != null && drill.IsDrilling)
             {
-                visualRoot.localPosition = (Vector3)(UnityEngine.Random.insideUnitCircle * drillJitter);
+                var jitter = UnityEngine.Random.insideUnitCircle * drillJitter;
+                if (animator.GetCurrentAnimatorStateInfo(0).IsName("DigDown")) jitter.y = 0f;
+                visualRoot.localPosition = jitter;
                 // Lùi hình sau khi đã áp dụng rung để mũi khoan không xuyên qua mặt tile.
                 float retreat = drill.HorizontalVisualRetreat();
                 visualRoot.position += Vector3.right * retreat;

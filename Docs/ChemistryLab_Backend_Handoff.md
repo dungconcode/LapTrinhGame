@@ -11,10 +11,10 @@ Mẻ phản ứng kiểm tra số dư lúc bắt đầu và kiểm tra lại lú
 | Đạn | Nguyên liệu mỗi mẻ | Nhiệt ban đầu | Vùng tối ưu | Nhiệt mỗi giây | Thời gian |
 |---|---|---:|---:|---:|---:|
 | Axit | 1 S + 1 O₂ + 1 H₂O, bật xúc tác | 60 | 60–80 | +4 | 5 s |
-| Lửa | 2 Mg + 1 O₂ | 70 | 70–90 | +6 | 3 s |
+| Lửa | 1 Mg + 1 O₂ | 70 | 70–90 | +6 | 3 s |
 | Băng | 1 KCl + 1 H₂O | 30 | 10–30 | −4 | 3 s |
 
-Một mẻ cho một viên. Mỗi lần điều chỉnh đổi 5 đơn vị nhiệt. Mặc định, dưới 5 hoặc trên 95 liên tục 2 giây sẽ làm mẻ thất bại. Tiến độ chỉ tăng trong vùng tối ưu. Nước lấy từ nguồn cung Lab vô hạn theo quy ước đang dùng. Một đơn vị O₂ đổi từ 12 L theo `oxygenLitersPerUnit` trên asset công thức. Dung tích và tốc độ tự nạp lít tiếp tục lấy từ `LabConfig`.
+Một mẻ cho 5 viên (`outputPerBatch`), N mẻ cho N × 5 viên. Mỗi lần điều chỉnh đổi 5 đơn vị nhiệt. Mặc định, dưới 5 hoặc trên 95 liên tục 2 giây sẽ làm mẻ thất bại. Tiến độ chỉ tăng trong vùng tối ưu. Nước lấy từ nguồn cung Lab vô hạn theo quy ước đang dùng. Một đơn vị O₂ đổi từ 12 L theo `oxygenLitersPerUnit` trên asset công thức. Dung tích và tốc độ tự nạp lít tiếp tục lấy từ `LabConfig`.
 
 ## File và logic cũ
 

@@ -58,7 +58,7 @@ namespace Underlab.Lab
             this.station = station;
             this.cfg = cfg;
             this.turret = turret;
-            scale = new ScaleWidget(parent, new Vector2(30, -70), cfg, bank, ResourceType.Sulfur, "S", Chem.S, "icon_ore_sulfur");
+            scale = new ScaleWidget(parent, new Vector2(30, -70), cfg, bank, ResourceType.Sulfur, "S", Chem.S, "icon s");
             valve = new ValveWidget(parent, new Vector2(375, -70), cfg, "O2", () => station.O2Liters, v => station.O2Liters -= v);
             valve.OverPressure += lost => Fail($"Mở van quá to → xì khí. Mất {lost:0.0} L O<sub>2</sub>.");
 

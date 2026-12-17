@@ -260,6 +260,13 @@ namespace Underlab.Game.EditorTools
                     Check(shop.Buy(drill), "Mining upgrade purchase failed");
                     Check(Underlab.Mining.MiningUpgrades.Instance.Level(UpgradeIds.Drill) == 1, "Mining did not receive upgrade event");
                     while (shop.CanBuy(drill)) Check(shop.Buy(drill), "Upgrade cap loop failed");
+                    // Cấp 3–4 trả bằng Vàng: còn thừa Sắt vẫn không mua được, mua thì chỉ trừ Vàng.
+                    Check(shop.Level(UpgradeIds.Drill) == 2, "Tier 3 was bought without gold");
+                    int iron = shop.bank.Balance(ResourceType.Iron);
+                    GameEvents.RaiseResourcesDeposited(ResourceType.Gold, 44);
+                    Check(shop.Buy(drill) && shop.bank.Balance(ResourceType.Gold) == 24, "Tier 3 did not cost 20 gold");
+                    Check(shop.Buy(drill) && shop.bank.Balance(ResourceType.Gold) == 0, "Tier 4 did not cost 24 gold");
+                    Check(shop.bank.Balance(ResourceType.Iron) == iron, "Gold tiers also spent iron");
                     Check(!shop.Buy(drill), "Over-cap purchase accepted");
                     // Đạn đặc biệt giờ chỉ làm bằng thí nghiệm (Underlab.Lab) => chế nhanh luôn bị chặn.
                     GameEvents.RaiseResourcesDeposited(ResourceType.Magnesium, 2);

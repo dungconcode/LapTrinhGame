@@ -51,7 +51,6 @@ namespace Underlab.Lab
             public int outputPerBatch = 1;
             public float reactionDuration = 5f;
             public bool requiresCatalyst;
-            public string catalystSymbol = "V<sub>2</sub>O<sub>5</sub>";
             [Range(0f, 1f)] public float optimalTempMin = 0.35f;
             [Range(0f, 1f)] public float optimalTempMax = 0.65f;
             [Range(0f, 1f)] public float ambientTemp = 0.25f;
@@ -120,17 +119,16 @@ namespace Underlab.Lab
                 {
                     ammoType = AmmoType.Acid,
                     displayName = "Đạn Axit",
-                    gameplayDescription = "Bật xúc tác và giữ nhiệt tối ưu trong khi chuyển hóa tự động.",
+                    gameplayDescription = "Giữ nhiệt độ trong vùng tối ưu để hoàn tất phản ứng.",
                     craftable = true,
                     ammoSpriteName = "Ammo_Acid",
                     formulaText = "S + O<sub>2</sub> + H<sub>2</sub>O → H<sub>2</sub>SO<sub>4</sub>",
-                    ratioText = "1 S : 1 O<sub>2</sub> : 1 H<sub>2</sub>O (cần xúc tác V<sub>2</sub>O<sub>5</sub>)",
+                    ratioText = "1 S : 1 O<sub>2</sub> : 1 H<sub>2</sub>O → 5 viên",
                     effectText = "Ăn mòn giáp dần theo thời gian\n(chấm xanh trên đầu quái)",
                     reactorImpactText = "Không",
-                    outputPerBatch = 1,
+                    outputPerBatch = 5,
                     reactionDuration = 5f,
-                    requiresCatalyst = true,
-                    catalystSymbol = "V<sub>2</sub>O<sub>5</sub>",
+                    requiresCatalyst = false,
                     optimalTempMin = 0.60f,
                     optimalTempMax = 0.80f,
                     ambientTemp = 0.60f,
@@ -159,11 +157,11 @@ namespace Underlab.Lab
                     gameplayDescription = "Phản ứng tỏa nhiệt.",
                     craftable = true,
                     ammoSpriteName = "Ammo_Fire",
-                    formulaText = "2Mg + O<sub>2</sub> → 2MgO + Nhiệt",
-                    ratioText = "2 Mg : 1 O<sub>2</sub> (nhiệt phản ứng cao)",
+                    formulaText = "Mg + O<sub>2</sub> → MgO + Nhiệt",
+                    ratioText = "1 Mg : 1 O<sub>2</sub> → 5 viên (nhiệt phản ứng cao)",
                     effectText = "Sát thương nổ lớn & thiêu đốt\n(gây cháy lan trên mục tiêu)",
                     reactorImpactText = "Tăng nhẹ nhiệt lò khi bắn liên tục",
-                    outputPerBatch = 1,
+                    outputPerBatch = 5,
                     reactionDuration = 3f,
                     requiresCatalyst = false,
                     optimalTempMin = 0.70f,
@@ -175,7 +173,7 @@ namespace Underlab.Lab
                     secondaryAnimName = "Anim_Fire_Sparks",
                     ingredients = new[]
                     {
-                        new IngredientRequirement { symbol = "Mg", displayName = "Magie", resourceType = ResourceType.Magnesium, isLabSupply = false, requiredCount = 2, containerSpriteName = "Container_Magnesium", resourceIconName = "Resource_Magnesium" },
+                        new IngredientRequirement { symbol = "Mg", displayName = "Magie", resourceType = ResourceType.Magnesium, isLabSupply = false, requiredCount = 1, containerSpriteName = "Container_Magnesium", resourceIconName = "Resource_Magnesium" },
                         new IngredientRequirement { symbol = "O<sub>2</sub>", displayName = "Oxy", resourceType = ResourceType.Iron, isLabSupply = true, usesBaseOxygen = true, oxygenLitersPerUnit = 12f, requiredCount = 1, containerSpriteName = "Container_Oxygen", resourceIconName = "Resource_Oxygen" },
                     },
                     processSteps = new[]
@@ -197,7 +195,7 @@ namespace Underlab.Lab
                     ratioText = "1 KCl : 1 H<sub>2</sub>O (thu nhiệt — giữ nhiệt thấp)",
                     effectText = "Làm chậm mạnh & đóng băng quái\n(khắc chế quái dung nham)",
                     reactorImpactText = "Làm mát nhẹ lò phản ứng",
-                    outputPerBatch = 1,
+                    outputPerBatch = 5,
                     reactionDuration = 3f,
                     requiresCatalyst = false,
                     optimalTempMin = 0.10f,

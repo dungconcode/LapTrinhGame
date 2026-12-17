@@ -61,6 +61,8 @@ namespace Underlab.Game.EditorTools
             EditorSceneManager.SaveScene(scene, destination);
             foreach (var root in scene.GetRootGameObjects())
             {
+                foreach (var hud in root.GetComponentsInChildren<MiningHud>(true)) HudBindings.BindLegacy(hud);
+                foreach (var alert in root.GetComponentsInChildren<WaveAlert>(true)) HudBindings.BindLegacy(alert);
                 foreach (var clock in root.GetComponentsInChildren<DebugWaveClock>(true)) Object.DestroyImmediate(clock);
                 foreach (var hud in root.GetComponentsInChildren<MiningDebugHud>(true)) Object.DestroyImmediate(hud);
             }
@@ -92,13 +94,16 @@ namespace Underlab.Game.EditorTools
             var spawner = rootB.AddComponent<WaveSpawner>(); spawner.config = waves; spawner.pool = pool;
             var game = rootB.AddComponent<GameManager>(); game.config = waves; game.baseHealth = health; game.spawner = spawner;
             var shop = rootB.AddComponent<DefenseShop>(); shop.bank = bank; shop.baseHealth = health; shop.tree = tree;
-            var body = Visual("Turret", "bld_turret_body", rootB.transform, new Vector3(0, 2, 0));
-            var barrel = Visual("Barrel", "bld_turret_barrel", body.transform, Vector3.up * .4f);
-            var muzzle = new GameObject("Muzzle"); muzzle.transform.SetParent(barrel.transform); muzzle.transform.localPosition = Vector3.right * 1.5f;
-            var turret = body.AddComponent<Turret>(); turret.barrel = barrel.transform; turret.muzzle = muzzle.transform;
+            var body = Visual("Turret", "chan_cannon", rootB.transform, new Vector3(0, 2, 0));
+            var turret = body.AddComponent<Turret>();
+            Underlab.Editor.Defense.TurretVfxSetup.ConfigureCannon(turret);
             turret.aimCamera = Camera.main; turret.pool = pool; turret.shop = shop; turret.game = game;
             turret.inputActions = AssetDatabase.LoadAssetAtPath<InputActionAsset>("Assets/InputSystem_Actions.inputactions");
-            var hudB = rootB.AddComponent<DefenseHud>(); hudB.game = game; hudB.baseHealth = health; hudB.bank = bank; hudB.shop = shop; hudB.turret = turret;
+            var hudPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/UI/DefenseHudCanvas.prefab");
+            var hudB = ((GameObject)PrefabUtility.InstantiatePrefab(hudPrefab, rootB.transform)).GetComponent<DefenseHud>();
+            hudB.name = "Defense HUD";
+            hudB.game = game; hudB.baseHealth = health; hudB.bank = bank; hudB.shop = shop; hudB.turret = turret;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(hudB);
             // Camera thuộc scene; gán lại sau khi instantiate prefab để không lưu reference ngoài prefab.
             turret.aimCamera = null;
             foreach (var sr in rootB.GetComponentsInChildren<SpriteRenderer>(true)) sr.sprite = null;

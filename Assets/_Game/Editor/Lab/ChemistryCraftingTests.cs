@@ -71,16 +71,31 @@ namespace Underlab.EditorTools.Lab
                 Check(lab.GetPreviewOutput() == 0 && !lab.StartReaction(), "zero ingredients");
                 Fill(2, 1, 2);
                 Check(!lab.RecipeValid && !lab.StartReaction(), "invalid ratio");
+                // Mọi loại đạn: N mẻ cho N × 5 viên.
+                foreach (var type in new[] { AmmoType.Fire, AmmoType.Ice, AmmoType.Acid })
+                {
+                    lab.SelectAmmoType(type);
+                    for (int batch = 1; batch <= 3; batch++)
+                    {
+                        Fill(batch, batch, batch);
+                        Check(lab.GetPreviewOutput() == batch * 5, $"{type} preview for {batch} batches");
+                    }
+                }
+                lab.SelectAmmoType(AmmoType.Fire);
+                Fill(2, 1);
+                Check(!lab.RecipeValid, "old 2:1 fire ratio is rejected");
+                lab.SelectAmmoType(AmmoType.Acid);
                 Fill(2, 2, 2);
-                Check(lab.GetPreviewOutput() == 2, "exact ratio and multi-round preview");
-                Check(!lab.StartReaction(), "missing catalyst");
-                lab.SetCatalystEnabled(true);
+                Check(lab.GetPreviewOutput() == 10, "exact ratio and multi-round preview");
+                lab.SetReactionTemperature(55f);
+                Check(lab.State == ReactionState.InvalidRecipe && !lab.CanStartReaction(), "acid below optimal range");
+                lab.SetReactionTemperature(60f);
+                Check(lab.State == ReactionState.Ready && lab.CanStartReaction(), "acid ready at 60 without catalyst");
                 lab.DecreaseTemperature();
                 Check(!lab.StartReaction(), "too cold to start");
                 for (int i = 0; i < 6; i++) lab.IncreaseTemperature();
                 Check(!lab.StartReaction(), "too hot to start");
                 lab.SelectAmmoType(AmmoType.Acid);
-                lab.SetCatalystEnabled(true);
                 Fill(6, 6, 6);
                 Check(!lab.StartReaction(), "insufficient inventory");
                 Fill(2, 2, 2);
@@ -101,13 +116,12 @@ namespace Underlab.EditorTools.Lab
 
                 lab.SelectAmmoType(AmmoType.Acid);
                 Fill(2, 2, 2);
-                lab.SetCatalystEnabled(true);
                 bool atomicNotification = false;
                 void Observe(ResourceType type, int balance)
                 {
                     if (type != ResourceType.Sulfur) return;
                     atomicNotification = balance == 1 && bank.Balance(ResourceType.Water) == 3 && lab.O2Liters == fullOxygen - 24f &&
-                        lab.GetAmmoCount(AmmoType.Acid) == 2 && lab.State == ReactionState.Completed &&
+                        lab.GetAmmoCount(AmmoType.Acid) == 10 && lab.State == ReactionState.Completed &&
                         !lab.StartReaction();
                 }
 
@@ -120,22 +134,22 @@ namespace Underlab.EditorTools.Lab
                 finally { GameEvents.BankChanged -= Observe; }
                 Check(atomicNotification, "atomic inventory notification");
                 Check(lab.ReactionStage == 3 && lab.ReactionProgress == 1f &&
-                    completions == 1 && lastOutput == 2, "acid success and final stage");
+                    completions == 1 && lastOutput == 10, "acid success and final stage");
                 Tick(5f);
-                Check(!lab.StartReaction() && completions == 1 && lab.GetAmmoCount(AmmoType.Acid) == 2, "no duplicate ammo");
+                Check(!lab.StartReaction() && completions == 1 && lab.GetAmmoCount(AmmoType.Acid) == 10, "no duplicate ammo");
 
                 lab.SelectAmmoType(AmmoType.Fire);
-                Fill(4, 2);
-                Check(lab.StartReaction(), "valid fire batch starts");
+                Fill(2, 2);
+                Check(lab.State == ReactionState.Ready && lab.StartReaction(), "valid fire batch starts");
                 Tick(3f);
-                Check(lastOutput == 2 && lab.GetAmmoCount(AmmoType.Fire) == 2 &&
-                    bank.Balance(ResourceType.Magnesium) == 4 && lab.ReactionTemperature == 88f, "fire craft and heating");
+                Check(lastOutput == 10 && lab.GetAmmoCount(AmmoType.Fire) == 10 &&
+                    bank.Balance(ResourceType.Magnesium) == 6 && lab.ReactionTemperature == 88f, "fire craft and heating");
 
                 lab.SelectAmmoType(AmmoType.Ice);
                 Fill(2, 2);
-                Check(lab.StartReaction(), "valid ice batch starts");
+                Check(lab.State == ReactionState.Ready && lab.StartReaction(), "valid ice batch starts");
                 Tick(3f);
-                Check(lastOutput == 2 && lab.GetAmmoCount(AmmoType.Ice) == 2 &&
+                Check(lastOutput == 10 && lab.GetAmmoCount(AmmoType.Ice) == 10 &&
                     bank.Balance(ResourceType.KCl) == 1 && bank.Balance(ResourceType.Water) == 1 &&
                     Mathf.Approximately(lab.ReactionTemperature, 18f), "ice craft consumes water and cools");
 
@@ -145,35 +159,34 @@ namespace Underlab.EditorTools.Lab
                 bank.Spend(ResourceType.Water, 1);
                 Tick(3f);
                 Check(lab.State == ReactionState.Failed && failure == ReactionFailure.ResourcesChanged &&
-                    bank.Balance(ResourceType.KCl) == 1 && lab.GetAmmoCount(AmmoType.Ice) == 2, "revalidate water at completion");
+                    bank.Balance(ResourceType.KCl) == 1 && lab.GetAmmoCount(AmmoType.Ice) == 10, "revalidate water at completion");
                 Check(!lab.CanStartReaction() && lab.GetAvailableIngredientUnits(1) == 0, "missing water blocks ice ammo");
                 lab.SelectAmmoType(AmmoType.Acid);
                 Fill(1, 1, 1);
-                lab.SetCatalystEnabled(true);
                 Check(!lab.CanStartReaction() && lab.GetAvailableIngredientUnits(2) == 0, "missing water blocks acid ammo");
 
                 lab.SelectAmmoType(AmmoType.Fire);
-                Fill(2, 1);
+                Fill(1, 1);
                 Check(lab.StartReaction(), "batch for overheat test");
                 for (int i = 0; i < 6; i++) lab.IncreaseTemperature();
                 Tick(1f);
                 Check(lab.State == ReactionState.TemperatureWarning, "overheat grace");
                 Tick(1f);
                 Check(lab.State == ReactionState.Failed && failure == ReactionFailure.UnsafeTemperature &&
-                    bank.Balance(ResourceType.Magnesium) == 4, "overheat fails without consuming ore");
+                    bank.Balance(ResourceType.Magnesium) == 6, "overheat fails without consuming ore");
 
                 lab.SelectAmmoType(AmmoType.Fire);
-                Fill(2, 1);
+                Fill(1, 1);
                 Check(lab.StartReaction(), "batch for close test");
                 lab.SetOpen(false);
                 Tick(5f);
-                Check(lab.State == ReactionState.Cancelled && lab.GetAmmoCount(AmmoType.Fire) == 2, "closing cancels");
+                Check(lab.State == ReactionState.Cancelled && lab.GetAmmoCount(AmmoType.Fire) == 10, "closing cancels");
                 Set(lab, "sessionOpen", true);
                 Check(lab.StartReaction(), "batch for phase transition");
                 GameEvents.RaisePhaseChanged(GamePhase.Defense);
                 Tick(5f);
                 Check(lab.State == ReactionState.Cancelled && !lab.StartReaction() && completions == 3 &&
-                    bank.Balance(ResourceType.Magnesium) == 4 && lab.O2Liters == fullOxygen - 48f, "defense cancels without spending");
+                    bank.Balance(ResourceType.Magnesium) == 6 && lab.O2Liters == fullOxygen - 48f, "defense cancels without spending");
 
                 GameEvents.RaisePhaseChanged(GamePhase.Mining);
                 GameEvents.RaisePlayerAtBaseChanged(true);
@@ -208,10 +221,10 @@ namespace Underlab.EditorTools.Lab
                     "only highlighted ingredient button passes raycasts");
                 Check(!lab.IncreaseIngredient(2) && lab.IncreaseIngredient(0) &&
                     !lab.IncreaseIngredient(0) && lab.IncreaseIngredient(2), "ordered manual inputs");
-                Check(lab.TutorialStage == LabTutorialStage.Craft && lab.GetPreviewOutput() == 1 &&
+                Check(lab.TutorialStage == LabTutorialStage.Craft && lab.GetPreviewOutput() == 5 &&
                     lab.StartReaction() && !lab.CancelReaction(), "max batch and mandatory craft");
                 Tick(5);
-                Check(lab.TutorialStage == LabTutorialStage.Close && lab.GetAmmoCount(AmmoType.Acid) == 3,
+                Check(lab.TutorialStage == LabTutorialStage.Close && lab.GetAmmoCount(AmmoType.Acid) == 15,
                     "reward committed before close");
                 lab.SetOpen(false);
                 Call(lab, "TryBeginCraftingTutorial");

@@ -64,7 +64,17 @@ namespace Underlab.Defense
         private CombatPool pool;
         private DefenseConfig.EnemyStats stats;
         private ArtSprite art;
-        private ArtSprite statusArt;
+        [SerializeField] private ArtSprite statusArt;
+        [SerializeField] private Animator bossAnimator;
+        [SerializeField] private SpriteRenderer slamVfx, cleaveVfx;
+        [SerializeField] private Sprite idlePose;
+        [SerializeField, Min(.01f)] private float walkStride;
+        private float walkDuration;
+        internal Enemy SourcePrefab { get; set; }
+        private string bossState;
+        private float nextHurt, fadeStart;
+        private bool hurtQueued, impactPending;
+        private DefenseConfig.BossAttack currentAttack;
         private float healthScale = 1f, speedScale = 1f, attackClock, patternClock, chargeUntil;
         private float poisonUntil, burnUntil, iceUntil, poisonDps, burnDps, slow = 1;
         private int pattern;
@@ -74,6 +84,7 @@ namespace Underlab.Defense
         private const float HurtSeconds = 0.2f;   // hiện anim bị thương bao lâu (không chặn di chuyển)
         private const float CorpseLinger = 0.8f;  // xác nằm lại rồi mờ dần
         private float bossHalfWidth;
+        private float flyingStopDistance;
         private string Prefix;
         private string DefaultPrefix => Kind == EnemyKind.Flying ? "enemy_flying" : Kind == EnemyKind.Ranged ? "enemy_ranged" : "enemy_melee";
         private string MoveAnim => Prefix + (Kind == EnemyKind.Flying ? "_fly" : "_walk");
@@ -83,6 +94,7 @@ namespace Underlab.Defense
         {
             EnemyKind.Boss => Mathf.Max(stats.range, pool.target.MeleeStopDistance - pool.config.hitRadius + bossHalfWidth),
             EnemyKind.Melee => Mathf.Max(stats.range, pool.target.MeleeStopDistance),
+            EnemyKind.Flying => flyingStopDistance,
             _ => stats.range
         };
         private bool Hurting => Time.time < hurtUntil;
@@ -99,6 +111,24 @@ namespace Underlab.Defense
             transform.localScale = Vector3.one * VisualScale;
             bodyRenderer = GetComponent<SpriteRenderer>();
             bodyRenderer.color = stats.tint;
+            if (bossAnimator)
+            {
+                statusArt.gameObject.SetActive(false);
+                bodyRenderer.sprite = idlePose;
+                bodyRenderer.flipX = false;
+                bossHalfWidth = -LocalHitBounds().min.x * VisualScale;
+                nextHurt = Maximum * (1f - stats.hurtHealthStep);
+                hurtQueued = impactPending = false;
+                slamVfx.sprite = cleaveVfx.sprite = null;
+                FaceTarget(pool.target.transform.position.x > transform.position.x);
+                bossAnimator.Rebind();
+                bossState = null;
+                PlayBoss("Boss1_Walk");
+                bossAnimator.Update(0f);
+                // Đọc độ dài khi speed = 1 để tránh tốc độ khung hình dao động khi bị làm chậm.
+                walkDuration = bossAnimator.GetCurrentAnimatorStateInfo(0).length;
+                return;
+            }
             if (!statusArt)
             {
                 var status = new GameObject("Status", typeof(SpriteRenderer), typeof(ArtSprite));
@@ -108,15 +138,70 @@ namespace Underlab.Defense
             }
             statusArt.gameObject.SetActive(false);
             art.Play(MoveAnim, restart: true);
+            if (Kind == EnemyKind.Flying) PrepareFlyingApproach();
             if (Kind == EnemyKind.Boss)
                 bossHalfWidth = GetComponent<SpriteRenderer>().bounds.extents.x;
+        }
+
+        private void PrepareFlyingApproach()
+        {
+            flyingStopDistance = stats.range;
+            var target = pool.target;
+            if (!target || !target.TryGetComponent<DomeVisual>(out var dome)) return;
+
+            Vector3 aim = target.transform.position + Vector3.up;
+            Vector3 offset = transform.position - aim;
+            Vector3 outward = offset.sqrMagnitude > .00001f ? offset.normalized : Vector3.up;
+            bool flip = outward.x < 0f;
+            art.SetFlipX(flip);
+            float reach = Mathf.Max(offset.magnitude, target.MeleeStopDistance * 2f);
+            if (!dome.TryTraceGlass(aim + outward * reach, aim, out var hit, out var normal)) return;
+            if (Vector2.Dot(normal, outward) < 0f) normal = -normal;
+
+            // Chiếu viền các frame lên pháp tuyến kính một lần khi spawn.
+            // Dùng chung khoảng dừng để quái không giật khi vỗ cánh hoặc bị thương.
+            Vector2 inward = transform.localToWorldMatrix.transpose.MultiplyVector(-normal);
+            if (flip) inward.x = -inward.x;
+            float clearance = 0f;
+            void Measure(string id)
+            {
+                var frames = ArtDatabase.Get(id)?.frames;
+                if (frames == null) return;
+                foreach (var sprite in frames)
+                {
+                    if (!sprite) continue;
+                    // Chừa một pixel cho phần viền mềm ngoài đường bao vật lý.
+                    float border = inward.magnitude / sprite.pixelsPerUnit;
+                    for (int i = 0; i < sprite.GetPhysicsShapeCount(); i++)
+                    {
+                        sprite.GetPhysicsShape(i, outline);
+                        foreach (var point in outline)
+                            clearance = Mathf.Max(clearance, Vector2.Dot(point, inward) + border);
+                    }
+                }
+            }
+            Measure(MoveAnim);
+            Measure(AttackAnim);
+            Measure(Prefix + "_hurt");
+            if (clearance <= 0f) clearance = pool.config.hitRadius;
+            float approach = Mathf.Max(.001f, Vector2.Dot(normal, outward));
+            flyingStopDistance = Mathf.Max(stats.range, Vector3.Distance(aim, hit) + clearance / approach);
+            if (offset.magnitude < flyingStopDistance)
+                transform.position = aim + outward * flyingStopDistance;
         }
 
         private void OnDisable() => pendingAttack = AttackAction.None;
 
         public void Hit(float damage, DefenseConfig.AmmoStats ammo = null, int ammoIndex = 0)
         {
-            Health -= damage;
+            if (Health <= 0f) return;
+            Health = Mathf.Max(0f, Health - damage);
+            if (bossAnimator && Health > 0f && Health <= nextHurt)
+            {
+                hurtQueued = true;
+                float step = Maximum * Mathf.Max(.01f, stats.hurtHealthStep);
+                while (nextHurt >= Health) nextHurt -= step;
+            }
             if (ammo != null)
             {
                 if (ammoIndex == 1) { poisonUntil = Time.time + ammo.statusSeconds; poisonDps = ammo.damagePerSecond; }
@@ -124,7 +209,7 @@ namespace Underlab.Defense
                 if (ammoIndex == 3) { iceUntil = Time.time + ammo.statusSeconds; slow = ammo.speedMultiplier; }
                 // Trúng đạn (không phải sát thương độc/cháy theo thời gian) => anim bị thương / chớp đỏ
                 flashUntil = Time.time + 0.1f;
-                Fx.Flash(GetComponent<SpriteRenderer>());
+                Fx.Flash(bodyRenderer);
                 if (Kind != EnemyKind.Boss && Health > 0)
                 {
                     pendingAttack = AttackAction.None;
@@ -136,6 +221,16 @@ namespace Underlab.Defense
         }
         private void Die()
         {
+            if (bossAnimator)
+            {
+                impactPending = false;
+                statusArt.gameObject.SetActive(false);
+                bodyRenderer.color = Color.white;
+                PlayBoss("Boss1_Death");
+                fadeStart = 0f;
+                if (pool.audioFx) pool.audioFx.Explosion();
+                return;
+            }
             // Xác chạy anim chết ở object riêng => quái thật tắt ngay (wave/pool đếm đúng như cũ).
             bool flip = GetComponent<SpriteRenderer>().flipX;
             Fx.EnemyDeath(HitCenter,
@@ -153,17 +248,33 @@ namespace Underlab.Defense
         }
         private void Update()
         {
+            if (Health <= 0f)
+            {
+                if (bossAnimator && BossClipEnded())
+                {
+                    if (fadeStart == 0f) fadeStart = Time.time + CorpseLinger * .5f;
+                    float alpha = 1f - Mathf.Clamp01((Time.time - fadeStart) / (CorpseLinger * .5f));
+                    bodyRenderer.color = new Color(1f, 1f, 1f, alpha);
+                    if (alpha <= 0f) gameObject.SetActive(false);
+                }
+                return;
+            }
             if (!pool.target || pool.target.Current <= 0) return;
             float dot = (Time.time < poisonUntil ? poisonDps : 0) + (Time.time < burnUntil ? burnDps : 0);
-            if (dot > 0) { Hit(dot * Time.deltaTime); if (!gameObject.activeSelf) return; }
+            if (dot > 0) { Hit(dot * Time.deltaTime); if (Health <= 0f) return; }
             float statusSpeed = Time.time < iceUntil ? slow : 1;
-            GetComponent<SpriteRenderer>().color = Time.time < flashUntil ? new Color(1f, .45f, .45f) :
+            bodyRenderer.color = Time.time < flashUntil ? new Color(1f, .45f, .45f) :
                 Time.time < iceUntil ? Color.cyan : Time.time < burnUntil ? new Color(1, .5f, .2f) : Time.time < poisonUntil ? Color.green : stats.tint;
             string statusId = Time.time < iceUntil ? "fx_status_frozen" : Time.time < burnUntil ? "fx_status_burn" : Time.time < poisonUntil ? "fx_status_poison" : null;
             statusArt.gameObject.SetActive(statusId != null);
             if (statusId != null) statusArt.Play(statusId);
             Vector3 aim = pool.target.transform.position + Vector3.up;
             Vector3 delta = aim - transform.position;
+            if (bossAnimator)
+            {
+                UpdateBoss(delta.x, statusSpeed);
+                return;
+            }
             art.SetFlipX(delta.x > 0);
             if (Kind == EnemyKind.Boss && stats.enableBossSkills)
             {
@@ -210,6 +321,72 @@ namespace Underlab.Defense
                     BeginAttack(Kind == EnemyKind.Ranged ? AttackAction.Spit : AttackAction.Strike);
                 }
             }
+        }
+
+        private void FaceTarget(bool right)
+        {
+            bodyRenderer.flipX = slamVfx.flipX = cleaveVfx.flipX = right;
+        }
+
+        private void PlayBoss(string state)
+        {
+            if (bossState == state) return;
+            bossState = state;
+            bossAnimator.speed = 1f;
+            bossAnimator.Play(state, 0, 0f);
+        }
+
+        private bool BossClipEnded()
+        {
+            var state = bossAnimator.GetCurrentAnimatorStateInfo(0);
+            return state.IsName(bossState) && state.normalizedTime >= 1f;
+        }
+
+        private void UpdateBoss(float dx, float statusSpeed)
+        {
+            FaceTarget(dx > 0f);
+            float gap = Mathf.Abs(dx) - StopDistance;
+            if (gap <= .0001f) attackClock -= Time.deltaTime * statusSpeed;
+            if (bossState == "Boss1_Hurt") bodyRenderer.color = Color.white;
+            if (bossState != "Boss1_Walk" && bossState != "Boss1_Idle" && !BossClipEnded()) return;
+
+            // Dời phản ứng trúng đạn đến cuối đòn để không mất sự kiện sát thương.
+            if (hurtQueued && bossState != "Boss1_Hurt")
+            {
+                hurtQueued = false;
+                bodyRenderer.color = Color.white;
+                PlayBoss("Boss1_Hurt");
+                return;
+            }
+            if (gap > .0001f)
+            {
+                PlayBoss("Boss1_Walk");
+                float speed = stats.speed * speedScale * statusSpeed;
+                transform.position += Vector3.right * (Mathf.Sign(dx) * Mathf.Min(gap, speed * Time.deltaTime));
+                // Một chu kỳ bước chân đi được walkStride đơn vị trong hệ tọa độ sprite.
+                bossAnimator.speed = speed * walkDuration / (walkStride * VisualScale);
+                return;
+            }
+            if (attackClock > 0f || stats.attackCycle == null || stats.attackCycle.Length == 0)
+            {
+                PlayBoss("Boss1_Idle");
+                return;
+            }
+            currentAttack = stats.attackCycle[pattern % stats.attackCycle.Length];
+            pattern = (pattern + 1) % stats.attackCycle.Length;
+            impactPending = true;
+            attackClock = stats.attackSeconds;
+            PlayBoss(currentAttack == DefenseConfig.BossAttack.Slam ? "Boss1_Attack1_Slam" : "Boss1_Attack2_Cleave");
+        }
+
+        public void AttackImpact()
+        {
+            if (!impactPending || Health <= 0f || !pool.target || pool.target.Current <= 0) return;
+            impactPending = false;
+            if (Mathf.Abs(pool.target.transform.position.x - transform.position.x) > StopDistance + .0001f) return;
+            bool slam = currentAttack == DefenseConfig.BossAttack.Slam;
+            pool.target.DamageFromEnemy(slam ? stats.slamDamage : stats.damage, HitCenter);
+            if (slam) Fx.Shake(.14f, .28f);
         }
 
         private float DistanceToTarget(Vector3 delta) => Kind == EnemyKind.Flying ? delta.magnitude : Mathf.Abs(delta.x);

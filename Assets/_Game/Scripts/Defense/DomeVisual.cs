@@ -186,8 +186,12 @@ namespace Underlab.Defense
         }
 
         public bool TryTraceGlass(Vector3 from, Vector3 to, out Vector3 contact)
+            => TryTraceGlass(from, to, out contact, out _);
+
+        internal bool TryTraceGlass(Vector3 from, Vector3 to, out Vector3 contact, out Vector2 normal)
         {
             contact = default;
+            normal = default;
             Vector2 start = transform.InverseTransformPoint(from);
             Vector2 delta = (Vector2)transform.InverseTransformPoint(to) - start;
             float firstHit = float.PositiveInfinity;
@@ -200,8 +204,12 @@ namespace Underlab.Defense
                 float shotTime = Cross(relative, edge) / denominator;
                 float edgeTime = Cross(relative, delta) / denominator;
                 if (shotTime >= 0f && shotTime <= 1f && edgeTime >= 0f && edgeTime <= 1f &&
-                    start.y + delta.y * shotTime >= 0f)
-                    firstHit = Mathf.Min(firstHit, shotTime);
+                    start.y + delta.y * shotTime >= 0f && shotTime < firstHit)
+                {
+                    firstHit = shotTime;
+                    Vector2 tangent = transform.TransformVector(edge);
+                    normal = new Vector2(tangent.y, -tangent.x).normalized;
+                }
             }
             if (float.IsPositiveInfinity(firstHit)) return false;
             contact = transform.TransformPoint(start + delta * firstHit);

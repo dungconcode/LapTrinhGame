@@ -6,9 +6,15 @@ namespace Underlab.Defense
     [CreateAssetMenu(menuName = "Underlab/Defense/Balance")]
     public class DefenseConfig : ScriptableObject
     {
+        public enum BossAttack { Cleave, Slam }
+
         [Serializable] public class EnemyStats
         {
             public EnemyKind kind;
+            public Enemy prefab;
+            public BossAttack[] attackCycle;
+            public int slamDamage;
+            [Range(.01f, 1f)] public float hurtHealthStep = .2f;
             public float health = 40, speed = 1.8f, range = 2, attackSeconds = 1.5f;
             public int damage = 8;
             [Min(1), Tooltip("Frame phát đòn (đếm từ 1 theo spritesheet).")]

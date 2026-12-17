@@ -70,7 +70,7 @@ namespace Underlab.Lab
             this.station = station;
             this.cfg = cfg;
             this.turret = turret;
-            scale = new ScaleWidget(parent, new Vector2(30, -70), cfg, bank, ResourceType.KCl, "KCl", Chem.KCl, "icon_ore_kcl");
+            scale = new ScaleWidget(parent, new Vector2(30, -70), cfg, bank, ResourceType.KCl, "KCl", Chem.KCl, "icon kcl");
             beaker = new BeakerWidget(parent, new Vector2(375, -70), cfg);
             beaker.Spilled += why => Fail($"{why}. Mất {kclIn:0.0} g KCl và toàn bộ nước.", true);
 

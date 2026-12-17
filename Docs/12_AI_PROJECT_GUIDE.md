@@ -45,7 +45,7 @@ rg -n '<guid>' Assets/_Game -g '*.unity' -g '*.prefab' -g '*.asset'
 ### Vòng chơi
 
 1. `DefenseHud` gọi `GameManager.StartRun()` từ nút **BẮT ĐẦU**. Trước đó game dừng theo `Time.timeScale`. `GameManager` giữ `Started`, `Paused`, `Phase`, `Wave`, `Remaining`.
-2. `Mining` lấy thời gian từ `config.waves[Wave]`. Đồng hồ phát `WaveCountdown` mỗi frame và `WaveWarning` khi qua ngưỡng. HUD và cảnh báo đọc event. `Wave` nội bộ bắt đầu từ 0. Event bắt đầu/kết thúc wave dùng số hiển thị từ 1.
+2. `Mining` lấy thời gian từ `config.waves[Wave]`. Đồng hồ phát `WaveCountdown` mỗi frame và `WaveWarning` khi qua ngưỡng. Đồng hồ đứng yên khi mở cây nâng cấp (E), phòng lab (T) hoặc tạm dừng, xem `GameManager.WaveTimerFrozen`. HUD và cảnh báo đọc event. `Wave` nội bộ bắt đầu từ 0. Event bắt đầu/kết thúc wave dùng số hiển thị từ 1.
 3. `BeginWave()` đổi pha sang `Defense`, phát `WaveStarted` và yêu cầu `WaveSpawner` sinh quái. `CombatPool` quản lý quái và projectile. `Enemy` xử lý hành vi, sát thương và hiệu ứng theo dữ liệu loại quái. `Turret` giữ đạn và phát projectile. `BaseHealth` giữ máu base.
 4. Wave kết thúc khi đã sinh xong và `pool.Alive == 0`. Sau `WaveCleared`, game về Mining hoặc Victory. Máu base về 0 trong run dẫn tới GameOver. Kiểm tra điều kiện này khi thay đổi việc sinh con hoặc trả quái về pool. Tạo quái con trước khi tắt quái cha để số quái sống phản ánh đúng wave.
 

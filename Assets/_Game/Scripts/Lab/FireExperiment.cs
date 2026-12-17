@@ -35,7 +35,7 @@ namespace Underlab.Lab
             this.cfg = cfg;
             this.turret = turret;
 
-            scale = new ScaleWidget(parent, new Vector2(30, -70), cfg, bank, ResourceType.Magnesium, "Mg", Chem.Mg, "icon_ore_mg");
+            scale = new ScaleWidget(parent, new Vector2(30, -70), cfg, bank, ResourceType.Magnesium, "Mg", Chem.Mg, "icon Mg");
             valve = new ValveWidget(parent, new Vector2(375, -70), cfg, "O2",
                 () => station.O2Liters, v => station.O2Liters -= v);
             valve.OverPressure += lost => Fail($"Mở van quá to → áp suất vượt mức, ống đo bị xì.\nMất {lost:0.0} L {Chem.F("O2")}.", false);

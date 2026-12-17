@@ -29,13 +29,15 @@ namespace Underlab.Lab
         [SerializeField] private LabConfig config;
         [SerializeField] private ChemistryLabRecipeConfig recipeConfig;
         [SerializeField] private ChemistryLabUI chemistryLabUiPrefab;
+        [Tooltip("Canvas ChemistryLabUI đặt sẵn trong Hierarchy của scene (ưu tiên dùng trực tiếp, không Instantiate lúc chạy).")]
+        [SerializeField] private ChemistryLabUI sceneView;
 
         public static bool IsOpen { get; private set; }
         public float O2Liters { get; set; }
+        internal void FillOxygen() => O2Liters = config.o2Capacity;
         public AmmoType SelectedAmmoType => CurrentRecipe?.ammoType ?? AmmoType.Normal;
         public ChemistryLabRecipeConfig.AmmoRecipeData CurrentRecipe { get; private set; }
         public bool RecipeValid => GetPreviewOutput() > 0;
-        public bool CatalystEnabled { get; private set; }
         public float ReactionTemperature => (float)temperature;
         public bool IsReactionTemperatureReady => CurrentRecipe != null && Optimal &&
             ReactionTemperature >= CurrentRecipe.minTemperature && ReactionTemperature <= CurrentRecipe.maxTemperature;
@@ -47,7 +49,6 @@ namespace Underlab.Lab
         public event Action OnIngredientsChanged;
         public event Action<bool> OnRecipeValidityChanged;
         public event Action<float> OnTemperatureChanged;
-        public event Action<bool> OnCatalystChanged;
         public event Action<ReactionState> OnReactionStateChanged;
         public event Action<float> OnReactionProgressChanged;
         public event Action<int> OnReactionStageChanged;
@@ -74,8 +75,10 @@ namespace Underlab.Lab
 #endif
             (shop.Available && !turret.IsMounted);
         private bool CanEdit => sessionOpen && Available && !committing;
-        private float OptimalMin => CurrentRecipe.optimalTempMin * 100f;
-        private float OptimalMax => CurrentRecipe.optimalTempMax * 100f;
+        // Tránh sai số 0,6f × 100 vượt 60 khi kéo thanh nhiệt tới đúng mép vùng tối ưu.
+        private static float ToDegrees(float normalized) => (float)Math.Round(normalized * 100d, 4);
+        private float OptimalMin => ToDegrees(CurrentRecipe.optimalTempMin);
+        private float OptimalMax => ToDegrees(CurrentRecipe.optimalTempMax);
         private bool Optimal => ReactionTemperature >= OptimalMin && ReactionTemperature <= OptimalMax;
 
         // Tương thích biên dịch với các lớp Legacy và UI cũ.
@@ -101,6 +104,29 @@ namespace Underlab.Lab
             shop = FindFirstObjectByType<DefenseShop>();
             player = FindFirstObjectByType<PlayerController>(FindObjectsInactive.Include);
             if (player) drill = player.GetComponent<Drill>();
+            BindExistingSceneView();
+        }
+
+        private void BindExistingSceneView()
+        {
+            if (view) return;
+            var existing = sceneView ? sceneView : GetComponentInChildren<ChemistryLabUI>(true);
+            if (!existing)
+            {
+                foreach (var candidate in FindObjectsByType<ChemistryLabUI>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (candidate && candidate.gameObject.scene == gameObject.scene)
+                    {
+                        existing = candidate;
+                        break;
+                    }
+                }
+            }
+            if (!existing || existing is not IChemistryLabView) return;
+
+            view = existing;
+            if (!sessionOpen) view.gameObject.SetActive(false);
+            ((IChemistryLabView)view).Bind(this);
         }
 
         private void OnEnable()
@@ -184,6 +210,7 @@ namespace Underlab.Lab
                 return;
             }
 
+            if (!view) BindExistingSceneView();
             if (!view)
             {
                 var prefab = chemistryLabUiPrefab ? chemistryLabUiPrefab : Resources.Load<ChemistryLabUI>("ChemistryLabUI");
@@ -232,7 +259,6 @@ namespace Underlab.Lab
             OnIngredientsChanged?.Invoke();
             OnRecipeValidityChanged?.Invoke(RecipeValid);
             OnTemperatureChanged?.Invoke(ReactionTemperature);
-            OnCatalystChanged?.Invoke(CatalystEnabled);
             OnReactionProgressChanged?.Invoke(ReactionProgress);
             OnReactionStageChanged?.Invoke(ReactionStage);
             return true;
@@ -244,8 +270,7 @@ namespace Underlab.Lab
             if (recipe == null) return false;
             CurrentRecipe = recipe;
             amounts = new int[recipe.ingredients.Length];
-            temperature = Mathf.Clamp01(recipe.ambientTemp) * 100f;
-            CatalystEnabled = false;
+            temperature = ToDegrees(Mathf.Clamp01(recipe.ambientTemp));
             ReactionProgress = 0f;
             ReactionStage = -1;
             return true;
@@ -342,18 +367,7 @@ namespace Underlab.Lab
 
         private bool MeetsStartConditions(int output) =>
             output > 0 && IsReactionTemperatureReady
-            && (!CurrentRecipe.requiresCatalyst || CatalystEnabled)
             && CurrentRecipe.reactionDuration > 0f && CanPay(output, out _);
-
-        public bool SetCatalystEnabled(bool enabled)
-        {
-            if (TutorialInProgress || !CanEdit || Running || CurrentRecipe == null || !CurrentRecipe.requiresCatalyst || CatalystEnabled == enabled)
-                return false;
-            CatalystEnabled = enabled;
-            RefreshState(true);
-            OnCatalystChanged?.Invoke(enabled);
-            return true;
-        }
 
         public bool IncreaseTemperature() => ChangeTemperature(CurrentRecipe?.heatIncreasePerClick ?? 0f);
         public bool DecreaseTemperature() => ChangeTemperature(-(CurrentRecipe?.heatDecreasePerClick ?? 0f));

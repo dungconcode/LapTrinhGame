@@ -1,5 +1,6 @@
 using Underlab.Core;
 using Underlab.Defense;
+using Underlab.Lab;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,7 +16,10 @@ namespace Underlab.Game
         public float Remaining { get; private set; }
         public bool Started { get; private set; }
         public bool Paused { get; private set; }
+        /// <summary>Đồng hồ wave đứng yên khi đang mở cây nâng cấp (E), phòng lab (T) hoặc tạm dừng.</summary>
+        public bool WaveTimerFrozen => Paused || LabStation.IsOpen || (shop && shop.Open);
         internal System.Func<bool> ClosePauseSettings { get; set; }
+        private DefenseShop shop;
         private bool warned;
         private void OnEnable()
         {
@@ -30,6 +34,7 @@ namespace Underlab.Game
         }
         private void Start()
         {
+            shop = GetComponent<DefenseShop>();
             if (!Started) Time.timeScale = 0;
             AudioListener.pause = false;
             AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.master", 10) / 10f);
@@ -75,9 +80,16 @@ namespace Underlab.Game
             if (!Started || Paused) return;
             if (Phase == GamePhase.Mining)
             {
-                Remaining = Mathf.Max(0, Remaining - Time.deltaTime); GameEvents.RaiseWaveCountdown(Remaining);
-                if (!warned && Remaining <= config.warningSeconds) { warned = true; GameEvents.RaiseWaveWarning(Wave + 1); }
-                if (Remaining <= 0) BeginWave();
+                // Chỉ dừng đồng hồ, không đụng timeScale để phản ứng trong lab vẫn chạy.
+                // Vẫn phát WaveCountdown để HUD và bảng lab hiện đúng số giây đang dừng.
+                bool frozen = WaveTimerFrozen;
+                if (!frozen) Remaining = Mathf.Max(0, Remaining - Time.deltaTime);
+                GameEvents.RaiseWaveCountdown(Remaining);
+                if (!frozen)
+                {
+                    if (!warned && Remaining <= config.warningSeconds) { warned = true; GameEvents.RaiseWaveWarning(Wave + 1); }
+                    if (Remaining <= 0) BeginWave();
+                }
             }
             else if (Phase == GamePhase.Defense && !spawner.Spawning && spawner.pool.Alive == 0)
             {

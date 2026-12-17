@@ -82,7 +82,6 @@ namespace Underlab.Lab
             LoadRecipe(AmmoType.Acid);
             for (int i = 0; i < amounts.Length; i++)
                 if (i != sulfurSlot && i != waterSlot) amounts[i] = Required(i);
-            CatalystEnabled = CurrentRecipe.requiresCatalyst;
             temperature = CurrentRecipe.reactionHeatDrift >= 0 ? OptimalMin : OptimalMax;
             RefreshState(true);
         }

@@ -54,10 +54,80 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 67bc524ca481ab6489ba3661004b2600, type: 2}
   - {fileID: 11400000, guid: 258f40a3e80c6ac4c8d88c208b58525a, type: 2}
   - {fileID: 11400000, guid: dd7626ae3d0d8a64f920c0974a0e9cfe, type: 2}
+  unbreakableExtraTiles:
+  - {fileID: 11400000, guid: 601363f9c682d0d4e887cd9440d35d24, type: 2}
+  - {fileID: 11400000, guid: 926f4f90d379144489fca7242086dcc0, type: 2}
+  - {fileID: 11400000, guid: 53414a45fbcd1ae46aaf84dbda05b35d, type: 2}
+  - {fileID: 11400000, guid: cdd829b2b8a497046ace6ff27fca91cd, type: 2}
+  - {fileID: 11400000, guid: 82b7e98837aefe348953f95496c95787, type: 2}
+  - {fileID: 11400000, guid: 3c01124150ae79f429fbd3249a134e3a, type: 2}
+  - {fileID: 11400000, guid: d3cb7beca265e5c4fa7fd1ca2e1fefbf, type: 2}
+  - {fileID: 11400000, guid: 43c77a92b60c9be4da7c3587a1f57a06, type: 2}
+  - {fileID: 11400000, guid: c30333a3e31838c47a76633c59e77ee8, type: 2}
+  - {fileID: 11400000, guid: 709a9181dbc70434d99468e1c1f21fc6, type: 2}
+  - {fileID: 11400000, guid: 9f7ae67717a4f7747b705de07b52a4d7, type: 2}
+  - {fileID: 11400000, guid: 339d7c3777beac443aa3d47491bb570b, type: 2}
+  - {fileID: 11400000, guid: af6f79f5d1d1b504a9e7c0aa054137bf, type: 2}
+  - {fileID: 11400000, guid: 8afffdab51a6c5747ab7eaef39f3a248, type: 2}
+  - {fileID: 11400000, guid: 43a7a0a9a45b4ff479302d8eb7395d7f, type: 2}
+  - {fileID: 11400000, guid: f0a8bbd0431bcd64786bad7952ea956a, type: 2}
+  - {fileID: 11400000, guid: f821f4df2c749cd4c9619c61f9fdf0d6, type: 2}
+  - {fileID: 11400000, guid: 2968109dbba5bbd4a857cac0ffd97c44, type: 2}
+  - {fileID: 11400000, guid: 4676da62613133648bdfabf74f65ec26, type: 2}
+  - {fileID: 11400000, guid: 327d86e61e805544ea92b0665f5c1cf3, type: 2}
+  - {fileID: 11400000, guid: bfec63741ef5fdc46918b542e1d65eb9, type: 2}
+  - {fileID: 11400000, guid: f6c4811858cb22c429d689c5970be594, type: 2}
+  - {fileID: 11400000, guid: 70abb9aafe5c8054faec7d384183231e, type: 2}
+  - {fileID: 11400000, guid: fd5563c796035f4468ce9a48b2e3a31d, type: 2}
+  - {fileID: 11400000, guid: 167b7e1204e210d469ddd3078394186a, type: 2}
+  - {fileID: 11400000, guid: d97edacf21d93c54089c55963b4df744, type: 2}
+  - {fileID: 11400000, guid: dee66f082eb6ab84da7a07d59a6acda0, type: 2}
+  - {fileID: 11400000, guid: 569e5d082fc9a3049958dcf6813d5cd8, type: 2}
+  - {fileID: 11400000, guid: 373e5754eaca5f14385ef45c941812d1, type: 2}
+  - {fileID: 11400000, guid: 8f9e6ea3c38b4ef4087f1e267bd5e0d2, type: 2}
+  - {fileID: 11400000, guid: de5267fcfde61cb41ab6546a227bfbc4, type: 2}
+  - {fileID: 11400000, guid: f84d9b1d166359d4a8e97657b5272a60, type: 2}
+  - {fileID: 11400000, guid: 94f10801a1502f34785c9ea6d5c5ed32, type: 2}
+  - {fileID: 11400000, guid: 5518fd9152b0b1a43b2a53ad99500fba, type: 2}
+  - {fileID: 11400000, guid: a92b5a912e677df4fbb9121c9a619bb8, type: 2}
+  - {fileID: 11400000, guid: 3551ff37295ae7047a432d07116efdc8, type: 2}
+  - {fileID: 11400000, guid: 443ee35990d7b4d48834c04537e4460a, type: 2}
+  - {fileID: 11400000, guid: 5f809617366d61849b7eacf0ade1a6ef, type: 2}
+  unbreakableTransitionTiles:
+  - {fileID: 11400000, guid: cb96c875c9a0cfa4abf63bb449cbe019, type: 2}
+  - {fileID: 11400000, guid: 36e9fcb351e39f24eb25b0235418604b, type: 2}
+  - {fileID: 11400000, guid: b04836e2c51d4fc4fa9e096c06ea7bf5, type: 2}
+  - {fileID: 11400000, guid: 67e5327c101e97842a2226ec57def220, type: 2}
+  - {fileID: 11400000, guid: aaafeb8b3b6f7004f8398f9143845af1, type: 2}
+  - {fileID: 11400000, guid: 052cae51551579b4d9758fc44272457c, type: 2}
+  - {fileID: 11400000, guid: ecba2ce3fc1d39e46b1e4b3d766b8512, type: 2}
+  - {fileID: 11400000, guid: 34f73840308d8c04197e238b1bce6492, type: 2}
+  - {fileID: 11400000, guid: c39ad16d4e4bc014fa41b140dc836ce9, type: 2}
+  - {fileID: 11400000, guid: edd6772c7f41a8949a2e47bb4c431fea, type: 2}
+  - {fileID: 11400000, guid: 509e6c0b8156c57428e6fd4f5638a583, type: 2}
+  - {fileID: 11400000, guid: 3698d9067e8dc75488f392fb1c89a58b, type: 2}
+  - {fileID: 11400000, guid: da5640657a9e85842a30ddebc59ebcbb, type: 2}
+  - {fileID: 11400000, guid: 3b354973fafa2274d8d8ff4186c07ef7, type: 2}
+  - {fileID: 11400000, guid: 3d27c73a38ebfb04988e8169e6ae85c0, type: 2}
+  - {fileID: 11400000, guid: bb0d09fa897ac1b44be172b8675ccb98, type: 2}
+  - {fileID: 11400000, guid: 0798a842779c36842836042b36dfe4d5, type: 2}
+  - {fileID: 11400000, guid: 4614b8b0b3d590c4dbfbdc4c861cc30e, type: 2}
+  - {fileID: 11400000, guid: 1145c359127437f4fb61644be43ab415, type: 2}
+  - {fileID: 11400000, guid: 11bd46948cdbe0a4fae9a2c087c1560c, type: 2}
+  - {fileID: 11400000, guid: de6678dc4d83d634b854c69e181c9fd9, type: 2}
+  - {fileID: 11400000, guid: fba8f3ab045398643aec8975d5a48df8, type: 2}
+  - {fileID: 11400000, guid: 3aa18a0a2b79763469987f12b33cc52e, type: 2}
+  - {fileID: 11400000, guid: 67809e75f63fb0f4b877ad041b0e389d, type: 2}
+  - {fileID: 11400000, guid: b70344064cffe7341bcf780a3b56388e, type: 2}
+  - {fileID: 11400000, guid: f06795cbaee9a5b48b5754f4989ca946, type: 2}
+  - {fileID: 11400000, guid: d05b6789d9b76e74784ffabf48fd1725, type: 2}
   hardRockTiles:
   - {fileID: 11400000, guid: 1055779b7e404694795279e0a0abfa89, type: 2}
   - {fileID: 11400000, guid: 1a09a5774886575418767085d403a368, type: 2}
   - {fileID: 11400000, guid: 593584f134945ea46897e4b483c7e196, type: 2}
+  hardRockExtraTiles:
+  - {fileID: 11400000, guid: 309b34aa2f5cdfc4484a158f906a0735, type: 2}
+  - {fileID: 11400000, guid: b88b5c434a6163346b69014ccbc419fc, type: 2}
   gasTiles:
   - {fileID: 0}
   - {fileID: 11400000, guid: b71afc870b680f44aaba7f89d8d4e2a4, type: 2}
@@ -98,6 +168,7 @@ MonoBehaviour:
     veinChance: 0.03
     veinSizeMin: 2
     veinSizeMax: 5
+    scatterByLayer: {x: 0.02, y: 0.02, z: 0.02}
     extraHp: 1
     dropAmount: 1
   - type: 1
@@ -109,6 +180,7 @@ MonoBehaviour:
     veinChance: 0.015
     veinSizeMin: 2
     veinSizeMax: 4
+    scatterByLayer: {x: 0.02, y: 0.02, z: 0.02}
     extraHp: 2
     dropAmount: 1
   - type: 2
@@ -120,6 +192,7 @@ MonoBehaviour:
     veinChance: 0.012
     veinSizeMin: 2
     veinSizeMax: 4
+    scatterByLayer: {x: 0.02, y: 0.02, z: 0.02}
     extraHp: 3
     dropAmount: 1
   - type: 3
@@ -131,6 +204,7 @@ MonoBehaviour:
     veinChance: 0.01
     veinSizeMin: 2
     veinSizeMax: 3
+    scatterByLayer: {x: 0, y: 0.02, z: 0.02}
     extraHp: 4
     dropAmount: 1
   - type: 4
@@ -146,6 +220,7 @@ MonoBehaviour:
     veinChance: 0.012
     veinSizeMin: 2
     veinSizeMax: 4
+    scatterByLayer: {x: 0.02, y: 0.02, z: 0}
     extraHp: 1
     dropAmount: 1
   - type: 6
@@ -157,7 +232,66 @@ MonoBehaviour:
     veinChance: 0.022
     veinSizeMin: 2
     veinSizeMax: 4
+    scatterByLayer: {x: 0.02, y: 0.02, z: 0}
     extraHp: 2
     dropAmount: 1
   caveChance: 0.004
   caveSizeMax: 6
+  enableDecals: 1
+  smallDecalDensity: 0.05
+  largeDecalDensity: 0.04
+  decalSpacing: 0.5
+  decalOpacity: 1
+  caveDecals:
+  - artId: bg_cave_cavity_01
+    small: 0
+    scale: 1
+    weight: 1
+  - artId: bg_cave_cavity_02
+    small: 0
+    scale: 1
+    weight: 1
+  - artId: bg_cave_cavity_03
+    small: 0
+    scale: 1
+    weight: 1
+  - artId: bg_cave_embedded_rocks_01
+    small: 1
+    scale: 1.5
+    weight: 1
+  - artId: bg_cave_embedded_rocks_02
+    small: 1
+    scale: 1.85
+    weight: 1
+  - artId: bg_cave_embedded_rocks_03
+    small: 1
+    scale: 2.2
+    weight: 1
+  - artId: bg_cave_embedded_rocks_04
+    small: 1
+    scale: 2
+    weight: 1
+  - artId: bg_cave_strata_01
+    small: 0
+    scale: 1
+    weight: 1
+  - artId: bg_cave_strata_02
+    small: 0
+    scale: 1
+    weight: 1
+  - artId: bg_cave_strata_03
+    small: 0
+    scale: 1
+    weight: 0.3
+  - artId: bg_cave_strata_04
+    small: 0
+    scale: 1
+    weight: 0.3
+  - artId: bg_cave_strata_05
+    small: 0
+    scale: 1
+    weight: 1
+  - artId: bg_cave_strata_06
+    small: 0
+    scale: 1
+    weight: 1

@@ -17,6 +17,7 @@ namespace Underlab.UI
         [SerializeField] private WaveConfig waves;
         [SerializeField] private Button continueButton;
         [SerializeField] private Button settingsButton;
+        [SerializeField] private ControlsGuide controlsGuide;
         [SerializeField] private RectTransform newGameButton, enterHint;
         [SerializeField] private TextMeshProUGUI errorText;
         [SerializeField, Min(0f)] private float fadeToIntroDuration = .75f;
@@ -57,6 +58,13 @@ namespace Underlab.UI
                 return;
             }
             var selected = EventSystem.current ? EventSystem.current.currentSelectedGameObject : null;
+            if (selected && controlsGuide && controlsGuide.OwnsSelection(selected))
+            {
+                // UI/Submit đã xử lý Enter chính, nhưng không nhận Enter trên bàn phím số.
+                if (keyboard != null && keyboard.numpadEnterKey.wasPressedThisFrame)
+                    ExecuteEvents.Execute(selected, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
+                return;
+            }
             if (selected && ((settingsButton && selected == settingsButton.gameObject) ||
                              (continueButton && selected == continueButton.gameObject))) return;
             if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))

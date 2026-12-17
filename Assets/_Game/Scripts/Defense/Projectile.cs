@@ -190,7 +190,7 @@ namespace Underlab.Defense
                 float along = float.MaxValue;
                 foreach (var e in pool.Enemies)
                 {
-                    if (!e.gameObject.activeSelf) continue;
+                    if (!e.gameObject.activeSelf || e.Health <= 0f) continue;
                     if (e.TraceShot(from, to, out float fraction) && fraction < along)
                     {
                         nearest = e;

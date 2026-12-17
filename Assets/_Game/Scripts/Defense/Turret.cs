@@ -24,7 +24,10 @@ namespace Underlab.Defense
             public float bulletAngleOffset = -90f;
         }
 
-        [HideInInspector] public Transform barrel;
+        public Transform barrel;
+        [SerializeField, Min(0f)] private float barrelExtendTime = .2f;
+        [SerializeField, Min(0f)] private float barrelRetractTime = .15f;
+        [SerializeField, Min(0f)] private float autoBarrelHoldTime = .6f;
         [FormerlySerializedAs("muzzle")]
         public Transform firePoint;
         public Camera aimCamera;
@@ -48,8 +51,8 @@ namespace Underlab.Defense
         [SerializeField] private float boardingAnchorY = 2f + DomeVisual.DomeOffsetY;
         [Min(0.1f)] public float radiusX = 2.28f;
         [Min(0.1f)] public float radiusY = 1.83f;
-        [Range(0f, 180f)] public float minAngle = 10f;
-        [Range(0f, 180f)] public float maxAngle = 170f;
+        [Range(0f, 180f)] public float minAngle = 0f;
+        [Range(0f, 180f)] public float maxAngle = 180f;
         [Tooltip("Tốc độ trượt tối đa trên ray (độ/giây).")]
         [Min(1f)] public float moveSpeed = 120f;
         [Tooltip("Gia tốc trượt tạo cảm giác đầm tay (độ/giây²).")]
@@ -108,7 +111,8 @@ namespace Underlab.Defense
         private float cooldown;
         private float previousCameraSize;
         private float cameraZoomVelocity;
-        private bool combatZoom, controlsCameraZoom;
+        private bool controlsCameraZoom;
+        private DomePlayerOcclusion dome;
         private int damageLevel, rotationLevel;
         private bool waitingForRelease;
         private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
@@ -120,7 +124,9 @@ namespace Underlab.Defense
         private Vector2 lastMouseScreenPos;
         private bool hasMouseSnapshot;
         private Vector2 initialWorldAnchor;
-        private Vector3 barrelRestLocalPos;
+        private SpriteRenderer barrelRenderer;
+        private float barrelExtension;
+        private float autoBarrelUntil = float.NegativeInfinity;
         private float currentRecoil;
         private float aimAngle = 90f;
         private GameObject activeMuzzleFlash;
@@ -128,7 +134,8 @@ namespace Underlab.Defense
         private void Awake()
         {
             initialWorldAnchor = transform.position;
-            if (barrel) barrelRestLocalPos = barrel.localPosition;
+            if (barrel) barrelRenderer = barrel.GetComponent<SpriteRenderer>();
+            SetBarrel(0f);
             if (inputActions)
             {
                 controls = Instantiate(inputActions);
@@ -148,6 +155,8 @@ namespace Underlab.Defense
         private void OnDisable()
         {
             Dismount();
+            autoBarrelUntil = float.NegativeInfinity;
+            SetBarrel(0f);
             if (controlsCameraZoom && aimCamera) aimCamera.orthographicSize = previousCameraSize;
             controlsCameraZoom = false;
             cameraZoomVelocity = 0f;
@@ -183,12 +192,12 @@ namespace Underlab.Defense
         private void PhaseChanged(GamePhase phase)
         {
             if (phase == GamePhase.Victory || phase == GamePhase.GameOver) Dismount();
-            else SetCombatZoom(IsMounted && phase == GamePhase.Defense);
         }
 
         public bool TryMount()
         {
             if (IsMounted || !CanMount) return false;
+            autoBarrelUntil = float.NegativeInfinity;
             IsMounted = true;
             waitingForRelease = true;
             usingMouseAim = Mouse.current != null;
@@ -206,24 +215,33 @@ namespace Underlab.Defense
             seat.z = playerRoot.transform.position.z;
             playerRoot.transform.position = seat;
             if (!aimCamera) aimCamera = Camera.main;
-            SetCombatZoom(game.Phase == GamePhase.Defense);
             return true;
         }
 
-        private void SetCombatZoom(bool active)
+        private bool NeedsCombatZoom()
         {
-            if (active && !controlsCameraZoom)
-            {
-                if (!aimCamera || !aimCamera.orthographic) return;
-                previousCameraSize = aimCamera.orthographicSize;
-                controlsCameraZoom = true;
-            }
-            combatZoom = active;
+            if (!game || !game.Started || !pool || !pool.target) return false;
+            if (game.Phase == GamePhase.Victory || game.Phase == GamePhase.GameOver) return false;
+            if (IsMounted && game.Phase == GamePhase.Defense) return true;
+
+            if (!dome) dome = pool.target.GetComponent<DomePlayerOcclusion>();
+            if (!IsMounted && (!dome || !dome.IsInside())) return false;
+            foreach (var enemy in pool.Enemies)
+                if (enemy && enemy.gameObject.activeSelf && enemy.Health > 0f) return true;
+            return false;
         }
 
         private void UpdateCameraZoom()
         {
-            if (!controlsCameraZoom || !aimCamera) return;
+            bool combatZoom = NeedsCombatZoom();
+            if (!controlsCameraZoom && !combatZoom) return;
+            if (!aimCamera) aimCamera = Camera.main;
+            if (!aimCamera || !aimCamera.orthographic) return;
+            if (!controlsCameraZoom)
+            {
+                previousCameraSize = aimCamera.orthographicSize;
+                controlsCameraZoom = true;
+            }
             float targetSize = combatZoom ? pool.config.combatCameraSize : previousCameraSize;
             float size = Mathf.SmoothDamp(aimCamera.orthographicSize, targetSize, ref cameraZoomVelocity,
                 cameraZoomSmoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
@@ -244,7 +262,6 @@ namespace Underlab.Defense
             angularVelocity = 0f;
             usingMouseAim = false;
             hasMouseSnapshot = false;
-            SetCombatZoom(false);
             if (playerRoot) playerRoot.SetActive(true);
         }
 
@@ -253,6 +270,8 @@ namespace Underlab.Defense
 
         internal void RestoreBuild(int damage, int rotation, int[] ammunition, AmmoType selected)
         {
+            autoBarrelUntil = float.NegativeInfinity;
+            SetBarrel(0f);
             damageLevel = damage;
             rotationLevel = rotation;
             System.Array.Copy(ammunition, Ammunition, Ammunition.Length);
@@ -292,8 +311,31 @@ namespace Underlab.Defense
         /// <summary>Chế đạn nhanh đã bỏ: mọi đạn đặc biệt giờ phải TỰ LÀM THÍ NGHIỆM (Underlab.Lab).</summary>
         public bool Craft(int index) => false;
 
+        private void SetBarrel(float extension)
+        {
+            if (!barrelRenderer) return;
+            barrelExtension = extension;
+            var scale = barrel.localScale;
+            scale.y = Mathf.Lerp(.6f, 1f, extension);
+            barrel.localScale = scale;
+            barrelRenderer.enabled = extension > 0f;
+        }
+
+        private void UpdateBarrel()
+        {
+            bool ended = !game || !game.Started || game.Phase == GamePhase.Victory || game.Phase == GamePhase.GameOver;
+            bool show = !ended && (IsMounted || Time.time < autoBarrelUntil);
+            float target = show ? 1f : 0f;
+            if (barrelExtension == target) return;
+            // Khi thắng/thua game dừng thời gian, nòng vẫn phải thu hết.
+            float dt = ended ? Time.unscaledDeltaTime : Time.deltaTime;
+            float duration = show ? barrelExtendTime : barrelRetractTime;
+            SetBarrel(duration > 0f ? Mathf.MoveTowards(barrelExtension, target, dt / duration) : target);
+        }
+
         private void Update()
         {
+            UpdateBarrel();
             if (Time.timeScale == 0f) return;
             UpdateCameraZoom();
             UpdateRecoil();
@@ -510,6 +552,7 @@ namespace Underlab.Defense
                 found = true;
             }
             if (!found) return;
+            autoBarrelUntil = Time.time + autoBarrelHoldTime;
 
             float targetAngle = AngleForWorldTarget(aim);
             StepAngleToward(targetAngle, EffectiveMoveSpeed, EffectiveAcceleration, Time.deltaTime);
@@ -556,8 +599,14 @@ namespace Underlab.Defense
             if (activeMuzzleFlash) activeMuzzleFlash.transform.SetParent(transform, true);
         }
 
+        public float SelectedDamage => ShotDamage((int)Selected);
+
+        private float ShotDamage(int index) =>
+            pool.config.ammo[index].damage * (1 + damageLevel * pool.config.damageUpgrade);
+
         private void Fire(int index)
         {
+            SetBarrel(1f);
             if (index != 0) Ammunition[index]--;
             cooldown = FireInterval;
             currentRecoil = recoilDistance;
@@ -574,7 +623,7 @@ namespace Underlab.Defense
             Vector2 fireDirection = FireDirection;
             // Giữ đoạn kiểm tra va chạm ban đầu thẳng từ thân Turret tới miệng nòng.
             Vector3 traceStart = transform.position;
-            float dmg = pool.config.ammo[index].damage * (1 + damageLevel * pool.config.damageUpgrade);
+            float dmg = ShotDamage(index);
             float speed = bulletSpeed > 0f ? bulletSpeed : pool.config.projectileSpeed;
 
             pool.Shoot(

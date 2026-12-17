@@ -127,12 +127,9 @@ namespace Underlab.Mining
                 if (to.magnitude <= config.collectRadius)
                 {
                     int got = Add(ore.Type, ore.Amount);
-                    if (got > 0) ore.Collect(got);
+                    if (got > 0) ore.Collect(got, transform);
                 }
-                else if (ore.TryGetComponent<Rigidbody2D>(out var rb))
-                {
-                    rb.linearVelocity = to.normalized * config.magnetSpeed;
-                }
+                else ore.Pull(to, config);
             }
         }
 

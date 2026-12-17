@@ -1,7 +1,6 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Underlab.Art;
 using Underlab.Core;
 using Underlab.Player;
 using Underlab.UI;
@@ -22,11 +21,12 @@ namespace Underlab.Mining
         [SerializeField, Range(0f, 1f)] private float vignetteMaxAlpha = 0.55f;
         [SerializeField, Range(0f, 1f)] private float volume = 0.35f;
 
-        private AudioSource audioSource;
+        [SerializeField] private AudioSource audioSource;
         private AudioClip beepLow, beepHigh;
-        private RawImage vignette;
-        private GameObject bannerRoot;
-        private TextMeshProUGUI bannerText;
+        [SerializeField] private RawImage vignette;
+        [SerializeField] private GameObject bannerRoot;
+        [SerializeField] private TextMeshProUGUI bannerText;
+        private Vector3 bannerScale;
         private bool warning, defense;
         private int lastBeepSecond = -1;
         private float bannerTime;
@@ -35,11 +35,13 @@ namespace Underlab.Mining
 
         private void Awake()
         {
-            audioSource = gameObject.AddComponent<AudioSource>();
-            audioSource.playOnAwake = false;
+#if UNITY_EDITOR
+            if (HudBindings.BindLegacy(this)) return;
+#endif
+            if (!HudBindings.Validate(this)) { enabled = false; return; }
+            bannerScale = bannerRoot.transform.localScale;
             beepLow = MakeBeep(660f, 0.12f);
             beepHigh = MakeBeep(990f, 0.1f);
-            BuildOverlay();
         }
 
         private void OnEnable()
@@ -96,7 +98,7 @@ namespace Underlab.Mining
             bannerTime -= Time.deltaTime;
             bool showBanner = bannerTime > 0f;
             if (bannerRoot.activeSelf != showBanner) bannerRoot.SetActive(showBanner);
-            if (showBanner) bannerRoot.transform.localScale = Vector3.one * (1f + 0.04f * pulse);
+            if (showBanner) bannerRoot.transform.localScale = bannerScale * (1f + 0.04f * pulse);
         }
 
         // ---------------- Tạo tài nguyên bằng code ----------------
@@ -115,80 +117,6 @@ namespace Underlab.Mining
             var clip = AudioClip.Create($"beep_{freq}", n, 1, rate, false);
             clip.SetData(data, 0);
             return clip;
-        }
-
-        private void BuildOverlay()
-        {
-            var canvasGo = new GameObject("WaveAlertCanvas", typeof(Canvas), typeof(CanvasScaler));
-            canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 20;
-            var scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.matchWidthOrHeight = 0.5f;
-
-            // Viền đỏ: texture trong suốt ở giữa, đậm dần ra mép
-            var vgo = new GameObject("Vignette", typeof(RectTransform), typeof(RawImage));
-            vgo.transform.SetParent(canvasGo.transform, false);
-            var rt = (RectTransform)vgo.transform;
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-            vignette = vgo.GetComponent<RawImage>();
-            vignette.texture = MakeVignette(128);
-            vignette.raycastTarget = false;
-            vignette.color = Color.clear;
-
-            // Banner cảnh báo 9-slice ui_wave_warning theo bộ UI mới
-            var bgo = new GameObject("Banner", typeof(RectTransform), typeof(Image));
-            bgo.transform.SetParent(canvasGo.transform, false);
-            var brt = (RectTransform)bgo.transform;
-            brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.72f);
-            brt.pivot = new Vector2(0.5f, 0.5f);
-            brt.sizeDelta = new Vector2(780, 114);
-            var bimg = bgo.GetComponent<Image>();
-            bimg.sprite = ArtDatabase.GetSprite("ui_wave_warning");
-            bimg.type = Image.Type.Sliced;
-            bimg.raycastTarget = false;
-            bannerRoot = bgo;
-
-            var tgo = new GameObject("BannerText", typeof(RectTransform), typeof(TextMeshProUGUI));
-            tgo.transform.SetParent(bgo.transform, false);
-            var trt = (RectTransform)tgo.transform;
-            trt.anchorMin = Vector2.zero;
-            trt.anchorMax = Vector2.one;
-            trt.offsetMin = new Vector2(40, 8);
-            trt.offsetMax = new Vector2(-40, -8);
-            bannerText = tgo.GetComponent<TextMeshProUGUI>();
-            bannerText.font = GameFonts.MainTMP;
-            bannerText.fontSize = 44;
-            bannerText.alignment = TextAlignmentOptions.Center;
-            bannerText.color = new Color32(247, 202, 114, 255);
-            bannerText.outlineColor = new Color32(30, 10, 16, 255);
-            bannerText.outlineWidth = 0.22f;
-            bannerText.text = "WAVE ĐẾN — QUAY VỀ BASE!";
-            bannerText.raycastTarget = false;
-
-            bannerRoot.SetActive(false);
-        }
-
-        private static Texture2D MakeVignette(int size)
-        {
-            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            var px = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float dx = (x + 0.5f) / size * 2f - 1f, dy = (y + 0.5f) / size * 2f - 1f;
-                float d = Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) * 0.6f + Mathf.Sqrt(dx * dx + dy * dy) * 0.4f;
-                float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.6f, 1.05f, d));
-                px[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255));
-            }
-            tex.SetPixels32(px);
-            tex.Apply();
-            return tex;
         }
     }
 }

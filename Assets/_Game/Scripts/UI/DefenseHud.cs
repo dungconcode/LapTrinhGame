@@ -13,7 +13,7 @@ namespace Underlab.UI
 {
     /// <summary>
     /// HUD phòng thủ + menu/tạm dừng/thắng/thua — uGUI theo bộ Kim loại HP (UNDERLAB UI Kit).
-    /// Cây nâng cấp (phím E ở base) do UpgradeTreeView dựng trong nhóm "Shop".
+    /// Cây nâng cấp trong prefab liên kết với cấu hình của shop theo id.
     /// Giữ nguyên toàn bộ field public và chữ ký Img/Txt/MakeButton/BigButton/Place/Stretch.
     /// Khung tham chiếu 1280x720.
     /// </summary>
@@ -34,67 +34,68 @@ namespace Underlab.UI
         internal static readonly Color CrimsonText = new Color32(245, 144, 154, 255);
         internal static readonly Color TextPrimary = new Color32(240, 237, 230, 255);
         internal static readonly Color TextMuted = new Color32(174, 184, 207, 255);
-        private static readonly Color Dim = new Color(0.04f, 0.06f, 0.11f, 0.78f);
 
-        private static readonly string[] AmmoIcons = { "icon_ammo_normal", "icon_ammo_acid", "icon_ammo_fire", "icon_ammo_ice" };
-        private static readonly string[] AmmoNames = { "Thường", "Axit", "Lửa", "Băng" };
-        private static readonly string[] OreIcons = { "icon_ore_iron", "icon_ore_sulfur", "icon_ore_mg", "icon_ore_kcl" };
-        private static readonly string[] OreShort = { "Fe", "S", "Mg", "KCl" };
-
-        private RectTransform root, domePanel, ammoBar, hintBar;
-        private CanvasGroup ammoInput;
+        [SerializeField] private RectTransform root, domePanel, ammoBar, hintBar;
+        [SerializeField] private CanvasGroup ammoInput;
+        [SerializeField, Min(0), Tooltip("Khoảng hạ dòng hướng dẫn khi ẩn đạn. Vị trí trong prefab là lúc hiện đạn.")]
+        private float hintLift = 80f;
         private Vector2 domeRest, ammoRest, hintRest;
         private float domeProgress, ammoProgress, domeVelocity, ammoVelocity;
         private bool ammoRequested;
-        private bool warnedBank;
-        private GameObject hudGroup, menuGroup, overlayGroup, shopGroup, bossGroup, hintGroup, defenseWaveGroup;
-        private PauseMenuController pauseMenu;
-        private TextMeshProUGUI overlaySaveError;
-        private TextMeshProUGUI waveText, hpText, hintText, bossText;
-        private TextMeshProUGUI defenseWaveTitle, defenseAliveText;
-        private TextMeshProUGUI overlayTitle, overlaySubtitle, overlayStatWave, overlayStatHp;
-        private Image hpFill, bossFill, crosshair, overlayBg, overlayDock, overlayStatWaveCard, overlayStatHpCard;
-        private readonly TextMeshProUGUI[] bankTexts = new TextMeshProUGUI[5];
-        private readonly Image[] ammoSlots = new Image[4];
-        private readonly TextMeshProUGUI[] ammoCounts = new TextMeshProUGUI[4];
-        private readonly TextMeshProUGUI[] ammoLabels = new TextMeshProUGUI[4];
+        private GameObject menuGroup;
+        [SerializeField] private UpgradeTreeView upgradeTree;
+        [SerializeField] private Button restartButton;
+        [SerializeField] private TextMeshProUGUI restartLabel;
+        [SerializeField] private TextMeshProUGUI damageText, autoText;
+        [SerializeField] private Button[] ammoButtons = new Button[4];
+
+        [SerializeField] private GameObject hudGroup, overlayGroup, shopGroup, bossGroup, hintGroup, defenseWaveGroup;
+        [SerializeField] private PauseMenuController pauseMenu;
+        [SerializeField] private TextMeshProUGUI overlaySaveError;
+        [SerializeField] private TextMeshProUGUI waveText, hpText, hintText, bossText;
+        [SerializeField] private TextMeshProUGUI defenseWaveTitle, defenseAliveText;
+        [SerializeField] private TextMeshProUGUI overlayTitle, overlaySubtitle, overlayStatWave, overlayStatHp;
+        [SerializeField] private Image hpFill, bossFill, crosshair, overlayBg, overlayDock, overlayStatWaveCard, overlayStatHpCard;
+        [SerializeField] private Image[] ammoSlots = new Image[4];
+        [SerializeField] private TextMeshProUGUI[] ammoCounts = new TextMeshProUGUI[4];
+        [SerializeField] private TextMeshProUGUI[] ammoLabels = new TextMeshProUGUI[4];
 
         // =====================================================================
 
+        private readonly Vector3[] ammoScales = new Vector3[4];
+        private readonly Color[] countColors = new Color[4], labelColors = new Color[4];
+        private Color autoLockedColor;
+
         private void Awake()
         {
+            if (!HudBindings.Validate(this)) { enabled = false; return; }
+            if (ammoButtons.Length != 4 || ammoSlots.Length != 4 || ammoCounts.Length != 4 || ammoLabels.Length != 4)
+            {
+                Debug.LogError("[DefenseHud] ammoButtons, ammoSlots, ammoCounts và ammoLabels cần đủ 4 phần tử.", this);
+                enabled = false;
+                return;
+            }
             EnsureEventSystem();
-            var canvasGo = new GameObject("Defense HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-            canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 30; // trên MiningHud (10) và WaveAlert (20)
-            var scaler = canvasGo.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280, 720);
-            scaler.matchWidthOrHeight = 0.5f;
-            root = (RectTransform)canvasGo.transform;
-
-            hudGroup = Group("HUD");
-            BuildBasePanel();
-            BuildDefenseWaveBanner();
-            BuildAmmoBar();
-            BuildHint();
+            domeRest = domePanel.anchoredPosition;
+            ammoRest = ammoBar.anchoredPosition;
+            hintRest = hintBar.anchoredPosition;
+            autoLockedColor = autoText.color;
             PositionPanels();
-            BuildBossBar();
-            crosshair = Img(hudGroup.transform, "Crosshair", "ui_crosshair", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(42, 42), new Vector2(0.5f, 0.5f));
-            crosshair.preserveAspect = true;
-            crosshair.raycastTarget = false;
-
-            shopGroup = Group("Shop");
-            UpgradeTreeView.Build(shopGroup, shop, bank, baseHealth);
-
-            overlayGroup = Group("Overlay");
-            BuildOverlay();
-            pauseMenu = PauseMenuController.Build(Group("Pause Menu"), game);
-
+            ammoInput.interactable = ammoInput.blocksRaycasts = false;
+            for (int i = 0; i < ammoButtons.Length; i++)
+            {
+                int index = i;
+                ammoScales[i] = ammoSlots[i].rectTransform.localScale;
+                countColors[i] = ammoCounts[i].color;
+                labelColors[i] = ammoLabels[i].color;
+                ammoButtons[i].onClick.AddListener(() => turret.Select(index));
+            }
+            restartButton.onClick.AddListener(game.Restart);
+            upgradeTree.Initialize(shop, bank, baseHealth);
+            pauseMenu.Initialize(game);
             if (!game.IsGameplayScene)
             {
+                restartLabel.text = "CHƠI LẠI";
                 menuGroup = Group("Sandbox Menu");
                 MainMenu.BuildView(menuGroup.transform, game.StartRun, null);
             }
@@ -129,154 +130,17 @@ namespace Underlab.UI
 
         // ============================== HUD ==================================
 
-        private void BuildBasePanel()
-        {
-            // Góc trên trái theo bố cục HTML 03 Phòng thủ — không chồng với MiningHud (dưới trái)
-            var panel = Img(hudGroup.transform, "BasePanel", "ui_panel_metal", new Vector2(0, 1), new Vector2(14, -14), new Vector2(364, 108), new Vector2(0, 1));
-            panel.type = Image.Type.Sliced;
-            panel.pixelsPerUnitMultiplier = 1.8f;
-            domePanel = panel.rectTransform;
-            domeRest = domePanel.anchoredPosition;
-            var p = panel.transform;
-
-            var domeIcon = Img(p, "BaseIcon", "icon_up_base_hp", new Vector2(0, 1), new Vector2(14, -10), new Vector2(22, 22));
-            domeIcon.preserveAspect = true;
-            Txt(p, "Title", "MÁI VÒM", 14, AmberLight, TextAlignmentOptions.MidlineLeft, new Vector2(0, 1), new Vector2(40, -10), new Vector2(110, 22));
-            hpText = Txt(p, "HpText", "500 / 500", 14, TextPrimary, TextAlignmentOptions.MidlineRight, new Vector2(1, 1), new Vector2(-94, -10), new Vector2(110, 22), new Vector2(1, 1));
-            waveText = Txt(p, "Wave", "W1/10", 13, Cyan, TextAlignmentOptions.MidlineRight, new Vector2(1, 1), new Vector2(-14, -10), new Vector2(74, 22), new Vector2(1, 1));
-
-            waveText.transform.SetParent(hudGroup.transform, false);
-            Place(waveText.rectTransform, new Vector2(0, 1), domeRest + new Vector2(domePanel.rect.width - 14, -10),
-                new Vector2(74, 22), new Vector2(1, 1));
-
-            // Thanh máu dùng ui_bar_fill_hp có màu sẵn -> Image.color = Color.white
-            var frame = Img(p, "HpFrame", "ui_bar_frame", new Vector2(0, 1), new Vector2(14, -36), new Vector2(336, 20));
-            frame.type = Image.Type.Sliced;
-            frame.pixelsPerUnitMultiplier = 1.4f;
-            hpFill = Img(frame.transform, "HpFill", "ui_bar_fill_hp", new Vector2(0, 0.5f), new Vector2(4, 0), new Vector2(328, 12), new Vector2(0, 0.5f));
-            hpFill.type = Image.Type.Filled;
-            hpFill.fillMethod = Image.FillMethod.Horizontal;
-            hpFill.color = Color.white;
-
-            // Dải kho tài nguyên base (5 loại thực có trong ResourceBank)
-            var bankStrip = Img(p, "BankStrip", "ui_panel_inset_metal", new Vector2(0, 1), new Vector2(12, -62), new Vector2(340, 34));
-            bankStrip.transform.SetParent(hudGroup.transform, false);
-            bankStrip.rectTransform.anchoredPosition += domeRest;
-            bankStrip.type = Image.Type.Sliced;
-            bankStrip.pixelsPerUnitMultiplier = 2.0f;
-
-            float colW = 328f / bankTexts.Length;
-            for (int i = 0; i < bankTexts.Length; i++)
-            {
-                bool water = i == OreIcons.Length;
-                float x = 8f + i * colW;
-                string iconId = water ? (ArtDatabase.Get("Icon_Water") != null ? "Icon_Water" : "icon_oxygen") : OreIcons[i];
-                var ic = Img(bankStrip.transform, water ? "WaterIcon" : iconId, iconId, new Vector2(0, 0.5f), new Vector2(x, 0), new Vector2(20, 20), new Vector2(0, 0.5f));
-                ic.preserveAspect = true;
-                bankTexts[i] = Txt(bankStrip.transform, water ? "Water" : OreShort[i], "0", 14, TextPrimary,
-                    TextAlignmentOptions.MidlineLeft, new Vector2(0, 0.5f), new Vector2(x + 23f, 0), new Vector2(colW - 24f, 24), new Vector2(0, 0.5f));
-            }
-        }
-
-        private void BuildDefenseWaveBanner()
-        {
-            // Banner cảnh báo kim loại đỏ ở giữa trên trong pha Phòng thủ (HTML 03)
-            var panel = Img(hudGroup.transform, "DefenseWaveBanner", "ui_panel_alert_metal", new Vector2(0.5f, 1), new Vector2(0, -14), new Vector2(264, 62), new Vector2(0.5f, 1));
-            panel.type = Image.Type.Sliced;
-            panel.pixelsPerUnitMultiplier = 1.8f;
-            defenseWaveGroup = panel.gameObject;
-            defenseWaveTitle = Txt(panel.transform, "WaveTitle", "WAVE 1 / 10", 18, CrimsonText, TextAlignmentOptions.Center,
-                new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(244, 24), new Vector2(0.5f, 1));
-            defenseAliveText = Txt(panel.transform, "AliveText", "Quái còn lại: 0", 13, TextPrimary, TextAlignmentOptions.Center,
-                new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(244, 20), new Vector2(0.5f, 0));
-            defenseWaveGroup.SetActive(false);
-        }
-
-        private void BuildAmmoBar()
-        {
-            const float w = 78f, h = 82f, gap = 8f;
-            var bar = new GameObject("AmmoBar", typeof(RectTransform));
-            bar.transform.SetParent(hudGroup.transform, false);
-            Place((RectTransform)bar.transform, new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(4 * w + 3 * gap, h), new Vector2(0.5f, 0));
-            ammoBar = (RectTransform)bar.transform;
-            ammoRest = ammoBar.anchoredPosition;
-            ammoInput = bar.AddComponent<CanvasGroup>();
-            for (int i = 0; i < 4; i++)
-            {
-                int index = i;
-                var slot = Img(bar.transform, "Slot" + i, "ui_ammo_slot", new Vector2(0, 0), new Vector2(i * (w + gap), 0), new Vector2(w, h), new Vector2(0, 0));
-                slot.raycastTarget = true;
-                ammoSlots[i] = slot;
-                var btn = slot.gameObject.AddComponent<Button>();
-                btn.targetGraphic = slot;
-                btn.transition = Selectable.Transition.None;
-                btn.onClick.AddListener(() => turret.Select(index));
-
-                var icon = Img(slot.transform, "Icon", AmmoIcons[i], new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(36, 38), new Vector2(0.5f, 0.5f));
-                icon.preserveAspect = true;
-                icon.raycastTarget = false;
-
-                Txt(slot.transform, "Key", (i + 1).ToString(), 12, AmberLight, TextAlignmentOptions.TopLeft,
-                    new Vector2(0, 1), new Vector2(8, -5), new Vector2(18, 16));
-                ammoCounts[i] = Txt(slot.transform, "Count", "∞", 13, CyanHi, TextAlignmentOptions.TopRight,
-                    new Vector2(1, 1), new Vector2(-8, -5), new Vector2(42, 16), new Vector2(1, 1));
-                ammoLabels[i] = Txt(slot.transform, "Name", AmmoNames[i], 11, TextMuted, TextAlignmentOptions.Bottom,
-                    new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(w - 10, 16), new Vector2(0.5f, 0));
-            }
-        }
-
-        private void BuildHint()
-        {
-            var panel = Img(hudGroup.transform, "Hint", "ui_footer_hint_bar", new Vector2(0.5f, 0), new Vector2(0, 22), new Vector2(540, 32), new Vector2(0.5f, 0));
-            panel.type = Image.Type.Sliced;
-            panel.pixelsPerUnitMultiplier = 1.4f;
-            panel.raycastTarget = false;
-            hintBar = panel.rectTransform;
-            hintRest = hintBar.anchoredPosition;
-            hintGroup = panel.gameObject;
-            hintText = Txt(panel.transform, "Text", "", 13, TextPrimary, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520, 26), new Vector2(0.5f, 0.5f));
-        }
-
-        private void BuildBossBar()
-        {
-            var panel = Img(hudGroup.transform, "BossBar", "ui_panel_alert_metal", new Vector2(0.5f, 1), new Vector2(0, -14), new Vector2(520, 56), new Vector2(0.5f, 1));
-            panel.type = Image.Type.Sliced;
-            panel.pixelsPerUnitMultiplier = 1.8f;
-            bossGroup = panel.gameObject;
-
-            bossText = Txt(panel.transform, "Text", "BOSS", 15, CrimsonText, TextAlignmentOptions.Center,
-                new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(496, 22), new Vector2(0.5f, 1));
-            var frame = Img(panel.transform, "Frame", "ui_bar_frame", new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(488, 18), new Vector2(0.5f, 0));
-            frame.type = Image.Type.Sliced;
-            frame.pixelsPerUnitMultiplier = 1.4f;
-            bossFill = Img(frame.transform, "Fill", "ui_bar_fill_hp", new Vector2(0, 0.5f), new Vector2(4, 0), new Vector2(480, 10), new Vector2(0, 0.5f));
-            bossFill.type = Image.Type.Filled;
-            bossFill.fillMethod = Image.FillMethod.Horizontal;
-            bossFill.color = Color.white;
-        }
-
         private void RefreshBase()
         {
             int total = game.config.waves.Length;
             waveText.text = $"W{Mathf.Min(game.Wave + 1, total)}/{total}";
             float t = baseHealth.Maximum > 0 ? (float)baseHealth.Current / baseHealth.Maximum : 0f;
             hpFill.fillAmount = t;
-            // Thanh ui_bar_fill_hp đã có màu đỏ sẵn, giữ trắng để không nhân màu hai lần
-            hpFill.color = Color.white;
             hpText.text = $"{baseHealth.Current} / {baseHealth.Maximum}";
-            if (bank == null)
-            {
-                if (!warnedBank) Debug.LogError("[DefenseHud] Thiếu tham chiếu ResourceBank", this);
-                warnedBank = true;
-                bank = FindFirstObjectByType<ResourceBank>();
-                if (bank == null) return;
-            }
-            for (int i = 0; i < bankTexts.Length; i++)
-            {
-                if (bankTexts[i] == null) { if (!warnedBank) Debug.LogError($"[DefenseHud] bankTexts[{i}] null", this); warnedBank = true; continue; }
-                bankTexts[i].text = i == OreIcons.Length ? bank.Balance(ResourceType.Water).ToString()
-                    : bank.Balance((ResourceType)i).ToString();
-            }
+            damageText.text = turret.SelectedDamage.ToString("0.##");
+            bool automatic = turret.AutoFire;
+            autoText.text = automatic ? "CÓ" : "CHƯA MỞ";
+            autoText.color = automatic ? Cyan : autoLockedColor;
         }
 
         private void RefreshDefenseBanner()
@@ -305,22 +169,22 @@ namespace Underlab.UI
             {
                 bool sel = (int)turret.Selected == i;
                 ammoSlots[i].sprite = sel ? selected : normal;
-                ammoSlots[i].rectTransform.localScale = Vector3.one * (sel ? 1.07f : 1f);
+                ammoSlots[i].rectTransform.localScale = ammoScales[i] * (sel ? 1.07f : 1f);
                 int n = turret.Ammunition[i];
                 ammoCounts[i].text = i == 0 ? "∞" : $"×{n}";
-                ammoCounts[i].color = i != 0 && n == 0 ? CrimsonText : sel ? CyanHi : TextPrimary;
-                ammoLabels[i].color = sel ? Cyan : TextMuted;
+                ammoCounts[i].color = i != 0 && n == 0 ? CrimsonText : sel ? CyanHi : countColors[i];
+                ammoLabels[i].color = sel ? Cyan : labelColors[i];
             }
         }
 
         private void RefreshPanelVisibility(bool ended)
         {
             bool playing = !game.Paused && !ended && !shop.Open && !Underlab.Lab.LabStation.IsOpen;
-            bool mounted = playing && turret.IsMounted;
+            bool mounted = turret.IsMounted;
             if (!playing || turret.IsMounted || !shop.AtBase) ammoRequested = false;
             else if (Keyboard.current?.rKey.wasPressedThisFrame == true) ammoRequested = !ammoRequested;
 
-            bool showAmmo = mounted || ammoRequested;
+            bool showAmmo = playing && (mounted || ammoRequested);
             ammoInput.interactable = ammoInput.blocksRaycasts = showAmmo;
             domeProgress = Slide(domeProgress, mounted, ref domeVelocity);
             ammoProgress = Slide(ammoProgress, showAmmo, ref ammoVelocity);
@@ -340,8 +204,7 @@ namespace Underlab.UI
         {
             domePanel.anchoredPosition = domeRest + Vector2.left * ((1f - domeProgress) * (domeRest.x + domePanel.rect.width + 8f));
             ammoBar.anchoredPosition = ammoRest + Vector2.down * ((1f - ammoProgress) * (ammoRest.y + ammoBar.rect.height + 8f));
-            float aboveAmmo = ammoRest.y + ammoBar.rect.height + 8f;
-            hintBar.anchoredPosition = new Vector2(hintRest.x, Mathf.Lerp(hintRest.y, aboveAmmo, ammoProgress));
+            hintBar.anchoredPosition = hintRest + Vector2.down * ((1f - ammoProgress) * hintLift);
         }
 
         private void RefreshHint(bool ended)
@@ -368,7 +231,7 @@ namespace Underlab.UI
         {
             Enemy boss = null;
             foreach (var e in game.spawner.pool.Enemies)
-                if (e.gameObject.activeSelf && e.Kind == EnemyKind.Boss) { boss = e; break; }
+                if (e.gameObject.activeSelf && e.Health > 0f && e.Kind == EnemyKind.Boss) { boss = e; break; }
             bossGroup.SetActive(boss != null);
             if (boss == null) return;
             bossFill.fillAmount = boss.Maximum > 0 ? (float)boss.Health / boss.Maximum : 0f;
@@ -385,50 +248,6 @@ namespace Underlab.UI
         }
 
         // ========================= OVERLAY (09 Thắng / 10 Thua) ==============
-
-        private void BuildOverlay()
-        {
-            Stretch(Img(overlayGroup.transform, "Dim", null, Vector2.zero, Vector2.zero, Vector2.zero)).color = Dim;
-            overlayBg = Stretch(Img(overlayGroup.transform, "EndArt", null, Vector2.zero, Vector2.zero, Vector2.zero));
-            overlayBg.color = new Color(1f, 1f, 1f, 0.85f);
-
-            // Lớp làm tối nhẹ vùng chữ để dễ đọc trên ảnh nền
-            var veil = Stretch(Img(overlayGroup.transform, "Veil", null, Vector2.zero, Vector2.zero, Vector2.zero));
-            veil.color = new Color(0.05f, 0.07f, 0.13f, 0.42f);
-
-            overlayTitle = Txt(overlayGroup.transform, "Title", "", 54, Cyan, TextAlignmentOptions.Center,
-                new Vector2(0.5f, 1), new Vector2(0, -56), new Vector2(920, 66), new Vector2(0.5f, 1));
-            overlayTitle.outlineColor = new Color32(14, 20, 34, 255);
-            overlayTitle.outlineWidth = 0.24f;
-            overlaySubtitle = Txt(overlayGroup.transform, "Subtitle", "", 18, TextPrimary, TextAlignmentOptions.Center,
-                new Vector2(0.5f, 1), new Vector2(0, -126), new Vector2(860, 32), new Vector2(0.5f, 1));
-
-            overlayDock = Img(overlayGroup.transform, "Panel", "ui_panel_metal", new Vector2(0.5f, 0), new Vector2(0, 44), new Vector2(540, 212), new Vector2(0.5f, 0));
-            overlayDock.type = Image.Type.Sliced;
-            overlayDock.pixelsPerUnitMultiplier = 1.5f;
-
-            // Hai ô dữ liệu thật của run hiện tại (không vẽ số giả)
-            overlayStatWaveCard = Img(overlayDock.transform, "StatWave", "ui_panel_inset_metal", new Vector2(0, 1), new Vector2(22, -20), new Vector2(238, 76));
-            overlayStatWaveCard.type = Image.Type.Sliced;
-            overlayStatWaveCard.pixelsPerUnitMultiplier = 1.8f;
-            Txt(overlayStatWaveCard.transform, "Label", "WAVE ĐẠT ĐƯỢC", 12, TextMuted, TextAlignmentOptions.Top,
-                new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(220, 18), new Vector2(0.5f, 1));
-            overlayStatWave = Txt(overlayStatWaveCard.transform, "Value", "1 / 10", 26, Cyan, TextAlignmentOptions.Center,
-                new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(220, 34), new Vector2(0.5f, 0));
-
-            overlayStatHpCard = Img(overlayDock.transform, "StatHp", "ui_panel_inset_metal", new Vector2(1, 1), new Vector2(-22, -20), new Vector2(238, 76), new Vector2(1, 1));
-            overlayStatHpCard.type = Image.Type.Sliced;
-            overlayStatHpCard.pixelsPerUnitMultiplier = 1.8f;
-            Txt(overlayStatHpCard.transform, "Label", "MÁU MÁI VÒM", 12, TextMuted, TextAlignmentOptions.Top,
-                new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(220, 18), new Vector2(0.5f, 1));
-            overlayStatHp = Txt(overlayStatHpCard.transform, "Value", "500 / 500", 26, Cyan, TextAlignmentOptions.Center,
-                new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(220, 34), new Vector2(0.5f, 0));
-
-            BigButton(overlayDock.transform, game.IsGameplayScene ? "VỀ MENU CHÍNH" : "CHƠI LẠI",
-                new Vector2(0, 36), game.Restart, new Vector2(0.5f, 0));
-            overlaySaveError = Txt(overlayDock.transform, "SaveError", "", 14, CrimsonText, TextAlignmentOptions.Center,
-                new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(500, 22), new Vector2(0.5f, 0));
-        }
 
         private void RefreshOverlay()
         {

@@ -59,7 +59,7 @@ namespace Underlab.EditorTools.Art
                             e.id.StartsWith("DomeHatch_", StringComparison.Ordinal) ||
                             isIceOreAsset || isCaveAsset || isUpgradeTreeAsset
                 ? FilterMode.Point : FilterMode.Bilinear;
-            if (isBaseAsset || isIceOreAsset || isLabAsset || isCaveAsset || isUiAsset || isUpgradeTreeAsset)
+            if (isBaseAsset || isIceOreAsset || isLabAsset || isCaveAsset || isUiAsset || isUpgradeTreeAsset || e.category == "decals")
                 ti.textureCompression = TextureImporterCompression.Uncompressed;
             ti.wrapMode = TextureWrapMode.Clamp;
             ti.maxTextureSize = NextPow2(Mathf.Max(w, h));

@@ -381,7 +381,7 @@ namespace Underlab.EditorTools.Lab
 
             for (int i = 0; i < 4; i++)
             {
-                float x = -638 + i * 190;
+                float x = -640 + i * 244;
                 var slotRoot = AddImg(go.transform, $"Step_{i}", "ui_panel_inset_metal",
                     new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, -12), new Vector2(130, 126), Image.Type.Sliced, 1.4f);
                 var icon = AddImg(slotRoot.transform, "Icon", "lab_prod_h2so4",
@@ -394,7 +394,7 @@ namespace Underlab.EditorTools.Lab
                 if (i < 3)
                 {
                     var arrowImg = AddImg(go.transform, $"Arrow_{i}", "ui_arrow_right",
-                        new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x + 95, -12), new Vector2(36, 36));
+                        new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x + 122, -12), new Vector2(36, 36));
                     arrowImg.preserveAspect = true;
                     arrowObj = arrowImg.gameObject;
                 }
@@ -407,44 +407,12 @@ namespace Underlab.EditorTools.Lab
                 elem.FindPropertyRelative("arrowAfter").objectReferenceValue = arrowObj;
             }
 
-            // Ô Xúc tác V2O5 (bấm bật/tắt qua LabStation.SetCatalystEnabled)
-            var catGroup = new GameObject("CatalystGroup", typeof(RectTransform));
-            catGroup.transform.SetParent(go.transform, false);
-            var catRt = (RectTransform)catGroup.transform;
-            catRt.anchorMin = catRt.anchorMax = new Vector2(0.5f, 0.5f);
-            catRt.anchoredPosition = new Vector2(174, -8);
-            catRt.sizeDelta = new Vector2(154, 162);
-
-            AddTmp(catGroup.transform, "CatTitle", "XÚC TÁC", 15, new Color(0.85f, 0.72f, 1f), TextAlignmentOptions.Center,
-                new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(140, 20));
-            var catSlot = AddImg(catGroup.transform, "CatSlotBtn", "lab_catalyst_slot",
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 12), new Vector2(88, 88));
-            catSlot.preserveAspect = true;
-            catSlot.raycastTarget = true;
-            var catBtn = catSlot.gameObject.AddComponent<Button>();
-            var catGlow = AddImg(catSlot.transform, "GlowAnim", null, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(22, 22));
-            var catGlowAnim = catGlow.gameObject.AddComponent<LabSpriteAnimator>();
-            var catIcon = AddImg(catSlot.transform, "Icon", "lab_catalyst_crystal",
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(54, 54));
-            catIcon.preserveAspect = true;
-            var catLbl = AddTmp(catGroup.transform, "Label", "V<sub>2</sub>O<sub>5</sub>", 16, TextPrimary, TextAlignmentOptions.Center,
-                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(120, 22));
-            var catState = AddTmp(catGroup.transform, "StateText", "BẤM GẮN", 13, AmberLight, TextAlignmentOptions.Center,
-                new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(140, 18));
-
             // Thanh nhiệt phản ứng (phía phải của bảng Quy trình)
             var tempInst = (GameObject)PrefabUtility.InstantiatePrefab(tempBarPrefab, go.transform);
             var tempRt = (RectTransform)tempInst.transform;
             tempRt.anchorMin = tempRt.anchorMax = new Vector2(1, 0.5f);
-            tempRt.anchoredPosition = new Vector2(-260, -8);
+            tempRt.anchoredPosition = new Vector2(-290, -8);
 
-            so.FindProperty("catalystGroup").objectReferenceValue = catGroup;
-            so.FindProperty("catalystButton").objectReferenceValue = catBtn;
-            so.FindProperty("catalystSlotBackground").objectReferenceValue = catSlot;
-            so.FindProperty("catalystIcon").objectReferenceValue = catIcon;
-            so.FindProperty("catalystLabel").objectReferenceValue = catLbl;
-            so.FindProperty("catalystStateText").objectReferenceValue = catState;
-            so.FindProperty("catalystGlowAnimator").objectReferenceValue = catGlowAnim;
             so.FindProperty("temperatureBar").objectReferenceValue = tempInst.GetComponent<LabTemperatureBar>();
             so.ApplyModifiedPropertiesWithoutUndo();
 
@@ -540,23 +508,19 @@ namespace Underlab.EditorTools.Lab
                 Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             bg.raycastTarget = true;
 
-            // Vật trang trí chiều sâu trên tường (bản vẽ hologram, đèn trần, kệ tinh thể — KHÔNG cây/gỗ)
+            // Ẩn Lab_Blueprint để tường thoáng, nhường khoảng trống cho chữ LAB trên nền tường
             var bp = AddImg(root.transform, "Lab_Blueprint", "lab_blueprint",
                 new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-216, -214), new Vector2(280, 206));
             bp.preserveAspect = true;
+            bp.gameObject.SetActive(false);
             var lamp = AddImg(root.transform, "Lab_Lamp", "lab_lamp",
                 new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(-10, -124), new Vector2(260, 126));
             lamp.preserveAspect = true;
             var shelf = AddImg(root.transform, "Lab_Shelf", "lab_shelf",
-                new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(218, -220), new Vector2(256, 186));
+                new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(218, -190), new Vector2(256, 186));
             shelf.preserveAspect = true;
 
-            // 2. Bàn thí nghiệm kim loại/đồng + các lọ nguyên liệu + Bình phản ứng lớn
-            var bench = AddImg(root.transform, "Lab_Workbench", "lab_workbench",
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-28, -32), new Vector2(1060, 276));
-            bench.preserveAspect = true;
-
-            // Hàng lọ nguyên liệu động
+            // 2. Hàng lọ nguyên liệu động + Bình phản ứng lớn (đã bỏ Lab_Workbench để thoáng khu vực giữa)
             var ingRowGo = new GameObject("IngredientRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
             ingRowGo.transform.SetParent(root.transform, false);
             var ingRowRt = (RectTransform)ingRowGo.transform;
@@ -609,12 +573,11 @@ namespace Underlab.EditorTools.Lab
                     new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(x + 48, -9), new Vector2(68, 26), true);
             }
 
-            var sulfurTxt = MakeTopRes("Sulfur", "icon_ore_sulfur", "S", 36);
-            var mgTxt = MakeTopRes("Mg", "icon_ore_mg", "Mg", 168);
-            var kclTxt = MakeTopRes("KCl", "icon_ore_kcl", "KCl", 300);
-            var waterTxt = MakeTopRes("H2O", "Icon_Water", "H<sub>2</sub>O", 432);
-            var o2Txt = MakeTopRes("O2", "icon_oxygen", "O<sub>2</sub>", 564);
-            var catTxt = MakeTopRes("Catalyst", "lab_catalyst_crystal", "Xúc tác", 696);
+            var sulfurTxt = MakeTopRes("Sulfur", "icon s", "S", 46);
+            var mgTxt = MakeTopRes("Mg", "icon Mg", "Mg", 208);
+            var kclTxt = MakeTopRes("KCl", "icon kcl", "KCl", 370);
+            var waterTxt = MakeTopRes("H2O", "Icon_Water", "H<sub>2</sub>O", 532);
+            var o2Txt = MakeTopRes("O2", "icon_oxygen", "O<sub>2</sub>", 694);
 
             // Đồng hồ wave bên phải thanh trên
             var timerIcon = AddImg(topBar.transform, "MiningTimer_Icon", "ui_wave_timer",
@@ -731,7 +694,6 @@ namespace Underlab.EditorTools.Lab
             so.FindProperty("waterCountText").objectReferenceValue = waterTxt;
             so.FindProperty("magnesiumCountText").objectReferenceValue = mgTxt;
             so.FindProperty("kclCountText").objectReferenceValue = kclTxt;
-            so.FindProperty("catalystCountText").objectReferenceValue = catTxt;
             so.FindProperty("miningTimerText").objectReferenceValue = timerTxt;
             so.FindProperty("closeButton").objectReferenceValue = closeBtn;
 

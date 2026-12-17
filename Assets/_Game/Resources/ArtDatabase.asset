@@ -944,6 +944,16 @@ MonoBehaviour:
     status: placeholder
     frames:
     - {fileID: 21300000, guid: 8fcf3c70dce7f9a4da600b446a51c598, type: 3}
+  - id: tile_hard_slab_1
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: f07b43be5daf7e24a819a1c581144f85, type: 3}
+  - id: tile_hard_slab_2
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 75f1bb806cdadbe46adc48522248f09d, type: 3}
   - id: tile_gas_2
     fps: 0
     status: placeholder
@@ -972,7 +982,7 @@ MonoBehaviour:
     - {fileID: 2117120543, guid: d44f806cc61769947ba8e639bfd46785, type: 3}
   - id: tile_crack_hard
     fps: 0
-    status: placeholder
+    status: final
     frames:
     - {fileID: -915236367, guid: e6d01124ceccc1943bb0542c7bae48fb, type: 3}
     - {fileID: 1918479514, guid: e6d01124ceccc1943bb0542c7bae48fb, type: 3}
@@ -1483,6 +1493,331 @@ MonoBehaviour:
     status: final
     frames:
     - {fileID: 3724860418774845401, guid: bbcfabe4ef8885846819580309354ae9, type: 3}
+  - id: unbreakable_rock_single
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 9d353bce182189a4f8c477d136bb8f63, type: 3}
+  - id: unbreakable_rock_horiz_left
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 760b707b9a3f6f74ebe8414fb710a9cf, type: 3}
+  - id: unbreakable_rock_horiz_mid
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 4077734420c63054f810afdf62b8b2dd, type: 3}
+  - id: unbreakable_rock_horiz_right
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: fe6484ee81870c94398a69c8dd931360, type: 3}
+  - id: unbreakable_rock_vert_top
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 8f5523b114b6e7441a2dbe20497b0bfd, type: 3}
+  - id: unbreakable_rock_vert_mid
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: e623f7614a6869a4a94aa3290d596254, type: 3}
+  - id: unbreakable_rock_vert_bottom
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 08ccca59ea578984280716dc728e73bb, type: 3}
+  - id: unbreakable_rock_outer_tl_inner_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 94367dc80d1ef3045843f718b7007ba1, type: 3}
+  - id: unbreakable_rock_outer_tr_inner_bl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 78023ee98c0884848a61b4bf781ef72b, type: 3}
+  - id: unbreakable_rock_outer_bl_inner_tr
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 180c7f0c8bc678f4ebd9d461540b3f60, type: 3}
+  - id: unbreakable_rock_outer_br_inner_tl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 4402e12eb4965814288cb5905008c917, type: 3}
+  - id: unbreakable_rock_top_inner_bl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 3fc20808d523ee642a860aa6fbd6e0b2, type: 3}
+  - id: unbreakable_rock_top_inner_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: e149cb753df8ff245a7d8d67d991f6f1, type: 3}
+  - id: unbreakable_rock_top_inner_bl_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: aac6dd5dd48e8924db4ea721c56a6964, type: 3}
+  - id: unbreakable_rock_bottom_inner_tl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: bd728ccf705008a47896df3f68675bc7, type: 3}
+  - id: unbreakable_rock_bottom_inner_tr
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: aee3db5602e780f449ac85d86a7f4963, type: 3}
+  - id: unbreakable_rock_bottom_inner_tl_tr
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 0d5d8f599a260f940bbea87f10bc34e8, type: 3}
+  - id: unbreakable_rock_left_inner_tr
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 99b6202ef6f52ed4e80f0f07a44ee49e, type: 3}
+  - id: unbreakable_rock_left_inner_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: dfa53e5d2c8cd66428331650ffd9e78b, type: 3}
+  - id: unbreakable_rock_left_inner_tr_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 815a772e7b346cc4a9b877b68a580e92, type: 3}
+  - id: unbreakable_rock_right_inner_tl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: e852f080a2648ef43b42414409872881, type: 3}
+  - id: unbreakable_rock_right_inner_bl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: e2b042795b1f4354eb9afc7450942873, type: 3}
+  - id: unbreakable_rock_right_inner_tl_bl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: d7df812e2a9394448895027c6ea6a730, type: 3}
+  - id: unbreakable_rock_inner_tl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 386a98fa791794a4c9c84964c7302455, type: 3}
+  - id: unbreakable_rock_inner_tr
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 10ba2e9b1c03efd479b547a2feedac72, type: 3}
+  - id: unbreakable_rock_inner_bl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: b80a1c34f94078b4eb14b9183e125c52, type: 3}
+  - id: unbreakable_rock_inner_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: fab80b02c6bcdc24890a5c4a1c353cc5, type: 3}
+  - id: unbreakable_rock_inner_tl_tr
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: d7a934e7c244fde4b8d06b24f5872b4f, type: 3}
+  - id: unbreakable_rock_inner_bl_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: b1312f54beca5304b9a2ef81c4da4d1c, type: 3}
+  - id: unbreakable_rock_inner_tl_bl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 663feb4ca96183b41aa978723cc3e43e, type: 3}
+  - id: unbreakable_rock_inner_tr_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 1e7d92f40ce99514f857682c022967a6, type: 3}
+  - id: unbreakable_rock_inner_tl_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: b1a9c8530f0b61f47bfb315961d021dd, type: 3}
+  - id: unbreakable_rock_inner_tr_bl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 4a52170128082724c9372f6a96b7e8bf, type: 3}
+  - id: unbreakable_rock_inner_tl_tr_bl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 28cafebc8c9895b4580e25dbc96a91c6, type: 3}
+  - id: unbreakable_rock_inner_tl_tr_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 0ba064ea97b5aaa4f9dd8fd49aa2351c, type: 3}
+  - id: unbreakable_rock_inner_tl_bl_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: d027d64b22ac3014f981297e90df9ea3, type: 3}
+  - id: unbreakable_rock_inner_tr_bl_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 6fd354a9df370e44a9a1cbf7e75b2e5a, type: 3}
+  - id: unbreakable_rock_inner_all4
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 926d2406c01b403478cba6d74917f4a8, type: 3}
+  - id: unbreakable_to_brk_S_top_right
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 889b5e293aba39848852cb487191e522, type: 3}
+  - id: unbreakable_to_brk_S_top_left
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: e3f1d9e59ec68664b945cdf1c5485b7c, type: 3}
+  - id: unbreakable_to_brk_S_mid_right
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 3166388ca5981bb4fb7594ff490aa344, type: 3}
+  - id: unbreakable_to_brk_S_mid_left
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: dc30205f8e2bd5a4a96f2d9d45b865cb, type: 3}
+  - id: unbreakable_to_brk_S_vert_top
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: a2999c54b7d29fe4a934d680b1314bfa, type: 3}
+  - id: unbreakable_to_brk_S_vert_mid
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: a3cccbf9f549dbd479b33b8b41b4afa6, type: 3}
+  - id: unbreakable_to_brk_S_top_inner_bl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: cd28417c48f28584d86c534a4aa57992, type: 3}
+  - id: unbreakable_to_brk_S_top_inner_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: e3ffb00e636da3d47b1897e82c3337d8, type: 3}
+  - id: unbreakable_to_brk_S_top_inner_bl_br
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: ec7c90ed8479c67468a44c48830d3aec, type: 3}
+  - id: unbreakable_to_brk_N_bottom_right
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: d00da5631be6f3f449c4b427351e2ff4, type: 3}
+  - id: unbreakable_to_brk_N_bottom_left
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: d5d7b1ad90590a841bfdd567782ac240, type: 3}
+  - id: unbreakable_to_brk_N_mid_right
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 02fd244c74c0a464ca5181751866ace4, type: 3}
+  - id: unbreakable_to_brk_N_mid_left
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 8097b3d77bf21fa4381236c217d68ee3, type: 3}
+  - id: unbreakable_to_brk_N_vert_bottom
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 94bf66df4255b134bb658eb00c70fcbd, type: 3}
+  - id: unbreakable_to_brk_N_vert_mid
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 8bf2eca838c344c409409e87c822fcb2, type: 3}
+  - id: unbreakable_to_brk_E_top_left
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: cc701e4c64e5ee2448ac3465d1a32c44, type: 3}
+  - id: unbreakable_to_brk_E_top_center
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: c3df6a8b0d649c544b10682e8e15ccc8, type: 3}
+  - id: unbreakable_to_brk_E_bottom_left
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 280cd9c26ab196943a0e07879355f4e7, type: 3}
+  - id: unbreakable_to_brk_E_bottom_center
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 3d20a596171e9d843932f49cd4bed671, type: 3}
+  - id: unbreakable_to_brk_E_horiz_left
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: ba0e60ff715825a41ad1338058bde8f4, type: 3}
+  - id: unbreakable_to_brk_E_horiz_mid
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 0aaddc231edc4d74ba03fc9af611daf0, type: 3}
+  - id: unbreakable_to_brk_W_top_right
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 4c2efbfc19332ff428d280e33c06327b, type: 3}
+  - id: unbreakable_to_brk_W_top_center
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 1ea86dbc32d3dde48b4b4602b550ba9a, type: 3}
+  - id: unbreakable_to_brk_W_bottom_right
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 21457e29e9605254b8724d3377defb2d, type: 3}
+  - id: unbreakable_to_brk_W_bottom_center
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 28e87eab1bcea1c48a891a12f9e978fe, type: 3}
+  - id: unbreakable_to_brk_W_horiz_right
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: a823f7c2ff256f14ab5945beb4efa416, type: 3}
+  - id: unbreakable_to_brk_W_horiz_mid
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 36f97e308cb50724f834ecec659de45e, type: 3}
   - id: cave_strip_horizontal_edges_ns
     fps: 0
     status: final
@@ -2774,3 +3109,103 @@ MonoBehaviour:
     - {fileID: -1788515276, guid: 81ae2b0c30a5d1e44877c8e90f0eeefc, type: 3}
     - {fileID: -1366281297, guid: 81ae2b0c30a5d1e44877c8e90f0eeefc, type: 3}
     - {fileID: -1005724275, guid: 81ae2b0c30a5d1e44877c8e90f0eeefc, type: 3}
+  - id: ui_hold_ring
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: cde3a4f4ba32d3b4bbff8004970f9801, type: 3}
+  - id: icon Iron
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 57ed0f093d5a97643ad19551d809539c, type: 3}
+  - id: icon kcl
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: d8ab04b30cbab81439f322aba5212d63, type: 3}
+  - id: icon Mg
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: f52c69817052cde4fbd5defb4b923f70, type: 3}
+  - id: icon s
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 61a369aefa92c9043889d006131b5706, type: 3}
+  - id: icon_Gold
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 0d4a0c5ed4b0e744c814d32a523d85a7, type: 3}
+  - id: bg_cave_cavity_01
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 26db17cdc5cc3f247acc0d302f38bdb0, type: 3}
+  - id: bg_cave_cavity_02
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: b3e1d2f8a1183e545a167cf496065fef, type: 3}
+  - id: bg_cave_cavity_03
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 7562e7de4e142a143958bb0563ceae87, type: 3}
+  - id: bg_cave_embedded_rocks_01
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 6a02203b0417e074c952bcb9488e18e6, type: 3}
+  - id: bg_cave_embedded_rocks_02
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 4d2ba07232134094ea63b8bc418d8cf4, type: 3}
+  - id: bg_cave_embedded_rocks_03
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 8646ebcfdf7db444bbf1634e7b1f7c17, type: 3}
+  - id: bg_cave_embedded_rocks_04
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 75622acf3c8db784da0c3ca327f087f0, type: 3}
+  - id: bg_cave_strata_01
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: fdb4b8ab26b90c745b9251ab117b2adf, type: 3}
+  - id: bg_cave_strata_02
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 2ae406e89677380409b4fd384c6b29bf, type: 3}
+  - id: bg_cave_strata_03
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 70889336991ba834e816c27475d3bfbf, type: 3}
+  - id: bg_cave_strata_04
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 0454132251d01a145b7462bf17421ebe, type: 3}
+  - id: bg_cave_strata_05
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: cb96824002be4594d99b0bec7b07edf5, type: 3}
+  - id: bg_cave_strata_06
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: e9ed72f1bdcbe434da955c6db5f83b09, type: 3}
+  - id: title game
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 4b8280f44d12b5f47a8c332208e55e31, type: 3}

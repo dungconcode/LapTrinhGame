@@ -19,6 +19,9 @@ namespace Underlab.Mining
         private float pickupAt;
         private bool collected;
         private Collider2D col;
+        private Transform icon;
+        private float pullTime = float.NegativeInfinity;
+        private float pullScale;
 
         // Mọi cục quặng đang có trong map — để áp lại "bỏ va chạm với player".
         private static readonly HashSet<OrePickup> All = new HashSet<OrePickup>();
@@ -51,6 +54,18 @@ namespace Underlab.Mining
         {
             if (waitLeave != null && Vector2.Distance(waitLeave.position, transform.position) > leaveDistance)
                 waitLeave = null;
+            if (collected) return;
+
+            // Nếu túi đầy hoặc người chơi chạy ra xa, trả icon về kích thước ban đầu.
+            float target = pullTime == Time.fixedTime ? pullScale : 1f;
+            icon.localScale = Vector3.one * Mathf.MoveTowards(icon.localScale.x, target, Time.deltaTime * 6f);
+        }
+
+        internal void Pull(Vector2 toPlayer, CarrierConfig config)
+        {
+            pullTime = Time.fixedTime;
+            pullScale = Mathf.Clamp01(toPlayer.magnitude / config.magnetRadius);
+            col.attachedRigidbody.linearVelocity = toPlayer.normalized * config.magnetSpeed;
         }
 
         internal static Underlab.Game.GameSaveData.Drop[] Capture(UnityEngine.SceneManagement.Scene scene)
@@ -86,12 +101,12 @@ namespace Underlab.Mining
         {
             switch (t)
             {
-                case ResourceType.Iron: return "item_ore_iron";
-                case ResourceType.Sulfur: return "item_ore_sulfur";
-                case ResourceType.Magnesium: return "item_ore_mg";
-                case ResourceType.KCl: return "item_ore_kcl";
+                case ResourceType.Iron: return "icon Iron";
+                case ResourceType.Sulfur: return "icon s";
+                case ResourceType.Magnesium: return "icon Mg";
+                case ResourceType.KCl: return "icon kcl";
                 case ResourceType.Ice: return RockArt.Or("Resource_Ice_Pickup", "item_ore_kcl");
-                case ResourceType.Gold: return RockArt.Or("Gold_ore", "item_ore_sulfur");
+                case ResourceType.Gold: return "icon_Gold";
                 default: return "item_ore_iron";
             }
         }
@@ -102,20 +117,23 @@ namespace Underlab.Mining
             var go = new GameObject($"Ore_{type}");
             go.transform.position = position;
 
-            var sr = go.AddComponent<SpriteRenderer>();
+            // Chỉ thu nhỏ hình, không thay đổi vùng va chạm và phạm vi hút.
+            var visual = new GameObject("Icon");
+            visual.transform.SetParent(go.transform, false);
+            var sr = visual.AddComponent<SpriteRenderer>();
             sr.sortingOrder = 8;
-            var art = go.AddComponent<ArtSprite>();
+            var art = visual.AddComponent<ArtSprite>();
             art.Play(ItemArtId(type));
-            if (type == ResourceType.Gold) go.transform.localScale = Vector3.one * 0.55f;
 
             var rb = go.AddComponent<Rigidbody2D>();
             rb.gravityScale = 2f;
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
             var col = go.AddComponent<CircleCollider2D>();
-            col.radius = 0.2f;
+            col.radius = type == ResourceType.Gold ? 0.2f * 0.55f : 0.2f;
             if (ignore != null) Physics2D.IgnoreCollision(col, ignore);
 
             var p = go.AddComponent<OrePickup>();
+            p.icon = visual.transform;
             p.col = col;
             p.Type = type;
             p.Amount = Mathf.Max(1, amount);
@@ -129,7 +147,7 @@ namespace Underlab.Mining
         /// <summary>Gọi khi được nhặt. Trả về false nếu đã bị nhặt rồi.</summary>
         public bool Collect() => Collect(Amount);
 
-        public bool Collect(int amount)
+        public bool Collect(int amount, Transform receiver = null)
         {
             if (collected || amount <= 0) return false;
             if (amount < Amount)
@@ -138,8 +156,25 @@ namespace Underlab.Mining
                 return true;
             }
             collected = true;
-            Destroy(gameObject);
+            if (receiver) StartCoroutine(FinishPickup(receiver));
+            else Destroy(gameObject);
             return true;
+        }
+
+        private System.Collections.IEnumerator FinishPickup(Transform receiver)
+        {
+            // Đã cộng vào túi. Cho hình bay nốt đến người kể cả khi quặng rơi ngay sát chân.
+            col.attachedRigidbody.simulated = false;
+            Vector3 start = icon.position;
+            Vector3 scale = icon.localScale;
+            const float duration = .12f;
+            for (float t = 0f; receiver && t < 1f; t += Time.deltaTime / duration)
+            {
+                icon.position = Vector3.Lerp(start, receiver.position + Vector3.up * .4f, t);
+                icon.localScale = scale * (1f - t);
+                yield return null;
+            }
+            Destroy(gameObject);
         }
     }
 }

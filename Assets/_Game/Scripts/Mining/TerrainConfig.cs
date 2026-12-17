@@ -22,6 +22,8 @@ namespace Underlab.Mining
             [Tooltip("Xác suất 1 ô bắt đầu 1 mạch quặng")] [Range(0f, 0.2f)] public float veinChance = 0.02f;
             [Min(1)] public int veinSizeMin = 2;
             [Min(1)] public int veinSizeMax = 5;
+            [Tooltip("Quặng đơn rải rác, cộng thêm ngoài mạch: tỷ lệ trên tổng số ô của tầng 1 / 2 / 3 (0.02 = 2%, 0 = không rải). Không phụ thuộc minDepth / maxDepth.")]
+            public Vector3 scatterByLayer;
             [Tooltip("HP cộng thêm so với đất xung quanh")] public int extraHp = 1;
             [Tooltip("Số quặng rơi ra khi phá 1 ô")] [Min(1)] public int dropAmount = 1;
         }
@@ -76,8 +78,14 @@ namespace Underlab.Mining
         public TileBase bedrockTile;
         [Tooltip("Đá không đào được theo lưới 3×3: trên, giữa, dưới; mỗi hàng từ trái sang phải.")]
         public TileBase[] unbreakableRockTiles = new TileBase[9];
+        [Tooltip("Đá không phá được bổ sung theo thứ tự 10–47 trong bảng 47 mẫu. Thiếu hình sẽ dùng bộ 3×3.")]
+        public TileBase[] unbreakableExtraTiles = new TileBase[38];
+        [Tooltip("Viền nối sang đất đào được theo bảng 27 mẫu, lần lượt phía Nam, Bắc, Đông, Tây.")]
+        public TileBase[] unbreakableTransitionTiles = new TileBase[27];
         [Tooltip("Đá cứng theo tầng 1-2-3. Trống = dùng tile đất cùng tầng")]
         public TileBase[] hardRockTiles = new TileBase[3];
+        [Tooltip("Tile đá cứng khối bổ sung (xen kẽ tự động trong vùng đá cứng để dễ nhận biết vùng khó đào).")]
+        public TileBase[] hardRockExtraTiles = Array.Empty<TileBase>();
         [Tooltip("Túi khí theo tầng 1-2-3 (tầng 1 không dùng). Trống = giấu hẳn, nhìn như đất thường")]
         public TileBase[] gasTiles = new TileBase[3];
         [Header("Viền hang")]
@@ -99,5 +107,23 @@ namespace Underlab.Mining
         [Header("Hang trống ngẫu nhiên")]
         [Range(0f, 0.05f)] public float caveChance = 0.004f;
         [Min(1)] public int caveSizeMax = 6;
+
+        [Serializable]
+        public class CaveDecal
+        {
+            public string artId;
+            public bool small;
+            [Min(.01f)] public float scale = 1f;
+            [Min(0f)] public float weight = 1f;
+        }
+
+        [Header("Trang trí nền hang")]
+        public bool enableDecals = true;
+        [Range(0f, 1f)] public float smallDecalDensity = .05f;
+        [Range(0f, 1f)] public float largeDecalDensity = .04f;
+        [Min(0f), Tooltip("Khoảng cách tối thiểu giữa mép hai hình, tính theo ô.")]
+        public float decalSpacing = .5f;
+        [Range(0f, 1f)] public float decalOpacity = 1f;
+        public List<CaveDecal> caveDecals = new List<CaveDecal>();
     }
 }

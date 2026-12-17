@@ -34,15 +34,15 @@ MonoBehaviour:
       stat: "\xD72,2"
       placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 30
+      - resource: 6
+        amount: 20
       stat: "\xD73"
-      placeholderPrice: 1
+      placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 50
+      - resource: 6
+        amount: 24
       stat: "\xD74"
-      placeholderPrice: 1
+      placeholderPrice: 0
   - id: move
     displayName: "Di chuy\u1EC3n"
     description: "\u0110i v\xE0 bay nhanh h\u01A1n, v\u1EC1 base s\u1EDBm h\u01A1n."
@@ -63,15 +63,15 @@ MonoBehaviour:
       stat: "\xD71,3"
       placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 22
+      - resource: 6
+        amount: 16
       stat: "\xD71,45"
-      placeholderPrice: 1
+      placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 36
+      - resource: 6
+        amount: 20
       stat: "\xD71,6"
-      placeholderPrice: 1
+      placeholderPrice: 0
   - id: oxygen
     displayName: "B\xECnh oxy"
     description: "T\u0103ng dung t\xEDch b\xECnh, \u1EDF d\u01B0\u1EDBi l\xF2ng \u0111\u1EA5t
@@ -93,15 +93,15 @@ MonoBehaviour:
       stat: 190
       placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 28
+      - resource: 6
+        amount: 18
       stat: 250
-      placeholderPrice: 1
+      placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 45
+      - resource: 6
+        amount: 22
       stat: 320
-      placeholderPrice: 1
+      placeholderPrice: 0
   - id: carry
     displayName: "S\u1EE9c mang"
     description: "T\xFAi ch\u1EE9a \u0111\u01B0\u1EE3c nhi\u1EC1u kh\u1ED1i l\u01B0\u1EE3ng
@@ -123,15 +123,15 @@ MonoBehaviour:
       stat: 54
       placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 30
+      - resource: 6
+        amount: 20
       stat: 69
-      placeholderPrice: 1
+      placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 50
+      - resource: 6
+        amount: 24
       stat: 90
-      placeholderPrice: 1
+      placeholderPrice: 0
   - id: base_hp
     displayName: "T\u0103ng m\xE1u"
     description: "T\u0103ng m\xE1u t\u1ED1i \u0111a c\u1EE7a c\u0103n c\u1EE9, h\u1ED3i
@@ -153,15 +153,15 @@ MonoBehaviour:
       stat: 700
       placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 35
+      - resource: 6
+        amount: 24
       stat: 800
-      placeholderPrice: 1
+      placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 55
+      - resource: 6
+        amount: 28
       stat: 900
-      placeholderPrice: 1
+      placeholderPrice: 0
   - id: repair
     displayName: "S\u1EEDa c\u0103n c\u1EE9"
     description: "H\u1ED3i m\xE1u c\u0103n c\u1EE9. Mua \u0111\u01B0\u1EE3c nhi\u1EC1u
@@ -198,15 +198,15 @@ MonoBehaviour:
       stat: +50%
       placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 28
+      - resource: 6
+        amount: 20
       stat: +75%
-      placeholderPrice: 1
+      placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 45
+      - resource: 6
+        amount: 24
       stat: +100%
-      placeholderPrice: 1
+      placeholderPrice: 0
   - id: turret_firerate
     displayName: "T\u1ED1c \u0111\u1ED9 b\u1EAFn"
     description: "R\xFAt ng\u1EAFn nh\u1ECBp b\u1EAFn c\u1EE7a ph\xE1o, k\u1EC3 c\u1EA3
@@ -228,15 +228,15 @@ MonoBehaviour:
       stat: "0,24 gi\xE2y"
       placeholderPrice: 1
     - costs:
-      - resource: 0
-        amount: 28
+      - resource: 6
+        amount: 20
       stat: "0,21 gi\xE2y"
-      placeholderPrice: 1
+      placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 45
+      - resource: 6
+        amount: 24
       stat: "0,18 gi\xE2y"
-      placeholderPrice: 1
+      placeholderPrice: 0
   - id: turret_rotate
     displayName: "T\u1ED1c \u0111\u1ED9 xoay"
     description: "N\xF2ng ph\xE1o xoay nhanh h\u01A1n, d\u1EC5 theo k\u1ECBp qu\xE1i
@@ -258,15 +258,15 @@ MonoBehaviour:
       stat: "252\xB0/gi\xE2y"
       placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 22
+      - resource: 6
+        amount: 16
       stat: "288\xB0/gi\xE2y"
-      placeholderPrice: 1
+      placeholderPrice: 0
     - costs:
-      - resource: 0
-        amount: 35
+      - resource: 6
+        amount: 20
       stat: "324\xB0/gi\xE2y"
-      placeholderPrice: 1
+      placeholderPrice: 0
   - id: autofire
     displayName: "T\u1EF1 \u0111\u1ED9ng b\u1EAFn"
     description: "Ph\xE1o t\u1EF1 b\u1EAFn qu\xE1i g\u1EA7n nh\u1EA5t b\u1EB1ng lo\u1EA1i

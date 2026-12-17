@@ -16,7 +16,7 @@ namespace Underlab.Art
     /// </summary>
     public static class Fx
     {
-        public enum Kind { Spark, Chip, Dust, Glow, Ember, Drop }
+        public enum Kind { Spark, Chip, Dust, Glow, Ember, Drop, Flake, Sliver, RockDust }
 
         /// <summary>CameraFollow đăng ký để nhận yêu cầu rung.</summary>
         public static event Action<float, float> ShakeRequested;
@@ -82,7 +82,7 @@ namespace Underlab.Art
                 ep.startColor = Color.Lerp(a, b, UnityEngine.Random.value);
                 ep.startSize = UnityEngine.Random.Range(sizeRange.x, sizeRange.y) * size;
                 ep.startLifetime = UnityEngine.Random.Range(lifeRange.x, lifeRange.y) * life;
-                if (kind == Kind.Chip)
+                if (kind is Kind.Chip or Kind.Flake or Kind.RockDust)
                 {
                     ep.rotation = UnityEngine.Random.Range(0f, 360f);
                     ep.angularVelocity = UnityEngine.Random.Range(-720f, 720f);
@@ -127,6 +127,34 @@ namespace Underlab.Art
             Burst(Kind.Dust, pos, (int)(5 * size), new Color(0.3f, 0.25f, 0.4f, 0.5f), new Color(0.15f, 0.12f, 0.2f, 0.45f), 0.8f, 90f, 360f, size);
             Shake(boss ? 0.35f : 0.05f, boss ? 0.6f : 0.1f);
             HitStop(boss ? 0.12f : 0.035f);
+        }
+
+        // Bật mảnh ngược hướng khoan. Vệt sáng tắt trước, mảnh lớn tiếp tục rơi.
+        public static void CutRock(Vector3 contact, Vector3 dir, Color rock)
+        {
+            float back = Mathf.Atan2(-dir.y, -dir.x) * Mathf.Rad2Deg;
+            var edge = Color.Lerp(rock, Color.white, .46f);
+            Burst(Kind.Sliver, contact, 4, edge, Color.Lerp(edge, Color.white, .55f), 3.6f, back, 138f, radius: .02f);
+            Burst(Kind.Flake, contact, 4, rock, Color.Lerp(rock, edge, .72f), 2.45f, back, 155f, .93f, .85f);
+            RockDust(contact, back, .67f, rock);
+        }
+
+        public static void ShatterRock(Vector3 center, Color rock, Color? mineral)
+        {
+            Burst(Kind.Flake, center, 11, rock, Color.Lerp(rock, Color.white, .18f), 3.1f, 90f, 220f, 1.25f, 1f, .26f);
+            Burst(Kind.Flake, center, 8, rock, mineral ?? rock, 3.8f, 90f, 280f, .62f, .85f, .25f);
+            Burst(Kind.Sliver, center, 6, mineral ?? rock, Color.Lerp(mineral ?? rock, Color.white, .5f),
+                4f, radius: .18f);
+            RockDust(center, 0f, 1.1f, rock);
+            RockDust(center, 180f, 1.1f, rock);
+            Shake(.03f, .08f);
+        }
+
+        public static void RockDust(Vector3 origin, float angle, float scale, Color? tint = null)
+        {
+            Color rock = tint ?? new Color32(113, 72, 96, 255);
+            Burst(Kind.RockDust, origin, 2, rock * new Color(.65f, .65f, .65f, .55f), rock * new Color(1, 1, 1, .38f),
+                1.1f * scale, angle, 90f, scale, radius: .08f * scale);
         }
 
         public static void DrillSpark(Vector3 contact, Vector3 dir, Color dust)
@@ -288,6 +316,9 @@ namespace Underlab.Art
         // ------------------------------------------------------------ dựng ParticleSystem
         private static Vector2 SizeRange(Kind k) => k switch
         {
+            Kind.Flake => new Vector2(.09f, .19f),
+            Kind.Sliver => new Vector2(.055f, .095f),
+            Kind.RockDust => new Vector2(.18f, .38f),
             Kind.Spark => new Vector2(0.05f, 0.09f),
             Kind.Chip  => new Vector2(0.06f, 0.13f),
             Kind.Dust  => new Vector2(0.25f, 0.5f),
@@ -298,6 +329,9 @@ namespace Underlab.Art
 
         private static Vector2 LifeRange(Kind k) => k switch
         {
+            Kind.Flake => new Vector2(.28f, .48f),
+            Kind.Sliver => new Vector2(.08f, .16f),
+            Kind.RockDust => new Vector2(.18f, .34f),
             Kind.Spark => new Vector2(0.2f, 0.4f),
             Kind.Chip  => new Vector2(0.45f, 0.8f),
             Kind.Dust  => new Vector2(0.45f, 0.85f),
@@ -321,6 +355,7 @@ namespace Underlab.Art
             main.maxParticles = 1500;
             main.gravityModifier = kind switch
             {
+                Kind.Flake => 1.75f, Kind.Sliver => .45f,
                 Kind.Spark => 1.2f, Kind.Chip => 3f, Kind.Drop => 2.6f, Kind.Dust => -0.05f, Kind.Ember => -0.35f, _ => 0f,
             };
             var em = ps.emission; em.enabled = false;
@@ -338,6 +373,7 @@ namespace Underlab.Art
             var sol = ps.sizeOverLifetime; sol.enabled = true;
             sol.size = new ParticleSystem.MinMaxCurve(1f, kind switch
             {
+                Kind.RockDust => AnimationCurve.EaseInOut(0f, .6f, 1f, 1.45f),
                 Kind.Dust => new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(1f, 1.8f)),
                 Kind.Glow => new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(1f, 1.3f)),
                 _         => new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0.3f)),
@@ -354,9 +390,15 @@ namespace Underlab.Art
             }
 
             var r = go.GetComponent<ParticleSystemRenderer>();
-            r.sharedMaterial = new Material(Shader.Find("Sprites/Default")) { mainTexture = kind == Kind.Chip ? ChipTex() : DotTex() };
-            r.sortingOrder = kind == Kind.Dust ? 9 : 22;
-            if (kind == Kind.Spark)
+            var texture = kind switch
+            {
+                Kind.Chip => ChipTex(),
+                Kind.Flake or Kind.Sliver or Kind.RockDust => RockTexture(kind),
+                _ => DotTex()
+            };
+            r.sharedMaterial = new Material(Shader.Find("Sprites/Default")) { mainTexture = texture };
+            r.sortingOrder = kind is Kind.Dust or Kind.RockDust ? 9 : 22;
+            if (kind is Kind.Spark or Kind.Sliver)
             {
                 r.renderMode = ParticleSystemRenderMode.Stretch;
                 r.velocityScale = 0.035f; r.lengthScale = 1.2f;
@@ -364,6 +406,50 @@ namespace Underlab.Art
             ps.Play();
             systems[kind] = ps;
             return ps;
+        }
+
+        // Mặt cắt ba sắc độ, cạnh gãy rõ kể cả khi chỉ còn vài pixel trên màn hình.
+        private static readonly Dictionary<Kind, Texture2D> rockTextures = new();
+
+        private static Texture2D RockTexture(Kind kind)
+        {
+            if (rockTextures.TryGetValue(kind, out var cached) && cached) return cached;
+            const int n = 48;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false)
+                { name = kind.ToString(), filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float u = (x + .5f) / n, v = (y + .5f) / n;
+                float shade;
+                if (kind == Kind.Sliver)
+                {
+                    // Hình thoi dài theo vận tốc, đầu nhọn và chân rộng.
+                    shade = Mathf.Abs(v - .5f) < Mathf.Min(u * 1.5f, (1f - u) * .55f) ? 1f : 0f;
+                }
+                else if (kind == Kind.RockDust)
+                {
+                    bool puff = Circle(.31f, .44f, .27f) || Circle(.53f, .6f, .34f) ||
+                                Circle(.76f, .42f, .21f) || Circle(.57f, .3f, .22f);
+                    shade = puff ? 1f : 0f;
+                }
+                else
+                {
+                    // Sáu cạnh ngoài, một mặt hứng sáng, một mặt khuất.
+                    bool inside = v < .73f + .27f * u && v < 2.1f * u + .24f &&
+                                  v > .61f - 1.22f * u && v > .02f + .15f * u &&
+                                  v > 1.6f * u - 1.06f && u < .99f - .21f * v;
+                    shade = !inside ? 0f : v > .46f + .51f * u ? 1f :
+                            u > .5f + .31f * v ? .44f : .73f;
+                }
+                tex.SetPixel(x, y, shade == 0 ? Color.clear : new Color(shade, shade, shade, 1f));
+
+                bool Circle(float cx, float cy, float radius) =>
+                    (u - cx) * (u - cx) + (v - cy) * (v - cy) < radius * radius;
+            }
+            tex.Apply(false, true);
+            rockTextures[kind] = tex;
+            return tex;
         }
 
         private static Texture2D DotTex()
