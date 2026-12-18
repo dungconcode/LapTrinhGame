@@ -117,7 +117,7 @@ namespace Underlab.UI
             }
             loading = true;
             SaveManager.PendingLoad = data;
-            SaveManager.LoadScene(SaveManager.GameplayScene);
+            SaveManager.LoadScene(data.scene);
         }
 
         public void QuitGame()

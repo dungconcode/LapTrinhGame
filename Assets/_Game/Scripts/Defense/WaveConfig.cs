@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Underlab.Defense
 {
     // Thêm loại mới ở CUỐI (giá trị số đã lưu trong asset không đổi)
-    public enum EnemyKind { Melee, Flying, Ranged, Boss, Armored, Lava, Swarm, Diver, Pod, Burrower, Hatchling }
+    public enum EnemyKind { Melee, Flying, Ranged, Boss, Armored, Lava, Swarm, Diver, Pod, Burrower, Hatchling, Boss2 }
 
     [CreateAssetMenu(menuName = "Underlab/Defense/Waves")]
     public class WaveConfig : ScriptableObject

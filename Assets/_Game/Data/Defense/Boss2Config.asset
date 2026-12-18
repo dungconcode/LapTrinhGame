@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39b02ed871d330147981f83cb24666ee, type: 3}
+  m_Name: Boss2Config
+  m_EditorClassIdentifier: 
+  waves: {fileID: 11400000, guid: 073abcd7a409a72409039de2c20497f2, type: 2}
+  referenceWave: 9
+  damageMultiplier: 1
+  heavyMultiplier: 5
+  flightThreshold: 0.5
+  chargeThreshold: 0.25
+  stunThreshold: 0.12
+  viewAspect: 1.7777778
+  combatCenterY: 7.5
+  roarFraction: 0.8
+  stationFraction: 0.6
+  entryMargin: 3
+  walkSpeed: 0.55
+  walkStride: 0.4
+  chargeSpeed: 5
+  chargeStride: 0.83
+  backSpeed: 0.8
+  backStride: 0.4
+  hornReach: 1.71
+  hornHeight: 1.05
+  chargeBackoffDistance: 5
+  scrapeLoops: {x: 1, y: 2}
+  summonStopFraction: 0.5
+  shieldSeconds: 10
+  stunSeconds: 5
+  shield:
+    total: 120
+    normal: 8
+    acid: 24
+    fire: 15
+    ice: 15
+  cracks: {x: 0.33333334, y: 0.6666667, z: 0.9}
+  shieldOffset: {x: -0.07, y: 0.06}
+  shieldRadii: {x: 2.8, y: 3.05}
+  airShieldOffset: {x: 0.44, y: 0.06}
+  airShieldRadius: 2.08
+  summonCount: 4
+  summonKinds: 000000000100000002000000
+  summonSpacing: 0.8
+  castHoldSeconds: 1
+  crystalHitDelay: 0.4
+  groundAttackInterval: 6
+  castShots: 2
+  hoverHeight: 5
+  flySpeed: 6
+  meteorSpeed: 6
+  meteorRadius: 1.7
+  minDistanceFromBoss: 6
+  warnSeconds: 0.5
+  meteorGap: 1
+  airSeconds: 40
+  maxMeteors: 4
+  meteor:
+    total: 30
+    normal: 3
+    acid: 6
+    fire: 6
+    ice: 10
+  roarShake: 0.3
+  roarShakeSeconds: 1.2
+  airShake: 0.025
+  shakeInterval: 0.12
+  shakeDuration: 0.16
+  footShake: 0.015
+  footSeconds: 0.055
+  impactShake: 0.2
+  impactSeconds: 0.32
+  debugHealth: {x: 0.51, y: 0.26, z: 0.13}

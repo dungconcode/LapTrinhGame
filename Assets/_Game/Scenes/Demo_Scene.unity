@@ -362,6 +362,7 @@ GameObject:
   - component: {fileID: 328810670}
   - component: {fileID: 328810672}
   - component: {fileID: 328810671}
+  - component: {fileID: 328810673}
   m_Layer: 0
   m_Name: 1
   m_TagString: Untagged
@@ -398,6 +399,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   artId: sky
   view: {fileID: 507076496}
+  shakeFollow: 0
   parallaxFactor: {x: 0.15, y: 0.15}
   zoomFactor: 0.15
 --- !u!212 &328810672
@@ -455,6 +457,26 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &328810673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 328810669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56b05e16f21b91e4db7690724878f95c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  config: {fileID: 11400000, guid: 76c5a6bdef716294e82cba10c6218f21, type: 2}
+  backLayers:
+  - {fileID: 1811336835}
+  - {fileID: 1170036405}
+  - {fileID: 1093121364}
+  fogLayers:
+  - {fileID: 486075012}
+  - {fileID: 1741395255}
 --- !u!1 &402857243
 GameObject:
   m_ObjectHideFlags: 0
@@ -507,6 +529,7 @@ MonoBehaviour:
   tint: {r: 0.75, g: 0.75, b: 0.8, a: 0.55}
   singleImage: 0
   cameraTransform: {fileID: 507076492}
+  shakeFollow: 0
 --- !u!212 &402857246
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -707,6 +730,7 @@ MonoBehaviour:
   tint: {r: 1, g: 1, b: 1, a: 1}
   singleImage: 1
   cameraTransform: {fileID: 507076492}
+  shakeFollow: 0
 --- !u!212 &486075012
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -1387,6 +1411,7 @@ MonoBehaviour:
   tint: {r: 1, g: 1, b: 1, a: 1}
   singleImage: 0
   cameraTransform: {fileID: 507076492}
+  shakeFollow: 0
 --- !u!212 &659492384
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -1817,6 +1842,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   artId: back 1
   view: {fileID: 507076496}
+  shakeFollow: 0
   parallaxFactor: {x: 0.85, y: 0.85}
   zoomFactor: 0.85
 --- !u!212 &1093121364
@@ -1921,6 +1947,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   artId: back 2
   view: {fileID: 507076496}
+  shakeFollow: 0
   parallaxFactor: {x: 0.6, y: 0.6}
   zoomFactor: 0.6
 --- !u!212 &1170036405
@@ -2030,6 +2057,7 @@ MonoBehaviour:
   tint: {r: 1, g: 1, b: 1, a: 1}
   singleImage: 1
   cameraTransform: {fileID: 507076492}
+  shakeFollow: 0
 --- !u!212 &1192210098
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -2241,6 +2269,7 @@ MonoBehaviour:
   tint: {r: 1, g: 1, b: 1, a: 1}
   singleImage: 0
   cameraTransform: {fileID: 507076492}
+  shakeFollow: 0
 --- !u!212 &1226129645
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -2315,6 +2344,10 @@ PrefabInstance:
     - target: {fileID: 1785098218714948572, guid: 1c1673815df483a4ebe613b0711b3a98, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
       value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 4637310926482618882, guid: 1c1673815df483a4ebe613b0711b3a98, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4838796650189988188, guid: 1c1673815df483a4ebe613b0711b3a98, type: 3}
       propertyPath: m_Pivot.x
@@ -3103,6 +3136,7 @@ MonoBehaviour:
   tint: {r: 1, g: 1, b: 1, a: 1}
   singleImage: 1
   cameraTransform: {fileID: 507076492}
+  shakeFollow: 0
 --- !u!212 &1741395255
 SpriteRenderer:
   m_ObjectHideFlags: 0
@@ -3248,6 +3282,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   artId: back 3
   view: {fileID: 507076496}
+  shakeFollow: 0
   parallaxFactor: {x: 0.35, y: 0.35}
   zoomFactor: 0.35
 --- !u!212 &1811336835
@@ -3649,6 +3684,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2059918736}
   - component: {fileID: 2059918735}
+  - component: {fileID: 2059918738}
   m_Layer: 0
   m_Name: '[Demo Wave]'
   m_TagString: Untagged
@@ -3689,6 +3725,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2059918738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059918734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 205e82a9d312b3e4daf51022a37304e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  game: {fileID: 2632339900493202601}
+  finalWave: {fileID: 11400000, guid: 76c5a6bdef716294e82cba10c6218f21, type: 2}
+  boss2Config: {fileID: 11400000, guid: 576b64682687e3649bc523175f4bd0a1, type: 2}
+  startCollapsed: 0
 --- !u!1 &2071071969
 GameObject:
   m_ObjectHideFlags: 0
@@ -3741,6 +3793,7 @@ MonoBehaviour:
   tint: {r: 0.55, g: 0.55, b: 0.65, a: 1}
   singleImage: 0
   cameraTransform: {fileID: 507076492}
+  shakeFollow: 0
 --- !u!212 &2071071972
 SpriteRenderer:
   m_ObjectHideFlags: 0

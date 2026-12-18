@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69a69e2769f1e824ab0134ac6690aa6d, type: 3}
+  m_Name: DefenseConfig_v1
+  m_EditorClassIdentifier: 
+  baseHealth: 500
+  repairAmount: 100
+  baseHealthBonus: 100
+  upgradeRepairFraction: 0.2
+  rotationSpeed: 180
+  fireSeconds: 0.3
+  projectileSpeed: 22
+  projectileLifetime: 3
+  damageUpgrade: 0.25
+  rotationUpgrade: 0.2
+  hitRadius: 0.65
+  fireRateUpgrade: 0.1
+  autoFireRange: 30
+  autoFireAimTolerance: 6
+  bossPatternSeconds: 6
+  bossChargeMultiplier: 3
+  bossSummonCount: 2
+  turretBoardingRadius: 0.85
+  turretBoardingOffset: {x: 1.25, y: -1.95}
+  combatCameraSize: 11.5
+  enemies:
+  - kind: 0
+    prefab: {fileID: 0}
+    attackCycle: 
+    slamDamage: 0
+    hurtHealthStep: 0.2
+    health: 40
+    speed: 1.8
+    range: 2
+    attackSeconds: 1.5
+    damage: 8
+    attackImpactFrame: 5
+    visualScale: 1
+    ammoTaken:
+    - 1
+    - 1
+    - 1
+    - 1
+    immuneBurn: 0
+    enableBossSkills: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    art: 
+  - kind: 1
+    prefab: {fileID: 0}
+    attackCycle: 
+    slamDamage: 0
+    hurtHealthStep: 0.2
+    health: 25
+    speed: 2.8
+    range: 2
+    attackSeconds: 1.5
+    damage: 8
+    attackImpactFrame: 4
+    visualScale: 1
+    ammoTaken:
+    - 1
+    - 1
+    - 1
+    - 1
+    immuneBurn: 0
+    enableBossSkills: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    art: 
+  - kind: 2
+    prefab: {fileID: 0}
+    attackCycle: 
+    slamDamage: 0
+    hurtHealthStep: 0.2
+    health: 35
+    speed: 1.6
+    range: 8
+    attackSeconds: 1.5
+    damage: 8
+    attackImpactFrame: 2
+    visualScale: 1
+    ammoTaken:
+    - 1
+    - 1
+    - 1
+    - 1
+    immuneBurn: 0
+    enableBossSkills: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    art: 
+  - kind: 3
+    prefab: {fileID: 8225507878877448989, guid: afc7ab8632bbe0948aec6b18e960659f, type: 3}
+    attackCycle: 000000000000000001000000
+    slamDamage: 22
+    hurtHealthStep: 0.2
+    health: 4700
+    speed: 0.55
+    range: 4
+    attackSeconds: 3
+    damage: 10
+    attackImpactFrame: 5
+    visualScale: 1.6
+    ammoTaken:
+    - 1
+    - 1
+    - 1
+    - 1
+    immuneBurn: 0
+    enableBossSkills: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    art: 
+  - kind: 11
+    prefab: {fileID: 706449941491103000, guid: 3cab68a8e02a0fc4b9e5d025aa0cf0c0, type: 3}
+    attackCycle: 
+    slamDamage: 0
+    hurtHealthStep: 0.2
+    health: 6000
+    speed: 0.55
+    range: 4
+    attackSeconds: 3
+    damage: 10
+    attackImpactFrame: 5
+    visualScale: 1.5
+    ammoTaken:
+    - 1
+    - 1
+    - 1
+    - 1
+    immuneBurn: 0
+    enableBossSkills: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    art: 
+  ammo:
+  - artId: proj_normal
+    damage: 20
+    statusSeconds: 0
+    damagePerSecond: 0
+    speedMultiplier: 1
+    craftCost: 1
+    craftYield: 5
+  - artId: proj_acid
+    damage: 12
+    statusSeconds: 4
+    damagePerSecond: 8
+    speedMultiplier: 1
+    craftCost: 1
+    craftYield: 5
+  - artId: proj_fire
+    damage: 40
+    statusSeconds: 3
+    damagePerSecond: 5
+    speedMultiplier: 1
+    craftCost: 2
+    craftYield: 1
+  - artId: proj_ice
+    damage: 12
+    statusSeconds: 4
+    damagePerSecond: 0
+    speedMultiplier: 0.5
+    craftCost: 1
+    craftYield: 5

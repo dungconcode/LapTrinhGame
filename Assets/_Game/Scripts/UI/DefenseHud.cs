@@ -86,6 +86,7 @@ namespace Underlab.UI
             {
                 int index = i;
                 ammoScales[i] = ammoSlots[i].rectTransform.localScale;
+                slotColors[i] = ammoSlots[i].color;
                 countColors[i] = ammoCounts[i].color;
                 labelColors[i] = ammoLabels[i].color;
                 ammoButtons[i].onClick.AddListener(() => turret.Select(index));
@@ -109,7 +110,7 @@ namespace Underlab.UI
             hudGroup.SetActive(started);
             overlayGroup.SetActive(started && ended);
             pauseMenu.Show(started && game.Paused && !ended);
-            shopGroup.SetActive(started && !game.Paused && !ended && shop.Open && shop.Available);
+            shopGroup.SetActive(!Boss2Events.InCinematic && started && !game.Paused && !ended && shop.Open && shop.Available);
 
             if (!started)
             {
@@ -124,6 +125,7 @@ namespace Underlab.UI
             RefreshAmmo();
             RefreshHint(ended);
             RefreshBoss();
+            RefreshFinalWaveFx();
             RefreshCrosshair(ended);
             if (overlayGroup.activeSelf) RefreshOverlay();
         }
@@ -139,7 +141,7 @@ namespace Underlab.UI
             hpText.text = $"{baseHealth.Current} / {baseHealth.Maximum}";
             damageText.text = turret.SelectedDamage.ToString("0.##");
             bool automatic = turret.AutoFire;
-            autoText.text = automatic ? "CÓ" : "CHƯA MỞ";
+            autoText.text = Boss2Events.InCinematic ? "TẠM DỪNG" : automatic ? "CÓ" : "CHƯA MỞ";
             autoText.color = automatic ? Cyan : autoLockedColor;
         }
 
@@ -179,12 +181,13 @@ namespace Underlab.UI
 
         private void RefreshPanelVisibility(bool ended)
         {
-            bool playing = !game.Paused && !ended && !shop.Open && !Underlab.Lab.LabStation.IsOpen;
+            bool playing = !Boss2Events.InCinematic && !game.Paused && !ended && !shop.Open && !Underlab.Lab.LabStation.IsOpen;
             bool mounted = turret.IsMounted;
             if (!playing || turret.IsMounted || !shop.AtBase) ammoRequested = false;
             else if (Keyboard.current?.rKey.wasPressedThisFrame == true) ammoRequested = !ammoRequested;
 
-            bool showAmmo = playing && (mounted || ammoRequested);
+            // Vừa nhận đạn thưởng wave cuối => trượt thanh đạn ra để thấy ô lóe sáng.
+            bool showAmmo = playing && (mounted || ammoRequested || Time.unscaledTime < ammoFlashUntil);
             ammoInput.interactable = ammoInput.blocksRaycasts = showAmmo;
             domeProgress = Slide(domeProgress, mounted, ref domeVelocity);
             ammoProgress = Slide(ammoProgress, showAmmo, ref ammoVelocity);
@@ -209,6 +212,7 @@ namespace Underlab.UI
 
         private void RefreshHint(bool ended)
         {
+            if (Boss2Events.InCinematic) { hintGroup.SetActive(false); return; }
             string text = null;
             if (!game.Paused && !ended && !Underlab.Lab.LabStation.IsOpen)
             {
@@ -229,18 +233,156 @@ namespace Underlab.UI
 
         private void RefreshBoss()
         {
+            // Thanh máu lớn dành cho Boss 2; mini boss (Kind Boss) dùng thanh nhỏ trên đầu.
+            // Không có finalWave (Main_Scene_v1): dòng Boss là Boss1 => dùng thanh lớn như cũ.
+            bool boss1 = !game.spawner.finalWave;
             Enemy boss = null;
             foreach (var e in game.spawner.pool.Enemies)
-                if (e.gameObject.activeSelf && e.Health > 0f && e.Kind == EnemyKind.Boss) { boss = e; break; }
+                if (e.gameObject.activeSelf && e.Health > 0f &&
+                    (e.Kind == EnemyKind.Boss2 || boss1 && e.Kind == EnemyKind.Boss)) { boss = e; break; }
             bossGroup.SetActive(boss != null);
             if (boss == null) return;
+            if (!bossMarkersBuilt) BuildBossMarkers();
             bossFill.fillAmount = boss.Maximum > 0 ? (float)boss.Health / boss.Maximum : 0f;
             bossText.text = $"BOSS  ·  {boss.Health:0} / {boss.Maximum:0}";
         }
 
+        // ========================= WAVE CUỐI =================================
+
+        private const float AmmoFlashSeconds = 1.4f, FloatSeconds = 1.6f;
+        private static readonly float[] BossMarks = { .5f, .25f };
+        private bool bossMarkersBuilt;
+        private float ammoFlashUntil, bossAlertStart, bossAlertUntil;
+        private GameObject bossAlert;
+        private RectTransform bossAlertPanel;
+        private readonly Color[] slotColors = new Color[4];
+        private readonly System.Collections.Generic.List<(TextMeshProUGUI text, RectTransform anchor, Vector2 offset, float born)> floaters =
+            new System.Collections.Generic.List<(TextMeshProUGUI, RectTransform, Vector2, float)>();
+
+        private void OnEnable()
+        {
+            FinalWaveEvents.MiniBossRewarded += OnMiniBossRewarded;
+            FinalWaveEvents.BossIncoming += OnBossIncoming;
+        }
+
+        private void OnDisable()
+        {
+            FinalWaveEvents.MiniBossRewarded -= OnMiniBossRewarded;
+            FinalWaveEvents.BossIncoming -= OnBossIncoming;
+        }
+
+        // Vạch mốc 50% và 25% trên thanh máu lớn (con của bossFill nên vẽ đè lên ruột).
+        private void BuildBossMarkers()
+        {
+            bossMarkersBuilt = true;
+            foreach (float mark in BossMarks)
+            {
+                var img = Img(bossFill.rectTransform, $"Mark {mark:P0}", null, Vector2.zero, Vector2.zero, Vector2.zero);
+                var rt = img.rectTransform;
+                rt.anchorMin = new Vector2(mark, 0f);
+                rt.anchorMax = new Vector2(mark, 1f);
+                rt.pivot = new Vector2(.5f, .5f);
+                rt.anchoredPosition = Vector2.zero;
+                rt.sizeDelta = new Vector2(3f, 4f);
+                img.color = new Color(TextPrimary.r, TextPrimary.g, TextPrimary.b, .85f);
+            }
+        }
+
+        private void OnMiniBossRewarded(int healed, int ammo)
+        {
+            if (ammo > 0)
+            {
+                ammoFlashUntil = Time.unscaledTime + AmmoFlashSeconds;
+                for (int i = 1; i < ammoSlots.Length; i++)
+                    Float(ammoSlots[i].rectTransform, $"+{ammo}", AmberLight, new Vector2(0f, 46f));
+            }
+            if (healed > 0) Float(hpFill.rectTransform, $"+{healed}", Cyan, new Vector2(0f, 28f));
+        }
+
+        private void OnBossIncoming(float seconds)
+        {
+            if (!bossAlert) BuildBossAlert();
+            bossAlertStart = Time.unscaledTime;
+            bossAlertUntil = bossAlertStart + Mathf.Max(.5f, seconds);
+            bossAlert.SetActive(true);
+        }
+
+        private void BuildBossAlert()
+        {
+            bossAlert = Group("Boss Alert");
+            var panel = Img(bossAlert.transform, "Panel", "ui_panel_alert_metal", new Vector2(.5f, .5f), new Vector2(0f, 150f),
+                new Vector2(420f, 120f), new Vector2(.5f, .5f));
+            panel.type = Image.Type.Sliced;
+            bossAlertPanel = panel.rectTransform;
+            Txt(panel.transform, "Title", "BOSS", 64, CrimsonText, TextAlignmentOptions.Center, new Vector2(.5f, .5f),
+                new Vector2(0f, 12f), new Vector2(400f, 76f), new Vector2(.5f, .5f));
+            Txt(panel.transform, "Subtitle", "Mối nguy lớn đang tiến tới căn cứ!", 18, AmberLight, TextAlignmentOptions.Center,
+                new Vector2(.5f, .5f), new Vector2(0f, -36f), new Vector2(400f, 28f), new Vector2(.5f, .5f));
+            bossAlert.SetActive(false);
+        }
+
+        private void Float(RectTransform anchor, string text, Color color, Vector2 offset)
+        {
+            var t = Txt(root, "Reward", text, 24, color, TextAlignmentOptions.Center, new Vector2(.5f, .5f), Vector2.zero,
+                new Vector2(120f, 32f), new Vector2(.5f, .5f));
+            floaters.Add((t, anchor, offset, Time.unscaledTime));
+            PlaceFloater(t, anchor, offset, 0f);
+        }
+
+        // Bám theo tâm ô (thanh đạn có thể đang trượt ra), bay lên và mờ dần.
+        private void PlaceFloater(TextMeshProUGUI text, RectTransform anchor, Vector2 offset, float p)
+        {
+            Vector2 local = root.InverseTransformPoint(anchor.TransformPoint(anchor.rect.center));
+            text.rectTransform.anchoredPosition = local - root.rect.center + offset + Vector2.up * (40f * p);
+            var c = text.color;
+            c.a = 1f - p * p;
+            text.color = c;
+        }
+
+        private void RefreshFinalWaveFx()
+        {
+            float now = Time.unscaledTime;
+            // Ô đạn Axit/Lửa/Băng lóe sáng theo nhịp khi vừa nhận thưởng.
+            if (now < ammoFlashUntil)
+            {
+                float k = (ammoFlashUntil - now) / AmmoFlashSeconds;
+                float pulse = .5f + .5f * Mathf.Sin(now * 18f);
+                for (int i = 1; i < ammoSlots.Length; i++)
+                {
+                    ammoSlots[i].color = Color.Lerp(slotColors[i], AmberLight * 1.4f, k * pulse);
+                    ammoSlots[i].rectTransform.localScale *= 1f + .12f * k * pulse;
+                }
+            }
+            else for (int i = 1; i < ammoSlots.Length; i++) ammoSlots[i].color = slotColors[i];
+
+            for (int i = floaters.Count - 1; i >= 0; i--)
+            {
+                var (text, anchor, offset, born) = floaters[i];
+                float p = (now - born) / FloatSeconds;
+                if (!text || !anchor || p >= 1f)
+                {
+                    if (text) Destroy(text.gameObject);
+                    floaters.RemoveAt(i);
+                    continue;
+                }
+                PlaceFloater(text, anchor, offset, p);
+            }
+
+            if (bossAlert && bossAlert.activeSelf)
+            {
+                if (now >= bossAlertUntil) bossAlert.SetActive(false);
+                else
+                {
+                    float age = now - bossAlertStart;
+                    float pop = age < .2f ? Mathf.Lerp(1.4f, 1f, age / .2f) : 1f + .04f * Mathf.Sin(age * 10f);
+                    bossAlertPanel.localScale = Vector3.one * pop;
+                }
+            }
+        }
+
         private void RefreshCrosshair(bool ended)
         {
-            bool show = turret.IsMounted && !shop.Open && !game.Paused && !ended && Mouse.current != null;
+            bool show = !Boss2Events.InCinematic && turret.IsMounted && !shop.Open && !game.Paused && !ended && Mouse.current != null;
             crosshair.gameObject.SetActive(show);
             if (!show) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, Mouse.current.position.ReadValue(), null, out var local);

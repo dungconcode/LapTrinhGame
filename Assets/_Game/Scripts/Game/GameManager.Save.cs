@@ -23,7 +23,7 @@ namespace Underlab.Game
         private GameSaveData defenseCheckpoint;
         private bool persistentRun, loadingScene;
 
-        internal bool IsGameplayScene => gameObject.scene.path == SaveManager.GameplayScene;
+        internal bool IsGameplayScene => SaveManager.IsGameplayScene(gameObject.scene.path);
         public string SaveError { get; private set; }
 
         private void InitializeSaveFlow()

@@ -75,7 +75,7 @@ namespace Underlab.UI
         [SerializeField] private RectTransform design;
         [SerializeField] private Image detailIcon;
         [SerializeField] private TMP_Text title, categoryBadge, description, stats, status;
-        [SerializeField] private Button buy, close, footerBuy;
+        [SerializeField] private Button close, footerBuy;
         private Cell selected;
 
         private Vector3 designScale;
@@ -95,7 +95,6 @@ namespace Underlab.UI
             bank = inventory;
             health = dome;
             designScale = design.localScale;
-            buy.onClick.AddListener(Purchase);
             footerBuy.onClick.AddListener(Purchase);
             close.onClick.AddListener(() => shop.Open = false);
 
@@ -211,7 +210,7 @@ namespace Underlab.UI
                 }
             }
 
-            if (selected == null) { buy.interactable = false; return; }
+            if (selected == null) return;
             var node = selected.Node;
             var target = node.LevelData(selected.Tier);
             int level = shop.Level(node.id);
@@ -234,7 +233,6 @@ namespace Underlab.UI
                 !node.repeatable && selected.Tier > level ? "Cần mua cấp trước" : shop.BlockReason(node);
             status.text = (reason ?? "Sẵn sàng nâng cấp") + (target.placeholderPrice ? "  (* Giá tạm)" : "");
             status.color = reason == null ? Cyan : reason == "Đã mua" ? AmberLight : CrimsonText;
-            buy.interactable = reason == null;
 
             for (int i = 0; i < Resources.Length; i++)
             {

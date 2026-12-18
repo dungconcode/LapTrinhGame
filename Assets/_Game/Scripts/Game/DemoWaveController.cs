@@ -28,7 +28,7 @@ namespace Underlab.Game
 
         // Thứ tự khớp WaveSpawner.Spawn: melee, flying, ranged, bosses
         private static readonly EnemyKind[] Kinds = { EnemyKind.Melee, EnemyKind.Flying, EnemyKind.Ranged, EnemyKind.Boss };
-        private static readonly string[] KindNames = { "Cận chiến", "Bay", "Bắn xa", "Boss" };
+        private static readonly string[] KindNames = { "Cận chiến", "Bay", "Bắn xa", "Mini boss" };
         private static readonly int[] KindMax = { 40, 40, 40, 5 };
         private const int DemoWaveCount = 999;           // wave vô tận (hết mảng => Victory)
         private const float IdleSeconds = 3599f;         // pha đào gần như không tự hết giờ
@@ -194,7 +194,7 @@ namespace Underlab.Game
             var textMuted = new Color32(174, 184, 207, 255);
 
             DefenseHud.Txt(p, "Title", "DEMO WAVE", 18, cyan, TextAlignmentOptions.Left, top, new Vector2(18, -12), new Vector2(132, 24));
-            bossButton = Small(p, "SpawnBoss", "GỌI BOSS 1", top, new Vector2(152, -9), new Vector2(132, 28),
+            bossButton = Small(p, "SpawnBoss", "GỌI MINI BOSS", top, new Vector2(152, -9), new Vector2(132, 28),
                 () => StartDemoWave(bossOnly: true));
             DefenseHud.Txt(p, "Ammo", "Đạn (phím 1–4) + tài nguyên: <color=#F7CA72>VÔ HẠN</color>", 13, textPrimary, TextAlignmentOptions.Left, top, new Vector2(18, -38), new Vector2(270, 20));
 

@@ -16,6 +16,9 @@ namespace Underlab.Game
         public const string MenuScene = "Assets/_Game/Scenes/Main_Menu.unity";
         public const string IntroScene = "Assets/_Game/Scenes/IntroScene.unity";
         public const string GameplayScene = "Assets/_Game/Scenes/Main_Scene.unity";
+        // Bản v1: cùng luồng chơi với Main_Scene nhưng boss cuối là Boss1 (config _v1 riêng).
+        public const string GameplaySceneV1 = "Assets/_Game/Scenes/Main_Scene_v1.unity";
+        public static bool IsGameplayScene(string path) => path == GameplayScene || path == GameplaySceneV1;
         private const string PreviousGameplayScene = "Assets/_Game/Scenes/Game.unity";
 
         internal static void LoadScene(string path)
@@ -86,7 +89,7 @@ namespace Underlab.Game
 
         internal static bool IsValid(GameSaveData data)
         {
-            if (data == null || data.version != GameSaveData.CurrentVersion || data.scene != GameplayScene ||
+            if (data == null || data.version != GameSaveData.CurrentVersion || !IsGameplayScene(data.scene) ||
                 data.width <= 0 || data.depth <= 0 || data.terrain == null ||
                 (data.width + 2L) * (data.depth + 1L) != data.terrain.Length ||
                 data.wave < 0 || !NonNegative(data.remaining) ||

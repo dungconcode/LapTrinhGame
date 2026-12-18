@@ -21,6 +21,9 @@ namespace Underlab.Mining
         [Tooltip("Bật: hiện 1 ảnh duy nhất phóng to phủ kín vùng size (giữ tỉ lệ), không lặp")]
         [SerializeField] private bool singleImage;
         [SerializeField] private Transform cameraTransform;
+        [Tooltip("0 rung như địa hình, 1 bám theo toàn bộ độ rung của camera.")]
+        [SerializeField, Range(0, 1)] private float shakeFollow;
+        private Underlab.Player.CameraFollow cameraFollow;
 
         private SpriteRenderer sr;
 
@@ -28,6 +31,7 @@ namespace Underlab.Mining
         {
             sr = GetComponent<SpriteRenderer>();
             if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
+            if (cameraTransform) cameraFollow = cameraTransform.GetComponent<Underlab.Player.CameraFollow>();
             Apply();
         }
 
@@ -67,7 +71,8 @@ namespace Underlab.Mining
         private void UpdatePosition()
         {
             Vector2 cam = cameraTransform != null ? (Vector2)cameraTransform.position : Vector2.zero;
-            var p = anchor + Vector2.Scale(cam, follow);
+            Vector2 shake = cameraFollow ? cameraFollow.ShakeOffset : Vector3.zero;
+            var p = anchor + Vector2.Scale(cam - shake, follow) + shake * shakeFollow;
             transform.position = new Vector3(p.x, p.y, transform.position.z);
         }
     }

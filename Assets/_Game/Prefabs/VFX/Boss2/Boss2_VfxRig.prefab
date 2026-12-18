@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &715885513713801225
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4020934648926767172}
+  - component: {fileID: 1584050375317237194}
+  m_Layer: 0
+  m_Name: Boss2_VfxRig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4020934648926767172
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 715885513713801225}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1584050375317237194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 715885513713801225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b795e534bd4e5147a8c8ef067f70d81, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  vfxRoar: {fileID: 2231782505348848139, guid: 7c57a85a276e1d04f918f5de022ba283, type: 3}
+  vfxGoldAuraStart: {fileID: 9195873193162230276, guid: 04e26ad3f622a7f4da7f8f31ff0f6dd2, type: 3}
+  vfxGoldAuraLoop: {fileID: 659775471533570360, guid: 9562d9575b9c6524eaa5d2ae707c44ff, type: 3}
+  vfxGoldAuraEnd: {fileID: 5404876476755585726, guid: 7b1563a4686219a45b511f676b53bb75, type: 3}
+  shieldSpawn: {fileID: 203501723239396094, guid: dbb92987e8f9e6d49b5268729cb29269, type: 3}
+  shieldLoop: {fileID: 1235967855304599649, guid: 25f5ffb48dfcf334bac9066181682236, type: 3}
+  shieldCrack: {fileID: 5001453825501268431, guid: e753fb560cec96842b262b89c4fca22e, type: 3}
+  shieldHit: {fileID: 7692448559226818659, guid: 85f3c004ee21af742a04d5ea21f68547, type: 3}
+  shieldHitAcid: {fileID: 8626750237266435325, guid: d49cf479c0879494eadb6bbe7479d60a, type: 3}
+  shieldBreak: {fileID: 4929190624371249964, guid: 43f8cefd1cc952048a8067458f1c5915, type: 3}
+  shieldExpire: {fileID: 8431726269488139077, guid: e9d13c63dadfe8f4a95b7db3c3e2ebb7, type: 3}
+  shieldAirSpawn: {fileID: 7345625197349872205, guid: 33055a0491dc4164a9ab340bf1f51ad3, type: 3}
+  shieldAirLoop: {fileID: 6748358194396527797, guid: 2409a288fd19f1f408ec21e6573181b4, type: 3}
+  shieldAirHit: {fileID: 3324005527295040, guid: 5e8b1c48d1080cd439b81f80d6019dc3, type: 3}
+  shieldAirEnd: {fileID: 5221192701693422667, guid: 67dbecb40b6565e42b7fae8c7401f000, type: 3}
+  orbCharge: {fileID: 2624127232260624161, guid: ac1620b28892fad49b8a9ffa1156db42, type: 3}
+  orbMuzzle: {fileID: 8315026023961001009, guid: 5d45af90a50327147acf4c94214f4294, type: 3}
+  crystalsFrontAttack: {fileID: 3156866507962234106, guid: 645ebd7cef59b7b40b27c29bf3e99cf2, type: 3}
+  crystalAttackScale: {x: 0.88, y: 0.85, z: 0.85}
+  crystalReach: {x: 9.56, y: 9.65}
+  crystalContactHeight: 0.55
+  vfxWingGust: {fileID: 4167846356192625372, guid: 891023e9fb6037740b15f672c2108dff, type: 3}
+  vfxLandDust: {fileID: 550703600771278585, guid: e39ca14531be78f4ba860f2c5865fc27, type: 3}
+  chargeScrape: {fileID: 4128919140061620851, guid: 372972f08f1b7a84fb99c05760b29aad, type: 3}
+  chargeDust: {fileID: 6815033184525740224, guid: 6ac9061d7781ee04e903abefbd994c97, type: 3}
+  chargeImpact: {fileID: 1289927844277064949, guid: a2a0248a158badd4da214c72008d3cff, type: 3}
+  vfxBossDeath: {fileID: 4913032005072862984, guid: 0cfaac7e19a72704d8506f35f05d125a, type: 3}
+  auraStartDuration: 0.3
+  shieldSpawnDuration: 0.4
+  airShieldSpawnDuration: 0.4
+  chargeScrapeAutoStop: 0.55
+  enableShowcaseGui: 0
+  showcasePurpleBg: {fileID: 0}
+  showcaseRedBg: {fileID: 0}

@@ -111,6 +111,12 @@ namespace Underlab.Game
             if (k.f2Key.wasPressedThisFrame) BeginWave();
             if (k.f3Key.wasPressedThisFrame) baseHealth.Restore();
             if (k.f4Key.wasPressedThisFrame && Phase < GamePhase.Victory) { spawner.Stop(); Wave = config.waves.Length - 1; Mining(); BeginWave(); }
+            // F5: ở wave cuối bỏ qua mini boss (vẫn nhận thưởng) và sinh Boss 2 ngay.
+            if (k.f5Key.wasPressedThisFrame && Wave == config.waves.Length - 1 && Phase < GamePhase.Victory)
+            {
+                if (Phase == GamePhase.Mining) BeginWave();
+                if (Phase == GamePhase.Defense) spawner.DebugSkipToBoss2(Wave);
+            }
 #endif
         }
         private void OnHealth(int hp, int max)

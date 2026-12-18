@@ -187,21 +187,37 @@ namespace Underlab.Defense
             {
                 // Kiểm tra cả đoạn đường để đạn nhanh không xuyên qua quái.
                 Enemy nearest = null;
+                Boss2Meteor meteor = null;
                 float along = float.MaxValue;
                 foreach (var e in pool.Enemies)
                 {
                     if (!e.gameObject.activeSelf || e.Health <= 0f) continue;
+                    var rock = e.Boss2 ? e.Boss2.Meteor : null;
+                    if (rock && rock.Trace(from, to, out float hit) && hit < along)
+                    {
+                        meteor = rock;
+                        nearest = null;
+                        along = hit;
+                    }
                     if (e.TraceShot(from, to, out float fraction) && fraction < along)
                     {
                         nearest = e;
+                        meteor = null;
                         along = fraction;
                     }
+                }
+                if (meteor)
+                {
+                    meteor.Hit(ammo, Vector3.Lerp(from, to, along));
+                    gameObject.SetActive(false);
+                    return;
                 }
                 if (nearest)
                 {
                     bool bigImpact = nearest.Health <= damage;
-                    SpawnHitVfx(Vector3.Lerp(from, to, along), bigImpact);
-                    nearest.Hit(damage, pool.config.ammo[ammo], ammo);
+                    var contact = Vector3.Lerp(from, to, along);
+                    if (!nearest.Boss2 || !nearest.Boss2.Shielded) SpawnHitVfx(contact, bigImpact);
+                    nearest.Hit(damage, pool.config.ammo[ammo], ammo, contact);
                     gameObject.SetActive(false);
                     return;
                 }

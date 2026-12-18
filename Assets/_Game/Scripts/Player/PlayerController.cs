@@ -1,5 +1,7 @@
 ﻿using Underlab.Core;
 using Underlab.Mining;
+using Underlab.Defense;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,7 +22,7 @@ namespace Underlab.Player
         public int Facing { get; private set; } = 1;
         public bool IsGrounded { get; private set; }
         public bool IsFlying { get; private set; }
-        public bool IsThrusting => IsFlying && Time.timeScale > 0f;
+        public bool IsThrusting => !cinematic && IsFlying && Time.timeScale > 0f;
         public bool ThrustActive => IsThrusting;
         public bool IsTakingOff => IsThrusting && Time.time < flyLockUntil;
         public bool WantsUpwardDrill => (IsFlying ? FlightInput().y : MoveInput.y) > 0.1f;
@@ -112,10 +114,14 @@ namespace Underlab.Player
             RefreshBase();
             moveAction?.Enable();
             jumpAction?.Enable();
+            Boss2Events.CinematicChanged += OnCinematicChanged;
+            OnCinematicChanged(Boss2Events.InCinematic);
         }
 
         private void OnDisable()
         {
+            Boss2Events.CinematicChanged -= OnCinematicChanged;
+            OnCinematicChanged(false);
             MoveInput = Vector2.zero;
             pendingTaps = 0;
             jumpedSinceLanding = false;
@@ -129,9 +135,55 @@ namespace Underlab.Player
             }
         }
 
+        private bool cinematic;
+        private RigidbodyConstraints2D savedConstraints;
+        private Vector2 savedVelocity;
+        private float savedAnimatorSpeed;
+        private readonly List<Behaviour> suspended = new();
+
+        private void Suspend(Behaviour component)
+        {
+            if (!component || !component.enabled) return;
+            suspended.Add(component);
+            component.enabled = false;
+        }
+
+        private void OnCinematicChanged(bool on)
+        {
+            if (cinematic == on) return;
+            cinematic = on;
+            MoveInput = Vector2.zero;
+            pendingTaps = 0;
+            lastTap = float.NegativeInfinity;
+            if (!on)
+            {
+                if (Body)
+                {
+                    Body.constraints = savedConstraints;
+                    Body.linearVelocity = savedVelocity;
+                }
+                if (animator) animator.speed = savedAnimatorSpeed;
+                foreach (var component in suspended)
+                    if (component) component.enabled = true;
+                suspended.Clear();
+                return;
+            }
+
+            savedConstraints = Body.constraints;
+            savedVelocity = Body.linearVelocity;
+            Body.linearVelocity = Vector2.zero;
+            Body.constraints = RigidbodyConstraints2D.FreezeAll;
+            savedAnimatorSpeed = animator.speed;
+            animator.speed = 0;
+            // Không hao oxy hoặc tiếp tục đào khi camera rời người chơi.
+            Suspend(GetComponent<PlayerVitals>());
+            Suspend(GetComponent<Drill>());
+            Suspend(GetComponent<OreDropper>());
+        }
+
         private void Update()
         {
-            if (Time.timeScale == 0f)
+            if (cinematic || Time.timeScale == 0f)
             {
                 MoveInput = Vector2.zero;
                 pendingTaps = 0;
@@ -152,6 +204,7 @@ namespace Underlab.Player
 
         private void FixedUpdate()
         {
+            if (cinematic) return;
             RefreshBase();
             Vector2 velocity = Body.linearVelocity;
             IsGrounded = velocity.y <= 0.05f && CheckGround();

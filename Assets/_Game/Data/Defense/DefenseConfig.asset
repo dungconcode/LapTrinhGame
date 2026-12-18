@@ -15,6 +15,7 @@ MonoBehaviour:
   baseHealth: 500
   repairAmount: 100
   baseHealthBonus: 100
+  upgradeRepairFraction: 0.2
   rotationSpeed: 180
   fireSeconds: 0.3
   projectileSpeed: 22
@@ -22,6 +23,9 @@ MonoBehaviour:
   damageUpgrade: 0.25
   rotationUpgrade: 0.2
   hitRadius: 0.65
+  fireRateUpgrade: 0.1
+  autoFireRange: 30
+  autoFireAimTolerance: 6
   bossPatternSeconds: 6
   bossChargeMultiplier: 3
   bossSummonCount: 2
@@ -30,41 +34,110 @@ MonoBehaviour:
   combatCameraSize: 11.5
   enemies:
   - kind: 0
+    prefab: {fileID: 0}
+    attackCycle: 
+    slamDamage: 0
+    hurtHealthStep: 0.2
     health: 40
     speed: 1.8
     range: 2
     attackSeconds: 1.5
     damage: 8
     attackImpactFrame: 5
+    visualScale: 1
+    ammoTaken:
+    - 1
+    - 1
+    - 1
+    - 1
+    immuneBurn: 0
+    enableBossSkills: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    art: 
   - kind: 1
+    prefab: {fileID: 0}
+    attackCycle: 
+    slamDamage: 0
+    hurtHealthStep: 0.2
     health: 25
     speed: 2.8
     range: 2
     attackSeconds: 1.5
     damage: 8
     attackImpactFrame: 4
+    visualScale: 1
+    ammoTaken:
+    - 1
+    - 1
+    - 1
+    - 1
+    immuneBurn: 0
+    enableBossSkills: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    art: 
   - kind: 2
+    prefab: {fileID: 0}
+    attackCycle: 
+    slamDamage: 0
+    hurtHealthStep: 0.2
     health: 35
     speed: 1.6
     range: 8
     attackSeconds: 1.5
     damage: 8
     attackImpactFrame: 2
+    visualScale: 1
+    ammoTaken:
+    - 1
+    - 1
+    - 1
+    - 1
+    immuneBurn: 0
+    enableBossSkills: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    art: 
   - kind: 3
-    prefab: {fileID: 8225507878877448989, guid: afc7ab8632bbe0948aec6b18e960659f, type: 3}
+    prefab: {fileID: 5698678722318664377, guid: 641134a7944135e4db7153d20d4de05f, type: 3}
     attackCycle: 000000000000000001000000
     slamDamage: 22
     hurtHealthStep: 0.2
-    art:
-    visualScale: 1.6
-    tint: {r: 1, g: 1, b: 1, a: 1}
-    enableBossSkills: 0
-    health: 4700
+    health: 550
     speed: 0.55
     range: 4
     attackSeconds: 3
     damage: 10
     attackImpactFrame: 5
+    visualScale: 1.2
+    ammoTaken:
+    - 1
+    - 1
+    - 1
+    - 1
+    immuneBurn: 0
+    enableBossSkills: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    art: 
+  - kind: 11
+    prefab: {fileID: 706449941491103000, guid: 3cab68a8e02a0fc4b9e5d025aa0cf0c0, type: 3}
+    attackCycle: 
+    slamDamage: 0
+    hurtHealthStep: 0.2
+    health: 6000
+    speed: 0.55
+    range: 4
+    attackSeconds: 3
+    damage: 10
+    attackImpactFrame: 5
+    visualScale: 1.5
+    ammoTaken:
+    - 1
+    - 1
+    - 1
+    - 1
+    immuneBurn: 0
+    enableBossSkills: 0
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    art: 
   ammo:
   - artId: proj_normal
     damage: 20

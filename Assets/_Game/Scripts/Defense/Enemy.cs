@@ -11,10 +11,12 @@ namespace Underlab.Defense
         public EnemyKind Kind { get; private set; }
         public float Health { get; private set; }
         public float Maximum { get; private set; }
+        public Boss2Controller Boss2 { get; private set; }
+        public bool Targetable => Health > 0 && (!Boss2 || Boss2.Targetable);
         private static readonly Dictionary<Sprite, Bounds> frameBounds = new();
         private static readonly List<Vector2> outline = new();
         private SpriteRenderer bodyRenderer;
-        internal Vector3 HitCenter => transform.TransformPoint(LocalHitBounds().center);
+        internal Vector3 HitCenter => Boss2 ? Boss2.Center : transform.TransformPoint(LocalHitBounds().center);
         private float VisualScale => stats.visualScale;
 
         private Bounds LocalHitBounds()
@@ -47,6 +49,11 @@ namespace Underlab.Defense
 
         internal bool TraceShot(Vector3 from, Vector3 to, out float fraction)
         {
+            if (Boss2)
+            {
+                if (Boss2.Shielded) return Boss2.TraceShield(from, to, out fraction);
+                if (!Boss2.Targetable) { fraction = 0; return false; }
+            }
             var bounds = LocalHitBounds();
             Vector3 origin = transform.InverseTransformPoint(from);
             Vector3 delta = transform.InverseTransformPoint(to) - origin;
@@ -111,6 +118,17 @@ namespace Underlab.Defense
             transform.localScale = Vector3.one * VisualScale;
             bodyRenderer = GetComponent<SpriteRenderer>();
             bodyRenderer.color = stats.tint;
+            Boss2 = kind == EnemyKind.Boss2 ? GetComponent<Boss2Controller>() : null;
+            if (kind == EnemyKind.Boss2)
+            {
+                if (Boss2) Boss2.Begin(this, owner);
+                else
+                {
+                    Debug.LogError("DefenseConfig cần gắn prefab có Boss2Controller cho Boss2.", this);
+                    gameObject.SetActive(false);
+                }
+                return;
+            }
             if (bossAnimator)
             {
                 statusArt.gameObject.SetActive(false);
@@ -192,10 +210,15 @@ namespace Underlab.Defense
 
         private void OnDisable() => pendingAttack = AttackAction.None;
 
-        public void Hit(float damage, DefenseConfig.AmmoStats ammo = null, int ammoIndex = 0)
+#if UNITY_EDITOR
+        internal void DebugBossHealth(float ratio) => Health = Boss2.LimitHealth(Maximum * ratio);
+#endif
+
+        public void Hit(float damage, DefenseConfig.AmmoStats ammo = null, int ammoIndex = 0, Vector3? hitPoint = null)
         {
             if (Health <= 0f) return;
-            Health = Mathf.Max(0f, Health - damage);
+            if (Boss2 && Boss2.Absorb(ammoIndex, hitPoint ?? Boss2.Center)) return;
+            Health = Boss2 ? Boss2.LimitHealth(Health - damage) : Mathf.Max(0f, Health - damage);
             if (bossAnimator && Health > 0f && Health <= nextHurt)
             {
                 hurtQueued = true;
@@ -206,18 +229,18 @@ namespace Underlab.Defense
             {
                 if (ammoIndex == 1) { poisonUntil = Time.time + ammo.statusSeconds; poisonDps = ammo.damagePerSecond; }
                 if (ammoIndex == 2) { burnUntil = Time.time + ammo.statusSeconds; burnDps = ammo.damagePerSecond; }
-                if (ammoIndex == 3) { iceUntil = Time.time + ammo.statusSeconds; slow = ammo.speedMultiplier; }
+                if (ammoIndex == 3 && !Boss2) { iceUntil = Time.time + ammo.statusSeconds; slow = ammo.speedMultiplier; }
                 // Trúng đạn (không phải sát thương độc/cháy theo thời gian) => anim bị thương / chớp đỏ
                 flashUntil = Time.time + 0.1f;
                 Fx.Flash(bodyRenderer);
-                if (Kind != EnemyKind.Boss && Health > 0)
+                if (!Boss2 && Kind != EnemyKind.Boss && Health > 0)
                 {
                     pendingAttack = AttackAction.None;
                     hurtUntil = Time.time + HurtSeconds;
                     art.Play(Prefix + "_hurt", loop: false, restart: true);
                 }
             }
-            if (Health <= 0) Die();
+            if (!Boss2 && Health <= 0) Die();
         }
         private void Die()
         {
@@ -261,7 +284,8 @@ namespace Underlab.Defense
             }
             if (!pool.target || pool.target.Current <= 0) return;
             float dot = (Time.time < poisonUntil ? poisonDps : 0) + (Time.time < burnUntil ? burnDps : 0);
-            if (dot > 0) { Hit(dot * Time.deltaTime); if (Health <= 0f) return; }
+            if (dot > 0 && (!Boss2 || Boss2.Vulnerable)) { Hit(dot * Time.deltaTime); if (Health <= 0f) return; }
+            if (Boss2) return;
             float statusSpeed = Time.time < iceUntil ? slow : 1;
             bodyRenderer.color = Time.time < flashUntil ? new Color(1f, .45f, .45f) :
                 Time.time < iceUntil ? Color.cyan : Time.time < burnUntil ? new Color(1, .5f, .2f) : Time.time < poisonUntil ? Color.green : stats.tint;

@@ -2,6 +2,7 @@ using UnityEngine;
 using DG.Tweening;
 using Underlab.Art;
 using Underlab.Core;
+using Underlab.Defense;
 using Underlab.Mining;
 
 namespace Underlab.Player
@@ -31,6 +32,7 @@ namespace Underlab.Player
         private float horizontalVelocity, verticalVelocity;
 
         public Transform Target { get => target; set => target = value; }
+        public Vector3 ShakeOffset { get; private set; }
 
         private Vector3 basePos;
         private float shakeAmp, shakeTime, shakeDuration;
@@ -56,6 +58,7 @@ namespace Underlab.Player
             GameEvents.BaseHpChanged -= OnBaseHpChanged;
             GameEvents.PhaseChanged -= OnPhaseChanged;
             Fx.ShakeRequested -= Shake;
+            ShakeOffset = Vector3.zero;
             lastBaseHp = -1;
             transition?.Kill();
             anchoring = false;
@@ -82,6 +85,13 @@ namespace Underlab.Player
 
         private void LateUpdate()
         {
+            // Giữ nguyên vị trí theo dõi dưới hầm để trả camera ngay sau tiếng gầm.
+            if (Boss2Events.InCinematic)
+            {
+                ShakeOffset = SampleShake();
+                transform.position = new Vector3(baseAnchor.x, combatCameraY, basePos.z) + ShakeOffset;
+                return;
+            }
             if (target == null) return;
             var desired = (Vector3)((Vector2)target.position + offset);
             if (!player || player.transform != target) player = target.GetComponent<PlayerController>();
@@ -110,13 +120,6 @@ namespace Underlab.Player
             basePos.y = cameraY;
             basePos.z = transform.position.z;
 
-            var shake = Vector3.zero;
-            if (shakeTime > 0f)
-            {
-                shakeTime -= Time.deltaTime;
-                float k = shakeAmp * Mathf.Clamp01(shakeTime / shakeDuration);
-                shake = (Vector3)(Random.insideUnitCircle * k);
-            }
             bool inside = !combatView && (inBase || mounted);
             if (anchoring != inside)
             {
@@ -126,7 +129,16 @@ namespace Underlab.Player
                 transition = DOTween.To(() => baseWeight, value => baseWeight = value, goal,
                     transitionSeconds * Mathf.Abs(goal - baseWeight)).SetEase(transitionEase).SetUpdate(true);
             }
-            transform.position = Vector3.Lerp(basePos, baseAnchor, baseWeight) + shake;
+            ShakeOffset = SampleShake();
+            transform.position = Vector3.Lerp(basePos, baseAnchor, baseWeight) + ShakeOffset;
+        }
+
+        private Vector3 SampleShake()
+        {
+            if (Time.timeScale == 0f) return ShakeOffset;
+            if (shakeTime <= 0f) return Vector3.zero;
+            shakeTime -= Time.deltaTime;
+            return Random.insideUnitCircle * (shakeAmp * Mathf.Clamp01(shakeTime / shakeDuration));
         }
 
         private Vector3 Clamp(Vector3 p, bool surfaceView)

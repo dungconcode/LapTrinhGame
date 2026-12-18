@@ -88,7 +88,7 @@ namespace Underlab.Mining
 
         private void Awake()
         {
-            if (gameObject.scene.path == Underlab.Game.SaveManager.GameplayScene)
+            if (Underlab.Game.SaveManager.IsGameplayScene(gameObject.scene.path))
             {
                 var saved = Underlab.Game.SaveManager.PendingLoad;
                 if (saved != null && CanLoad(saved)) { LoadMapFromSave(saved); return; }

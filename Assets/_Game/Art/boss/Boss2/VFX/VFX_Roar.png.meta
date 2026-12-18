@@ -1,0 +1,1116 @@
+fileFormatVersion: 2
+guid: e1e2652eb2f1d934d9fcaf1b8988d067
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6678990350271339198
+    second: VFX_Roar_0
+  - first:
+      213: 586200794191567937
+    second: VFX_Roar_1
+  - first:
+      213: -3261918394982049755
+    second: VFX_Roar_2
+  - first:
+      213: 521362184679901707
+    second: VFX_Roar_3
+  - first:
+      213: 9045538514748410218
+    second: VFX_Roar_4
+  - first:
+      213: 8688005748309102589
+    second: VFX_Roar_5
+  - first:
+      213: -4249749985473909981
+    second: VFX_Roar_6
+  - first:
+      213: -4445143408721645674
+    second: VFX_Roar_7
+  - first:
+      213: -2784146392077429778
+    second: VFX_Roar_8
+  - first:
+      213: 4969246284371345770
+    second: VFX_Roar_9
+  - first:
+      213: -7130264523619040678
+    second: VFX_Roar_10
+  - first:
+      213: 1144540155203701168
+    second: VFX_Roar_11
+  - first:
+      213: -8785400150833767935
+    second: VFX_Roar_12
+  - first:
+      213: -6880461784687345519
+    second: VFX_Roar_13
+  - first:
+      213: 7482332975796705274
+    second: VFX_Roar_14
+  - first:
+      213: -55458414271510269
+    second: VFX_Roar_15
+  - first:
+      213: 8294163778567556335
+    second: VFX_Roar_16
+  - first:
+      213: 3780697728583939865
+    second: VFX_Roar_17
+  - first:
+      213: -6161462782283142688
+    second: VFX_Roar_18
+  - first:
+      213: 2089956322789628614
+    second: VFX_Roar_19
+  - first:
+      213: 5361743580753110810
+    second: VFX_Roar_20
+  - first:
+      213: 7737704946448798537
+    second: VFX_Roar_21
+  - first:
+      213: 500912334066553645
+    second: VFX_Roar_22
+  - first:
+      213: -2765515237582245821
+    second: VFX_Roar_23
+  - first:
+      213: 1948168017181727084
+    second: VFX_Roar_24
+  - first:
+      213: 5406854790995426502
+    second: VFX_Roar_25
+  - first:
+      213: 2829707308579150083
+    second: VFX_Roar_26
+  - first:
+      213: 7904064271690920831
+    second: VFX_Roar_27
+  - first:
+      213: 1896001294093865247
+    second: VFX_Roar_28
+  - first:
+      213: 1230040497017259714
+    second: VFX_Roar_29
+  - first:
+      213: 5123137012349137076
+    second: VFX_Roar_30
+  - first:
+      213: -4897040491498164113
+    second: VFX_Roar_31
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VFX_Roar_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 144
+        width: 1024
+        height: 432
+      alignment: 9
+      pivot: {x: 0.7861328, y: 0.5023148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 964d4d9689d2d6c10800000000000000
+      internalID: 2048343538157278313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_01
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 144
+        width: 1024
+        height: 432
+      alignment: 9
+      pivot: {x: 0.7861328, y: 0.5023148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline:
+      - - {x: 82, y: 84}
+        - {x: 61, y: 64}
+        - {x: 45, y: 44}
+        - {x: 35, y: 24}
+        - {x: 28, y: 4}
+        - {x: 35, y: -16}
+        - {x: 45, y: -36}
+        - {x: 61, y: -56}
+        - {x: 82, y: -76}
+        - {x: 110, y: -95}
+        - {x: 93, y: -76}
+        - {x: 79, y: -56}
+        - {x: 67, y: -36}
+        - {x: 58, y: -16}
+        - {x: 51, y: 4}
+        - {x: 58, y: 24}
+        - {x: 67, y: 44}
+        - {x: 79, y: 64}
+        - {x: 93, y: 84}
+        - {x: 110, y: 103}
+      - - {x: 199, y: 24}
+        - {x: 187, y: 4}
+        - {x: 199, y: -16}
+        - {x: 216, y: -29}
+        - {x: 215, y: -16}
+        - {x: 207, y: 4}
+        - {x: 215, y: 24}
+        - {x: 216, y: 37}
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c76c852b75e3e8050800000000000000
+      internalID: 5804645516102387324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_02
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 144
+        width: 1024
+        height: 432
+      alignment: 9
+      pivot: {x: 0.7861328, y: 0.5023148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline:
+      - - {x: 7, y: 164}
+        - {x: -23, y: 144}
+        - {x: -48, y: 124}
+        - {x: -69, y: 104}
+        - {x: -84, y: 84}
+        - {x: -97, y: 64}
+        - {x: -108, y: 44}
+        - {x: -115, y: 24}
+        - {x: -123, y: 4}
+        - {x: -115, y: -16}
+        - {x: -108, y: -36}
+        - {x: -97, y: -56}
+        - {x: -84, y: -76}
+        - {x: -69, y: -96}
+        - {x: -48, y: -116}
+        - {x: -23, y: -136}
+        - {x: 7, y: -156}
+        - {x: 27, y: -169}
+        - {x: 11, y: -156}
+        - {x: -13, y: -136}
+        - {x: -34, y: -116}
+        - {x: -52, y: -96}
+        - {x: -65, y: -76}
+        - {x: -77, y: -56}
+        - {x: -87, y: -36}
+        - {x: -94, y: -16}
+        - {x: -102, y: 4}
+        - {x: -94, y: 24}
+        - {x: -87, y: 44}
+        - {x: -77, y: 64}
+        - {x: -65, y: 84}
+        - {x: -52, y: 104}
+        - {x: -34, y: 124}
+        - {x: -13, y: 144}
+        - {x: 11, y: 164}
+        - {x: 27, y: 177}
+      - - {x: 119, y: 104}
+        - {x: 87, y: 84}
+        - {x: 66, y: 64}
+        - {x: 50, y: 44}
+        - {x: 40, y: 24}
+        - {x: 33, y: 4}
+        - {x: 40, y: -16}
+        - {x: 50, y: -36}
+        - {x: 66, y: -56}
+        - {x: 87, y: -76}
+        - {x: 119, y: -96}
+        - {x: 119, y: -96}
+        - {x: 96, y: -76}
+        - {x: 80, y: -56}
+        - {x: 67, y: -36}
+        - {x: 58, y: -16}
+        - {x: 51, y: 4}
+        - {x: 58, y: 24}
+        - {x: 67, y: 44}
+        - {x: 80, y: 64}
+        - {x: 96, y: 84}
+        - {x: 119, y: 104}
+      - - {x: 196, y: 24}
+        - {x: 185, y: 4}
+        - {x: 196, y: -16}
+        - {x: 211, y: -29}
+        - {x: 208, y: -16}
+        - {x: 201, y: 4}
+        - {x: 208, y: 24}
+        - {x: 211, y: 37}
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b232eb461f736c0f0800000000000000
+      internalID: -1097127949301308629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_03
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 144
+        width: 1024
+        height: 432
+      alignment: 9
+      pivot: {x: 0.7861328, y: 0.5023148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline:
+      - - {x: -94, y: 216}
+        - {x: -112, y: 204}
+        - {x: -140, y: 184}
+        - {x: -162, y: 164}
+        - {x: -183, y: 144}
+        - {x: -199, y: 124}
+        - {x: -214, y: 104}
+        - {x: -236, y: 64}
+        - {x: -244, y: 44}
+        - {x: -258, y: 4}
+        - {x: -244, y: -36}
+        - {x: -236, y: -56}
+        - {x: -214, y: -96}
+        - {x: -199, y: -116}
+        - {x: -183, y: -136}
+        - {x: -162, y: -156}
+        - {x: -140, y: -176}
+        - {x: -112, y: -196}
+        - {x: -81, y: -216}
+        - {x: -108, y: -196}
+        - {x: -131, y: -176}
+        - {x: -169, y: -136}
+        - {x: -197, y: -96}
+        - {x: -217, y: -56}
+        - {x: -225, y: -36}
+        - {x: -239, y: 4}
+        - {x: -225, y: 44}
+        - {x: -217, y: 64}
+        - {x: -197, y: 104}
+        - {x: -169, y: 144}
+        - {x: -131, y: 184}
+        - {x: -108, y: 204}
+        - {x: -92, y: 216}
+      - - {x: 26, y: 164}
+        - {x: -6, y: 144}
+        - {x: -31, y: 124}
+        - {x: -53, y: 104}
+        - {x: -68, y: 84}
+        - {x: -82, y: 64}
+        - {x: -93, y: 44}
+        - {x: -107, y: 4}
+        - {x: -93, y: -36}
+        - {x: -82, y: -56}
+        - {x: -68, y: -76}
+        - {x: -53, y: -96}
+        - {x: -31, y: -116}
+        - {x: -6, y: -136}
+        - {x: 26, y: -156}
+        - {x: 40, y: -165}
+        - {x: 28, y: -156}
+        - {x: 2, y: -136}
+        - {x: -20, y: -116}
+        - {x: -39, y: -96}
+        - {x: -53, y: -76}
+        - {x: -66, y: -56}
+        - {x: -76, y: -36}
+        - {x: -90, y: 4}
+        - {x: -76, y: 44}
+        - {x: -66, y: 64}
+        - {x: -53, y: 84}
+        - {x: -39, y: 104}
+        - {x: -20, y: 124}
+        - {x: 2, y: 144}
+        - {x: 28, y: 164}
+        - {x: 40, y: 173}
+      - - {x: 105, y: 84}
+        - {x: 82, y: 64}
+        - {x: 66, y: 44}
+        - {x: 55, y: 24}
+        - {x: 48, y: 4}
+        - {x: 55, y: -16}
+        - {x: 66, y: -36}
+        - {x: 82, y: -56}
+        - {x: 105, y: -76}
+        - {x: 123, y: -87}
+        - {x: 110, y: -76}
+        - {x: 92, y: -56}
+        - {x: 79, y: -36}
+        - {x: 69, y: -16}
+        - {x: 62, y: 4}
+        - {x: 69, y: 24}
+        - {x: 79, y: 44}
+        - {x: 92, y: 64}
+        - {x: 110, y: 84}
+        - {x: 123, y: 95}
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 598979ea52dd60df0800000000000000
+      internalID: -214240778340820843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_04
+      rect:
+        serializedVersion: 2
+        x: 4096
+        y: 144
+        width: 1024
+        height: 432
+      alignment: 9
+      pivot: {x: 0.7861328, y: 0.5023148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline:
+      - - {x: -245, y: 216}
+        - {x: -259, y: 204}
+        - {x: -280, y: 184}
+        - {x: -312, y: 144}
+        - {x: -326, y: 124}
+        - {x: -348, y: 84}
+        - {x: -357, y: 64}
+        - {x: -371, y: 24}
+        - {x: -377, y: 4}
+        - {x: -371, y: -16}
+        - {x: -357, y: -56}
+        - {x: -348, y: -76}
+        - {x: -326, y: -116}
+        - {x: -312, y: -136}
+        - {x: -280, y: -176}
+        - {x: -259, y: -196}
+        - {x: -236, y: -216}
+        - {x: -255, y: -196}
+        - {x: -272, y: -176}
+        - {x: -285, y: -156}
+        - {x: -299, y: -136}
+        - {x: -311, y: -116}
+        - {x: -331, y: -76}
+        - {x: -339, y: -56}
+        - {x: -353, y: -16}
+        - {x: -359, y: 4}
+        - {x: -353, y: 24}
+        - {x: -339, y: 64}
+        - {x: -331, y: 84}
+        - {x: -311, y: 124}
+        - {x: -299, y: 144}
+        - {x: -285, y: 164}
+        - {x: -272, y: 184}
+        - {x: -255, y: 204}
+        - {x: -244, y: 216}
+      - - {x: -58, y: 216}
+        - {x: -79, y: 204}
+        - {x: -110, y: 184}
+        - {x: -133, y: 164}
+        - {x: -154, y: 144}
+        - {x: -186, y: 104}
+        - {x: -208, y: 64}
+        - {x: -217, y: 44}
+        - {x: -231, y: 4}
+        - {x: -217, y: -36}
+        - {x: -208, y: -56}
+        - {x: -186, y: -96}
+        - {x: -154, y: -136}
+        - {x: -133, y: -156}
+        - {x: -110, y: -176}
+        - {x: -79, y: -196}
+        - {x: -44, y: -216}
+        - {x: -76, y: -196}
+        - {x: -103, y: -176}
+        - {x: -124, y: -156}
+        - {x: -143, y: -136}
+        - {x: -157, y: -116}
+        - {x: -172, y: -96}
+        - {x: -183, y: -76}
+        - {x: -193, y: -56}
+        - {x: -202, y: -36}
+        - {x: -216, y: 4}
+        - {x: -202, y: 44}
+        - {x: -193, y: 64}
+        - {x: -183, y: 84}
+        - {x: -172, y: 104}
+        - {x: -157, y: 124}
+        - {x: -143, y: 144}
+        - {x: -124, y: 164}
+        - {x: -103, y: 184}
+        - {x: -76, y: 204}
+        - {x: -57, y: 216}
+      - - {x: 36, y: 144}
+        - {x: 7, y: 124}
+        - {x: -15, y: 104}
+        - {x: -33, y: 84}
+        - {x: -47, y: 64}
+        - {x: -58, y: 44}
+        - {x: -66, y: 24}
+        - {x: -73, y: 4}
+        - {x: -66, y: -16}
+        - {x: -58, y: -36}
+        - {x: -47, y: -56}
+        - {x: -33, y: -76}
+        - {x: -15, y: -96}
+        - {x: 7, y: -116}
+        - {x: 36, y: -136}
+        - {x: 60, y: -150}
+        - {x: 39, y: -136}
+        - {x: 14, y: -116}
+        - {x: -5, y: -96}
+        - {x: -22, y: -76}
+        - {x: -35, y: -56}
+        - {x: -45, y: -36}
+        - {x: -53, y: -16}
+        - {x: -60, y: 4}
+        - {x: -53, y: 24}
+        - {x: -45, y: 44}
+        - {x: -35, y: 64}
+        - {x: -22, y: 84}
+        - {x: -5, y: 104}
+        - {x: 14, y: 124}
+        - {x: 39, y: 144}
+        - {x: 60, y: 158}
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32e987f8686357240800000000000000
+      internalID: 4788793730338954787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_05
+      rect:
+        serializedVersion: 2
+        x: 5120
+        y: 144
+        width: 1024
+        height: 432
+      alignment: 9
+      pivot: {x: 0.7861328, y: 0.5023148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline:
+      - - {x: -361, y: 216}
+        - {x: -372, y: 204}
+        - {x: -390, y: 184}
+        - {x: -407, y: 164}
+        - {x: -419, y: 144}
+        - {x: -430, y: 124}
+        - {x: -442, y: 104}
+        - {x: -452, y: 84}
+        - {x: -459, y: 64}
+        - {x: -471, y: 24}
+        - {x: -478, y: 4}
+        - {x: -471, y: -16}
+        - {x: -459, y: -56}
+        - {x: -452, y: -76}
+        - {x: -442, y: -96}
+        - {x: -430, y: -116}
+        - {x: -419, y: -136}
+        - {x: -407, y: -156}
+        - {x: -390, y: -176}
+        - {x: -372, y: -196}
+        - {x: -353, y: -216}
+        - {x: -369, y: -196}
+        - {x: -397, y: -156}
+        - {x: -437, y: -76}
+        - {x: -455, y: -16}
+        - {x: -462, y: 4}
+        - {x: -455, y: 24}
+        - {x: -437, y: 84}
+        - {x: -397, y: 164}
+        - {x: -369, y: 204}
+        - {x: -359, y: 216}
+      - - {x: -196, y: 216}
+        - {x: -211, y: 204}
+        - {x: -235, y: 184}
+        - {x: -252, y: 164}
+        - {x: -268, y: 144}
+        - {x: -283, y: 124}
+        - {x: -305, y: 84}
+        - {x: -315, y: 64}
+        - {x: -322, y: 44}
+        - {x: -328, y: 24}
+        - {x: -335, y: 4}
+        - {x: -328, y: -16}
+        - {x: -322, y: -36}
+        - {x: -315, y: -56}
+        - {x: -305, y: -76}
+        - {x: -283, y: -116}
+        - {x: -268, y: -136}
+        - {x: -252, y: -156}
+        - {x: -235, y: -176}
+        - {x: -211, y: -196}
+        - {x: -185, y: -216}
+        - {x: -208, y: -196}
+        - {x: -228, y: -176}
+        - {x: -258, y: -136}
+        - {x: -271, y: -116}
+        - {x: -301, y: -56}
+        - {x: -308, y: -36}
+        - {x: -314, y: -16}
+        - {x: -321, y: 4}
+        - {x: -314, y: 24}
+        - {x: -308, y: 44}
+        - {x: -301, y: 64}
+        - {x: -271, y: 124}
+        - {x: -258, y: 144}
+        - {x: -228, y: 184}
+        - {x: -208, y: 204}
+        - {x: -194, y: 216}
+      - - {x: -41, y: 184}
+        - {x: -69, y: 164}
+        - {x: -92, y: 144}
+        - {x: -111, y: 124}
+        - {x: -127, y: 104}
+        - {x: -141, y: 84}
+        - {x: -152, y: 64}
+        - {x: -162, y: 44}
+        - {x: -168, y: 24}
+        - {x: -175, y: 4}
+        - {x: -168, y: -16}
+        - {x: -162, y: -36}
+        - {x: -152, y: -56}
+        - {x: -141, y: -76}
+        - {x: -127, y: -96}
+        - {x: -111, y: -116}
+        - {x: -92, y: -136}
+        - {x: -69, y: -156}
+        - {x: -41, y: -176}
+        - {x: 8, y: -204}
+        - {x: -5, y: -196}
+        - {x: -36, y: -176}
+        - {x: -62, y: -156}
+        - {x: -83, y: -136}
+        - {x: -101, y: -116}
+        - {x: -116, y: -96}
+        - {x: -129, y: -76}
+        - {x: -140, y: -56}
+        - {x: -150, y: -36}
+        - {x: -156, y: -16}
+        - {x: -163, y: 4}
+        - {x: -156, y: 24}
+        - {x: -150, y: 44}
+        - {x: -140, y: 64}
+        - {x: -129, y: 84}
+        - {x: -116, y: 104}
+        - {x: -101, y: 124}
+        - {x: -83, y: 144}
+        - {x: -62, y: 164}
+        - {x: -36, y: 184}
+        - {x: -5, y: 204}
+        - {x: 8, y: 212}
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39ab993139d4be2f0800000000000000
+      internalID: -942574402919613805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_06
+      rect:
+        serializedVersion: 2
+        x: 6144
+        y: 144
+        width: 1024
+        height: 432
+      alignment: 9
+      pivot: {x: 0.7861328, y: 0.5023148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline:
+      - - {x: -448, y: 216}
+        - {x: -459, y: 204}
+        - {x: -477, y: 184}
+        - {x: -488, y: 164}
+        - {x: -500, y: 144}
+        - {x: -511, y: 124}
+        - {x: -512, y: 104}
+        - {x: -512, y: 84}
+        - {x: -508, y: 104}
+        - {x: -490, y: 144}
+        - {x: -479, y: 164}
+        - {x: -470, y: 184}
+        - {x: -456, y: 204}
+        - {x: -447, y: 216}
+      - - {x: -512, y: -96}
+        - {x: -511, y: -116}
+        - {x: -500, y: -136}
+        - {x: -488, y: -156}
+        - {x: -477, y: -176}
+        - {x: -441, y: -216}
+        - {x: -456, y: -196}
+        - {x: -470, y: -176}
+        - {x: -479, y: -156}
+        - {x: -490, y: -136}
+        - {x: -508, y: -96}
+        - {x: -512, y: -76}
+      - - {x: -293, y: 216}
+        - {x: -305, y: 204}
+        - {x: -324, y: 184}
+        - {x: -340, y: 164}
+        - {x: -355, y: 144}
+        - {x: -366, y: 124}
+        - {x: -378, y: 104}
+        - {x: -389, y: 84}
+        - {x: -396, y: 64}
+        - {x: -402, y: 44}
+        - {x: -409, y: 24}
+        - {x: -415, y: 4}
+        - {x: -409, y: -16}
+        - {x: -402, y: -36}
+        - {x: -396, y: -56}
+        - {x: -389, y: -76}
+        - {x: -378, y: -96}
+        - {x: -366, y: -116}
+        - {x: -355, y: -136}
+        - {x: -340, y: -156}
+        - {x: -324, y: -176}
+        - {x: -305, y: -196}
+        - {x: -284, y: -216}
+        - {x: -303, y: -196}
+        - {x: -318, y: -176}
+        - {x: -346, y: -136}
+        - {x: -356, y: -116}
+        - {x: -367, y: -96}
+        - {x: -377, y: -76}
+        - {x: -384, y: -56}
+        - {x: -390, y: -36}
+        - {x: -397, y: -16}
+        - {x: -403, y: 4}
+        - {x: -397, y: 24}
+        - {x: -390, y: 44}
+        - {x: -384, y: 64}
+        - {x: -377, y: 84}
+        - {x: -367, y: 104}
+        - {x: -356, y: 124}
+        - {x: -346, y: 144}
+        - {x: -318, y: 184}
+        - {x: -303, y: 204}
+        - {x: -291, y: 216}
+      - - {x: -98, y: 216}
+        - {x: -116, y: 204}
+        - {x: -141, y: 184}
+        - {x: -164, y: 164}
+        - {x: -182, y: 144}
+        - {x: -198, y: 124}
+        - {x: -212, y: 104}
+        - {x: -234, y: 64}
+        - {x: -241, y: 44}
+        - {x: -247, y: 24}
+        - {x: -254, y: 4}
+        - {x: -247, y: -16}
+        - {x: -241, y: -36}
+        - {x: -234, y: -56}
+        - {x: -212, y: -96}
+        - {x: -198, y: -116}
+        - {x: -182, y: -136}
+        - {x: -164, y: -156}
+        - {x: -141, y: -176}
+        - {x: -116, y: -196}
+        - {x: -86, y: -216}
+        - {x: -114, y: -196}
+        - {x: -136, y: -176}
+        - {x: -157, y: -156}
+        - {x: -174, y: -136}
+        - {x: -189, y: -116}
+        - {x: -202, y: -96}
+        - {x: -212, y: -76}
+        - {x: -223, y: -56}
+        - {x: -230, y: -36}
+        - {x: -236, y: -16}
+        - {x: -243, y: 4}
+        - {x: -236, y: 24}
+        - {x: -230, y: 44}
+        - {x: -223, y: 64}
+        - {x: -212, y: 84}
+        - {x: -202, y: 104}
+        - {x: -189, y: 124}
+        - {x: -174, y: 144}
+        - {x: -157, y: 164}
+        - {x: -136, y: 184}
+        - {x: -114, y: 204}
+        - {x: -97, y: 216}
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f5f98c7171630140800000000000000
+      internalID: 4684695177444062707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_07
+      rect:
+        serializedVersion: 2
+        x: 7168
+        y: 144
+        width: 1024
+        height: 432
+      alignment: 9
+      pivot: {x: 0.7861328, y: 0.5023148}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53c5aa7eb05b1cf00800000000000000
+      internalID: 1135387643810044981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_Dust_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 36
+        width: 1024
+        height: 108
+      alignment: 9
+      pivot: {x: 0.41503906, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12f2ecf558e4a734381741950a6416d7
+      internalID: 838565039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_Dust_01
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 36
+        width: 1024
+        height: 108
+      alignment: 9
+      pivot: {x: 0.41503906, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b3075be3d111c8f42abcc96938a76ac8
+      internalID: 389691643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_Dust_02
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 36
+        width: 1024
+        height: 108
+      alignment: 9
+      pivot: {x: 0.41503906, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 595ad981ec003634a8451d05e187af1e
+      internalID: 339256091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_Dust_03
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 36
+        width: 1024
+        height: 108
+      alignment: 9
+      pivot: {x: 0.41503906, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0562a82c1ba84b41bb93fe1ae642fb5
+      internalID: 784301456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_Dust_04
+      rect:
+        serializedVersion: 2
+        x: 4096
+        y: 36
+        width: 1024
+        height: 108
+      alignment: 9
+      pivot: {x: 0.41503906, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b3588f26435f27409f25081f9eb5a2b
+      internalID: -1440278156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_Dust_05
+      rect:
+        serializedVersion: 2
+        x: 5120
+        y: 36
+        width: 1024
+        height: 108
+      alignment: 9
+      pivot: {x: 0.41503906, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3072ed2aac315a0419f8478fc07b3664
+      internalID: -594527564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_Dust_06
+      rect:
+        serializedVersion: 2
+        x: 6144
+        y: 36
+        width: 1024
+        height: 108
+      alignment: 9
+      pivot: {x: 0.41503906, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5f4684b4dc6137469b9c998a5519c73
+      internalID: 1550311603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_Dust_07
+      rect:
+        serializedVersion: 2
+        x: 7168
+        y: 36
+        width: 1024
+        height: 108
+      alignment: 9
+      pivot: {x: 0.41503906, y: 0.22222222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec4cc2227d8882d48bf1c7504a6a7f89
+      internalID: 1934556469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Roar_Breath
+      rect:
+        serializedVersion: 2
+        x: 4736
+        y: 321
+        width: 166
+        height: 80
+      alignment: 9
+      pivot: {x: 0.9939759, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline:
+      - - {x: 81, y: -4}
+        - {x: -58, y: -32}
+        - {x: -70, y: -16}
+        - {x: -76, y: 0}
+        - {x: -70, y: 16}
+        - {x: -58, y: 32}
+        - {x: 81, y: 4}
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e624426859f837d4b9f974d6cd708ed7
+      internalID: 2097348304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 21bd01b2413514c47bb9e032d82c507c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VFX_Roar_00: 2048343538157278313
+      VFX_Roar_01: 5804645516102387324
+      VFX_Roar_02: -1097127949301308629
+      VFX_Roar_03: -214240778340820843
+      VFX_Roar_04: 4788793730338954787
+      VFX_Roar_05: -942574402919613805
+      VFX_Roar_06: 4684695177444062707
+      VFX_Roar_07: 1135387643810044981
+      VFX_Roar_Breath: 2097348304
+      VFX_Roar_Dust_00: 838565039
+      VFX_Roar_Dust_01: 389691643
+      VFX_Roar_Dust_02: 339256091
+      VFX_Roar_Dust_03: 784301456
+      VFX_Roar_Dust_04: -1440278156
+      VFX_Roar_Dust_05: -594527564
+      VFX_Roar_Dust_06: 1550311603
+      VFX_Roar_Dust_07: 1934556469
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

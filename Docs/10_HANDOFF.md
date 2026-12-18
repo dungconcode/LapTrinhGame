@@ -150,3 +150,45 @@ Chỉ số riêng từng loại đạn + cây nâng cấp đạn (C1/C2), pháo 
   - **Procedural (lò xo bậc 2)**: độ cứng/cản (`*Stiffness`, `*Damping`) và biên độ văng tay (`armVelYAngle`, `armAccelYAngle`, `forearmFollowMul`, `drillArmWeight`), nghiêng thân khi bay ngang (`airTiltPerVx`), trễ balo/đầu (`backpack*`, `head*`) và chân đung đưa trên không (`airLeg*`).
 - **Cập nhật anim/ảnh rig**: sửa `Tools/spine_author_anims.py` → chạy `python Tools/spine_bake.py` để sinh lại `ArtSource/spine_player/idle_34_animated_full.json` → chép đè sang `Assets/_Game/Art/char/rig_player/player_rig_34.json` (và ảnh bộ phận mới vào `rig_player/` nếu có) → chạy menu `Underlab/Art/Ensure Player SkeletonConfig Asset`.
 - **Miệng lửa jetpack & Juice**: `JetpackFlame` bám trực tiếp toạ độ thế giới của xương `bone3`; `PlayerJuice` đã bỏ `Ghost` fade cũ và áp squash/stretch + jitter khoan thẳng lên gốc hiển thị `_RigVisual` của skeleton.
+
+---
+
+## 6. Wave cuối: mini boss → Boss 2 (18/12/2026)
+
+- Wave 10 sinh quái thường, rồi **mini boss** (dòng `kind 3 Boss` trong `DefenseConfig`, prefab `Prefabs/Defense/MiniBoss.prefab` = Prefab Variant của `Boss1.prefab` + `MiniBossHpBar`). Mini boss luôn sinh với `hpScale = 1` ⇒ máu đúng 550.
+- Mini boss chết ⇒ hồi base `baseHealFraction` × máu tối đa, +`ammoReward` viên Axit/Lửa/Băng, rung camera, VFX `VFX_BaseHeal` / `VFX_AmmoRefill`. Sau `boss2Delay` giây sinh **Boss 2** (`EnemyKind.Boss2`, máu 6000, `hpScale = 1`) ngoài mép phải; HUD hiện cảnh báo **BOSS** trước `bossAlertLead` giây. `WaveSpawner.Spawning` giữ `true` tới khi Boss 2 đã sinh.
+- Số liệu: `Data/Defense/FinalWaveConfig.asset` (gắn vào `WaveSpawner.finalWave` trong `Main_Scene` và `SkyPhaseBlend` trên object nền `1`). `finalWave` trống ⇒ wave cuối chạy như wave thường.
+- Nền trời: `SkyPhaseBlend` nghe `Boss2Events.SkyBurning(true)` ⇒ crossfade 2 s sang art id `sky_0v2` (chưa có trong manifest ⇒ nhuộm `sky` bằng `skyFallbackTint`), nhuộm lớp `2/3/4` (back) và `Fog1/Fog2`. Trả về ban đầu khi `WaveStarted` hoặc về pha Mining.
+- HUD: thanh máu lớn (`bossGroup`) chỉ hiện cho `Boss2`, có vạch 50% và 25%.
+- Debug F5 (Editor): ở wave cuối bỏ qua mini boss, vẫn trao thưởng, sinh Boss 2 ngay. Lưu ý F5 cũng là phím debug nâng cấp khoan của `MiningUpgrades`.
+- **Test Boss 2 trong `Demo_Scene`**: panel **BOSS 2 TOOL** (`Scripts/Game/Boss2DemoTool.cs` trên `[Demo Wave]`): gọi Boss 2 hoặc mini boss → Boss 2, đặt máu 75% / 50% (bay) / 25% (lao húc) / 12% (choáng, tự chờ lúc boss lao) / 0, phá khiên, phát từng `Boss2Fx`, trời cháy / reset trời. Dùng `WaveSpawner.BeginBossTest`.
+
+### Boss1 tạm ẩn
+
+`Boss1.prefab` giữ nguyên, chỉ không còn được dòng Boss trỏ tới. Thông số cũ của dòng `kind 3 (Boss)` trong `Data/Defense/DefenseConfig.asset` để khôi phục:
+
+| Trường | Giá trị cũ |
+|---|---|
+| prefab | `Prefabs/Defense/Boss1.prefab` (guid `afc7ab8632bbe0948aec6b18e960659f`, fileID `8225507878877448989`) |
+| attackCycle | Cleave, Cleave, Slam |
+| slamDamage | 22 |
+| hurtHealthStep | 0.2 |
+| health | 4700 (nhân theo wave: ×1.10^9 × 0.72 ở wave 10) |
+| speed / range | 0.55 / 4 |
+| attackSeconds | 3 |
+| damage | 10 |
+| attackImpactFrame | 5 |
+| visualScale | 1.6 |
+| tint | trắng (1, 1, 1, 1) |
+| art | (trống) |
+| enableBossSkills | 0 |
+| ammoTaken / immuneBurn | chưa ghi trong asset ⇒ mặc định 1,1,1,1 / 0 |
+
+Khôi phục: đặt lại các giá trị trên cho dòng Boss và bỏ điều kiện `hpScale = 1` cho `EnemyKind.Boss` trong `WaveSpawner.Spawn` nếu muốn máu nhân theo wave như cũ.
+
+### Main_Scene_v1 — bản Boss1 (18/12/2026)
+
+- `Scenes/Main_Scene_v1.unity` = bản sao `Main_Scene`, được coi là scene gameplay (`SaveManager.IsGameplayScene`: save, tutorial, sinh map, Continue mở lại đúng scene đã lưu). Đã thêm vào Build Settings.
+- Dùng config riêng: `Data/Defense/WaveConfig_v1` (thời gian đào 3·3·3·2·2·2·2·1·1·1 phút), `Data/Defense/DefenseConfig_v1` (dòng Boss = `Boss1.prefab`, máu 4700, visualScale 1.6), `Data/Mining/TerrainConfig_v1` (sắt rải rác 3% mỗi tầng thay vì 2%).
+- `WaveSpawner.finalWave` để trống ⇒ wave 10 chạy như wave thường, Boss1 nhân máu theo wave và dùng thanh máu lớn trên HUD.
+- Main_Scene và các config gốc không đổi. Save dùng chung một file, nên chơi scene nào thì lượt lưu cuối thuộc scene đó.

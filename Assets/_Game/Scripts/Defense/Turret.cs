@@ -93,6 +93,7 @@ namespace Underlab.Defense
         {
             get
             {
+                if (Boss2Events.InCinematic) return false;
                 // Scene đã mở trước khi thêm field có thể chưa nhận reference mới.
                 if (!playerRoot)
                     foreach (var root in gameObject.scene.GetRootGameObjects())
@@ -150,10 +151,14 @@ namespace Underlab.Defense
             controls?.Enable();
             GameEvents.UpgradePurchased += Purchased;
             GameEvents.PhaseChanged += PhaseChanged;
+            Boss2Events.CinematicChanged += OnCinematicChanged;
+            if (Boss2Events.InCinematic) OnCinematicChanged(true);
         }
 
         private void OnDisable()
         {
+            Boss2Events.CinematicChanged -= OnCinematicChanged;
+            OnCinematicChanged(false);
             Dismount();
             autoBarrelUntil = float.NegativeInfinity;
             SetBarrel(0f);
@@ -218,6 +223,48 @@ namespace Underlab.Defense
             return true;
         }
 
+        private float? sizeBeforeEntrance;
+        private readonly List<Behaviour> suspendedInputs = new();
+
+        // Khi lên pháo, Player bị tắt nhưng các phím của trạm vẫn được đọc riêng.
+        private void SuspendStationInput(Behaviour input)
+        {
+            if (!input || !input.enabled) return;
+            suspendedInputs.Add(input);
+            input.enabled = false;
+        }
+
+        private void OnCinematicChanged(bool on)
+        {
+            if (on)
+            {
+                if (shop) shop.Open = false;
+                angularVelocity = 0f;
+                var systems = Underlab.Mining.MiningUpgrades.Instance;
+                if (systems)
+                {
+                    SuspendStationInput(systems);
+                    SuspendStationInput(systems.GetComponent<Underlab.Mining.LiftSystem>());
+                    SuspendStationInput(systems.GetComponent<Underlab.Mining.BlastMining>());
+                    SuspendStationInput(systems.GetComponent<Underlab.Lab.LabStation>());
+                }
+                if (!aimCamera) aimCamera = Camera.main;
+                if (!aimCamera || !pool) return;
+                sizeBeforeEntrance ??= aimCamera.orthographicSize;
+                aimCamera.orthographicSize = pool.config.combatCameraSize;
+            }
+            else
+            {
+                foreach (var input in suspendedInputs)
+                    if (input) input.enabled = true;
+                suspendedInputs.Clear();
+                if (aimCamera && sizeBeforeEntrance.HasValue) aimCamera.orthographicSize = sizeBeforeEntrance.Value;
+                sizeBeforeEntrance = null;
+                hasMouseSnapshot = false;
+                waitingForRelease = false;
+            }
+        }
+
         private bool NeedsCombatZoom()
         {
             if (!game || !game.Started || !pool || !pool.target) return false;
@@ -280,7 +327,7 @@ namespace Underlab.Defense
 
         /// <summary>Cấp Tốc độ bắn / Tự động bắn đọc thẳng từ cây nâng cấp (đã lưu trong save qua DefenseShop).</summary>
         internal int FireRateLevel => shop ? shop.Level(UpgradeTreeIds.TurretFireRate) : 0;
-        public bool AutoFire => shop && shop.Owns(UpgradeTreeIds.AutoFire);
+        public bool AutoFire => !Boss2Events.InCinematic && shop && shop.Owns(UpgradeTreeIds.AutoFire);
 
         public float FireInterval
         {
@@ -306,7 +353,10 @@ namespace Underlab.Defense
             if (id == UpgradeTreeIds.TurretRotate) rotationLevel++;
         }
 
-        public void Select(int index) => Selected = (AmmoType)Mathf.Clamp(index, 0, 3);
+        public void Select(int index)
+        {
+            if (!Boss2Events.InCinematic) Selected = (AmmoType)Mathf.Clamp(index, 0, 3);
+        }
 
         /// <summary>Chế đạn nhanh đã bỏ: mọi đạn đặc biệt giờ phải TỰ LÀM THÍ NGHIỆM (Underlab.Lab).</summary>
         public bool Craft(int index) => false;
@@ -337,6 +387,11 @@ namespace Underlab.Defense
         {
             UpdateBarrel();
             if (Time.timeScale == 0f) return;
+            if (Boss2Events.InCinematic)
+            {
+                cooldown = Mathf.Max(0f, cooldown - Time.deltaTime);
+                return;
+            }
             UpdateCameraZoom();
             UpdateRecoil();
             if (!game || !game.Started || game.Paused || game.Phase == GamePhase.Victory || game.Phase == GamePhase.GameOver) return;
@@ -538,12 +593,21 @@ namespace Underlab.Defense
         private void AutoFireTick()
         {
             Vector3 aim = default;
-            float best = pool.config.autoFireRange * pool.config.autoFireRange;
+            float rangeSquared = pool.config.autoFireRange * pool.config.autoFireRange;
+            float best = rangeSquared;
             bool found = false;
             Vector2 center = DomeCenterWorld;
             foreach (var e in pool.Enemies)
             {
-                if (!e.gameObject.activeSelf || e.Health <= 0) continue;
+                if (!e.gameObject.activeSelf) continue;
+                var meteor = e.Boss2 ? e.Boss2.Meteor : null;
+                if (meteor && meteor.Flying && ((Vector2)meteor.transform.position - center).sqrMagnitude <= rangeSquared)
+                {
+                    aim = meteor.transform.position;
+                    found = true;
+                    break;
+                }
+                if (!e.Targetable) continue;
                 Vector3 enemyCenter = e.HitCenter;
                 float distance = ((Vector2)enemyCenter - center).sqrMagnitude;
                 if (distance >= best) continue;

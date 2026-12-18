@@ -29,6 +29,7 @@ namespace Underlab.UI
         public MainMenuSettings(Button opener, UnityAction onClosed = null)
         {
             this.opener = opener;
+            opener.gameObject.AddComponent<SettingsButtonHover>();
             this.onClosed = onClosed;
             var canvas = opener.GetComponentInParent<Canvas>().rootCanvas;
             var dim = AddRect(canvas.transform, "Settings Overlay").gameObject.AddComponent<Image>();
@@ -126,9 +127,9 @@ namespace Underlab.UI
             button.spriteState = new SpriteState
             {
                 highlightedSprite = hover,
-                selectedSprite = hover,
                 pressedSprite = ArtDatabase.GetSprite("ui_button_pressed")
             };
+            button.gameObject.AddComponent<SettingsButtonHover>();
             Label(button.transform, "Label", caption, 0, 0, 200, 60, 22, TextPrimary);
             return button;
         }

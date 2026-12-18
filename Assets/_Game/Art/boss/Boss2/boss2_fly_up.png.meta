@@ -1,0 +1,792 @@
+fileFormatVersion: 2
+guid: 26322e56a6801d64d91c1212c907aada
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2587421935174655263
+    second: boss2_fly_up_0
+  - first:
+      213: -2227457360950725094
+    second: boss2_fly_up_1
+  - first:
+      213: 8007014191700514865
+    second: boss2_fly_up_2
+  - first:
+      213: -7315629291146341627
+    second: boss2_fly_up_3
+  - first:
+      213: -3629063477905375905
+    second: boss2_fly_up_4
+  - first:
+      213: -8635375864556532909
+    second: boss2_fly_up_5
+  - first:
+      213: 8110621210731721117
+    second: boss2_fly_up_6
+  - first:
+      213: -5890866754454388654
+    second: boss2_fly_up_7
+  - first:
+      213: 3781406498523780132
+    second: boss2_fly_up_8
+  - first:
+      213: -8797250429649397538
+    second: boss2_fly_up_9
+  - first:
+      213: -6579177995820984017
+    second: boss2_fly_up_10
+  - first:
+      213: 2970090804911740392
+    second: boss2_fly_up_11
+  - first:
+      213: 3370014669718051416
+    second: boss2_fly_up_12
+  - first:
+      213: -7874834836886063009
+    second: boss2_fly_up_13
+  - first:
+      213: -4059747514639569980
+    second: boss2_fly_up_14
+  - first:
+      213: -29212919884155868
+    second: boss2_fly_up_15
+  - first:
+      213: -4614242603333767229
+    second: boss2_fly_up_16
+  - first:
+      213: 879374598882132531
+    second: boss2_fly_up_17
+  - first:
+      213: 4485454946272842687
+    second: boss2_fly_up_18
+  - first:
+      213: -605379325104132504
+    second: boss2_fly_up_19
+  - first:
+      213: 2675868311434659727
+    second: boss2_fly_up_20
+  - first:
+      213: 4529557555745466162
+    second: boss2_fly_up_21
+  - first:
+      213: 6775420049785601103
+    second: boss2_fly_up_22
+  - first:
+      213: -4638354822682073521
+    second: boss2_fly_up_23
+  - first:
+      213: 6236272799284386069
+    second: boss2_fly_up_24
+  - first:
+      213: -7894120939112350505
+    second: boss2_fly_up_25
+  - first:
+      213: -3393069571256252712
+    second: boss2_fly_up_26
+  - first:
+      213: -248163362116158050
+    second: boss2_fly_up_27
+  - first:
+      213: 104432617291746025
+    second: boss2_fly_up_28
+  - first:
+      213: -4207487817730419831
+    second: boss2_fly_up_29
+  - first:
+      213: 8856684550970863389
+    second: boss2_fly_up_30
+  - first:
+      213: 4955384248914171356
+    second: boss2_fly_up_31
+  - first:
+      213: -1386377885742518892
+    second: boss2_fly_up_32
+  - first:
+      213: 3044468868992716475
+    second: boss2_fly_up_33
+  - first:
+      213: 2675660777411975290
+    second: boss2_fly_up_34
+  - first:
+      213: 811306748175827266
+    second: boss2_fly_up_35
+  - first:
+      213: 687120288773771998
+    second: boss2_fly_up_36
+  - first:
+      213: -477227605919085237
+    second: boss2_fly_up_37
+  - first:
+      213: 8543631386704785196
+    second: boss2_fly_up_38
+  - first:
+      213: -8601725201606454406
+    second: boss2_fly_up_39
+  - first:
+      213: 4702159065564754869
+    second: boss2_fly_up_40
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 16384
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: boss2_fly_up_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 672
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.5014881, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1d93229a8e58e320800000000000000
+      internalID: 2587421935174655263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_1
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 0
+        width: 659
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.5022762, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a16f330f45b7611e0800000000000000
+      internalID: -2227457360950725094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_2
+      rect:
+        serializedVersion: 2
+        x: 1331
+        y: 0
+        width: 653
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.4961715, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13812dffbf0ae1f60800000000000000
+      internalID: 8007014191700514865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_3
+      rect:
+        serializedVersion: 2
+        x: 1984
+        y: 0
+        width: 647
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.48995364, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50397c86be9a97a90800000000000000
+      internalID: -7315629291146341627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_4
+      rect:
+        serializedVersion: 2
+        x: 2631
+        y: 0
+        width: 638
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.4827586, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5d3b149ef9f2adc0800000000000000
+      internalID: -3629063477905375905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_5
+      rect:
+        serializedVersion: 2
+        x: 3269
+        y: 0
+        width: 617
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.46515396, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35b4023476bf82880800000000000000
+      internalID: -8635375864556532909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_6
+      rect:
+        serializedVersion: 2
+        x: 3886
+        y: 0
+        width: 691
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.40955138, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d91b96de407be8070800000000000000
+      internalID: 8110621210731721117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_7
+      rect:
+        serializedVersion: 2
+        x: 4577
+        y: 0
+        width: 719
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.3908206, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2508691e5ef6f3ea0800000000000000
+      internalID: -5890866754454388654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_8
+      rect:
+        serializedVersion: 2
+        x: 5296
+        y: 0
+        width: 734
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.3787466, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4241dd7fc214a7430800000000000000
+      internalID: 3781406498523780132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_9
+      rect:
+        serializedVersion: 2
+        x: 6030
+        y: 0
+        width: 727
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.38376892, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed858941853e9e580800000000000000
+      internalID: -8797250429649397538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_10
+      rect:
+        serializedVersion: 2
+        x: 6757
+        y: 0
+        width: 676
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.4127219, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f291605887012b4a0800000000000000
+      internalID: -6579177995820984017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_11
+      rect:
+        serializedVersion: 2
+        x: 7433
+        y: 0
+        width: 620
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.4483871, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e51b61d9d1e73920800000000000000
+      internalID: 2970090804911740392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_12
+      rect:
+        serializedVersion: 2
+        x: 8053
+        y: 0
+        width: 623
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.45104334, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85a566cac72b4ce20800000000000000
+      internalID: 3370014669718051416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_13
+      rect:
+        serializedVersion: 2
+        x: 8676
+        y: 0
+        width: 622
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.4533762, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f58f8824077f6b290800000000000000
+      internalID: -7874834836886063009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_14
+      rect:
+        serializedVersion: 2
+        x: 9298
+        y: 0
+        width: 627
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.45135567, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cb22281521e8a7c0800000000000000
+      internalID: -4059747514639569980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_15
+      rect:
+        serializedVersion: 2
+        x: 9925
+        y: 0
+        width: 629
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.45151034, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 424f37f0107389ff0800000000000000
+      internalID: -29212919884155868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_16
+      rect:
+        serializedVersion: 2
+        x: 10554
+        y: 0
+        width: 654
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.470948, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cf21d0bccae6ffb0800000000000000
+      internalID: -4614242603333767229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_17
+      rect:
+        serializedVersion: 2
+        x: 11208
+        y: 0
+        width: 679
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.47717232, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3320fded98a243c00800000000000000
+      internalID: 879374598882132531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_18
+      rect:
+        serializedVersion: 2
+        x: 11887
+        y: 0
+        width: 698
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.47994268, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb39c9832898f3e30800000000000000
+      internalID: 4485454946272842687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_19
+      rect:
+        serializedVersion: 2
+        x: 12585
+        y: 0
+        width: 702
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.4814815, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86e6dc416b24997f0800000000000000
+      internalID: -605379325104132504
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_20
+      rect:
+        serializedVersion: 2
+        x: 13287
+        y: 0
+        width: 695
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.48776978, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8789c84d08922520800000000000000
+      internalID: 2675868311434659727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_21
+      rect:
+        serializedVersion: 2
+        x: 13982
+        y: 0
+        width: 729
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.46227708, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23725eb29983cde30800000000000000
+      internalID: 4529557555745466162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_22
+      rect:
+        serializedVersion: 2
+        x: 14711
+        y: 0
+        width: 747
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.45113787, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4cb78733a0270e50800000000000000
+      internalID: 6775420049785601103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: boss2_fly_up_23
+      rect:
+        serializedVersion: 2
+        x: 15458
+        y: 0
+        width: 667
+        height: 1080
+      alignment: 9
+      pivot: {x: 0.50524735, y: 0.085185185}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f46a0d32dd041afb0800000000000000
+      internalID: -4638354822682073521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 0633ca45d0260ff4c88e432413709b36
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      boss2_fly_up_0: 2587421935174655263
+      boss2_fly_up_1: -2227457360950725094
+      boss2_fly_up_10: -6579177995820984017
+      boss2_fly_up_11: 2970090804911740392
+      boss2_fly_up_12: 3370014669718051416
+      boss2_fly_up_13: -7874834836886063009
+      boss2_fly_up_14: -4059747514639569980
+      boss2_fly_up_15: -29212919884155868
+      boss2_fly_up_16: -4614242603333767229
+      boss2_fly_up_17: 879374598882132531
+      boss2_fly_up_18: 4485454946272842687
+      boss2_fly_up_19: -605379325104132504
+      boss2_fly_up_2: 8007014191700514865
+      boss2_fly_up_20: 2675868311434659727
+      boss2_fly_up_21: 4529557555745466162
+      boss2_fly_up_22: 6775420049785601103
+      boss2_fly_up_23: -4638354822682073521
+      boss2_fly_up_3: -7315629291146341627
+      boss2_fly_up_4: -3629063477905375905
+      boss2_fly_up_5: -8635375864556532909
+      boss2_fly_up_6: 8110621210731721117
+      boss2_fly_up_7: -5890866754454388654
+      boss2_fly_up_8: 3781406498523780132
+      boss2_fly_up_9: -8797250429649397538
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
