@@ -6,6 +6,7 @@ using Underlab.Art;
 using Underlab.Player;
 using UnityEditor;
 using UnityEditor.Animations;
+using UnityEditor.U2D.Sprites;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -19,7 +20,8 @@ namespace Underlab.EditorTools.Mining
         private const float AstronautScale = .33f;
         private static readonly (string name, string sheet, int frames, int fps, bool loop, float centerX, float foot)[] Sheets =
         {
-            ("Idle", "idle", 6, 8, true, .52f, 0f),
+            ("Idle", "idle_v2", 12, 10, true, 101.8f / 193, 0f),
+            ("StartWalk", "StartRun 2fr", 2, 15, false, .5f, 0f),
             ("Walk", "run 12fr", 12, 15, true, .5f, 0f),
             ("Jump", "Jump 11fr", 11, 15, false, .52f, 0f),
             ("StartFly", "idletofly 4fr", 4, 20, false, .53f, 0f),
@@ -29,7 +31,6 @@ namespace Underlab.EditorTools.Mining
             ("FlyDown", "flydown 12fr", 12, 12, true, .58f, 0f),
             ("Dig", "Drill 8fr", 8, 14, true, .27f, 0f),
             ("DigFly", "DrillFly 8fr", 8, 14, true, .37f, 0f),
-            ("DigDown", "Drilldown 8fr", 8, 14, true, .53f, 0f),
             ("DrillUp", "DrillUp 8fr", 8, 14, true, .50f, .08f),
         };
 
@@ -38,6 +39,7 @@ namespace Underlab.EditorTools.Mining
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Dừng Play Mode trước khi tạo Animator.");
             string artFolder = Path.GetDirectoryName(Folder).Replace('\\', '/');
+            EnsureUniformSlice($"{artFolder}/StartRun 2fr.png", 2);
             var sheets = Sheets.ToDictionary(sheet => sheet.name, sheet =>
             {
                 var sprites = AssetDatabase.LoadAllAssetsAtPath($"{artFolder}/{sheet.sheet}.png").OfType<Sprite>()
@@ -48,9 +50,15 @@ namespace Underlab.EditorTools.Mining
             });
             if (!AssetDatabase.IsValidFolder(Folder)) AssetDatabase.CreateFolder(artFolder, "Animations");
             var clips = new Dictionary<string, AnimationClip>();
+            var digDown = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{Folder}/DigDown_v2.anim");
+            if (!digDown) throw new InvalidOperationException("Missing DigDown_v2.anim");
+            clips["DigDown"] = digDown;
             foreach (var sheet in Sheets)
-                clips[sheet.name] = CreateClip(sheet.name, sheets[sheet.name], sheet.fps, sheet.loop,
+            {
+                string clipName = sheet.name == "Idle" ? "Idle_v2" : sheet.name;
+                clips[sheet.name] = CreateClip(clipName, sheets[sheet.name], sheet.fps, sheet.loop,
                     AstronautScale, sheet.centerX, sheet.foot);
+            }
 
             // Bộ mới chưa có ba pose này. Dùng lại art qua Animator để giữ phản hồi gameplay.
             foreach (var (name, id, fps, loop) in new[]
@@ -76,6 +84,45 @@ namespace Underlab.EditorTools.Mining
             AssetDatabase.SaveAssets();
         }
 
+        private static void EnsureUniformSlice(string path, int frames)
+        {
+            if (AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Count() == frames) return;
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (!importer) return;
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Multiple;
+            importer.spritePixelsPerUnit = 100f;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.alphaIsTransparency = true;
+            importer.mipmapEnabled = false;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+
+            var factory = new SpriteDataProviderFactories();
+            factory.Init();
+            var dataProvider = factory.GetSpriteEditorDataProviderFromObject(importer);
+            dataProvider.InitSpriteEditorDataProvider();
+            var texProvider = dataProvider.GetDataProvider<ITextureDataProvider>();
+            texProvider.GetTextureActualWidthAndHeight(out int texW, out int texH);
+
+            int cellW = texW / frames;
+            string baseName = Path.GetFileNameWithoutExtension(path);
+            var rects = new SpriteRect[frames];
+            for (int i = 0; i < frames; i++)
+            {
+                rects[i] = new SpriteRect
+                {
+                    name = $"{baseName}_{i}",
+                    spriteID = GUID.Generate(),
+                    rect = new Rect(i * cellW, 0, cellW, texH),
+                    alignment = SpriteAlignment.Center,
+                    pivot = new Vector2(0.5f, 0.5f),
+                };
+            }
+            dataProvider.SetSpriteRects(rects);
+            dataProvider.Apply();
+            importer.SaveAndReimport();
+        }
+
         private static AnimationClip CreateClip(string name, Sprite[] sprites, int fps, bool loop,
             float scale, float center, float foot, bool usePivot = false)
         {
@@ -88,7 +135,10 @@ namespace Underlab.EditorTools.Mining
             }
 
             clip.frameRate = fps;
-            var keys = new ObjectReferenceKeyframe[sprites.Length + 1];
+            bool dig = name == "Dig";
+            bool exactLoop = dig || name is "Idle_v2" or "StartWalk" or "Walk" or "DigDown";
+            if (exactLoop) clip.ClearCurves();
+            var keys = new ObjectReferenceKeyframe[exactLoop ? sprites.Length : sprites.Length + 1];
             var x = new AnimationCurve();
             var y = new AnimationCurve();
             for (int i = 0; i < keys.Length; i++)
@@ -97,21 +147,37 @@ namespace Underlab.EditorTools.Mining
                 float time = (float)i / fps;
                 var bounds = sprite.bounds;
                 keys[i] = new ObjectReferenceKeyframe { time = time, value = sprite };
+                if (dig) continue;
                 x.AddKey(time, usePivot ? 0f : -Mathf.Lerp(bounds.min.x, bounds.max.x, center) * scale);
                 y.AddKey(time, usePivot ? 0f : -Mathf.Lerp(bounds.min.y, bounds.max.y, foot) * scale);
-                AnimationUtility.SetKeyRightTangentMode(x, i, AnimationUtility.TangentMode.Constant);
-                AnimationUtility.SetKeyRightTangentMode(y, i, AnimationUtility.TangentMode.Constant);
-                if (name == "DigDown") AnimationUtility.SetKeyLeftTangentMode(y, i, AnimationUtility.TangentMode.Constant);
+            }
+
+            if (!dig)
+            {
+                for (int i = 0; i < x.length; i++)
+                {
+                    AnimationUtility.SetKeyRightTangentMode(x, i, AnimationUtility.TangentMode.Constant);
+                    AnimationUtility.SetKeyRightTangentMode(y, i, AnimationUtility.TangentMode.Constant);
+                    if (name is "StartWalk" or "DigDown")
+                        AnimationUtility.SetKeyLeftTangentMode(y, i, AnimationUtility.TangentMode.Constant);
+                }
             }
 
             AnimationUtility.SetObjectReferenceCurve(clip, EditorCurveBinding.PPtrCurve(SpritePath,
                 typeof(SpriteRenderer), "m_Sprite"), keys);
-            clip.SetCurve(SpritePath, typeof(Transform), "localPosition.x", x);
-            clip.SetCurve(SpritePath, typeof(Transform), "localPosition.y", y);
-            clip.SetCurve(SpritePath, typeof(Transform), "localScale.x", AnimationCurve.Constant(0f, clip.length, scale));
-            clip.SetCurve(SpritePath, typeof(Transform), "localScale.y", AnimationCurve.Constant(0f, clip.length, scale));
+            // Dig dùng pivot cố định theo chân trên spritesheet, không tạo đường cong vị trí.
+            if (!dig)
+            {
+                clip.SetCurve(SpritePath, typeof(Transform), "localPosition.x", x);
+                clip.SetCurve(SpritePath, typeof(Transform), "localPosition.y", y);
+            }
+            float duration = exactLoop ? (float)sprites.Length / fps : clip.length;
+            clip.SetCurve(SpritePath, typeof(Transform), "localScale.x", AnimationCurve.Constant(0f, duration, scale));
+            clip.SetCurve(SpritePath, typeof(Transform), "localScale.y", AnimationCurve.Constant(0f, duration, scale));
+            if (exactLoop) clip.SetCurve(SpritePath, typeof(Transform), "localScale.z", AnimationCurve.Constant(0f, duration, 1f));
             var settings = AnimationUtility.GetAnimationClipSettings(clip);
             settings.loopTime = loop;
+            if (exactLoop) settings.stopTime = duration;
             AnimationUtility.SetAnimationClipSettings(clip, settings);
             EditorUtility.SetDirty(clip);
             return clip;
@@ -156,7 +222,11 @@ namespace Underlab.EditorTools.Mining
             {
                 Link(pair.Value, "Idle", false, healthy, free, walking, ground, Off("IsSuffocating"), Less("Speed", .1f));
                 Link(pair.Value, "Choke", false, healthy, free, walking, ground, On("IsSuffocating"), Less("Speed", .1f));
-                Link(pair.Value, "Walk", false, healthy, free, walking, ground, Off("IsCarrying"), Greater("Speed", .1f));
+                // Chuyển qua StartWalk (2 frame từ thẳng đầu sang cúi người) trước khi vào vòng lặp Walk.
+                if (pair.Key == "StartWalk")
+                    Link(pair.Value, "Walk", true, healthy, free, walking, ground, Off("IsCarrying"), Greater("Speed", .1f));
+                else if (pair.Key != "Walk")
+                    Link(pair.Value, "StartWalk", false, healthy, free, walking, ground, Off("IsCarrying"), Greater("Speed", .1f));
                 Link(pair.Value, "Carry", false, healthy, free, walking, ground, On("IsCarrying"), Greater("Speed", .1f));
                 Link(pair.Value, "Jump", false, healthy, free, walking, Off("IsGrounded"));
                 bool finishTakeoff = pair.Key == "StartFly";
@@ -233,7 +303,7 @@ namespace Underlab.EditorTools.Mining
             }
             else renderer.sortingOrder = 10;
 
-            var idle = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{Folder}/Idle.anim");
+            var idle = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{Folder}/Idle_v2.anim");
             idle.SampleAnimation(player, 0f);
             var legacyArt = player.GetComponent<ArtSprite>();
             if (legacyArt) legacyArt.enabled = false;

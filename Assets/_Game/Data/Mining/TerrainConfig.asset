@@ -168,7 +168,7 @@ MonoBehaviour:
     veinChance: 0.03
     veinSizeMin: 2
     veinSizeMax: 5
-    scatterByLayer: {x: 0.02, y: 0.02, z: 0.02}
+    scatterByLayer: {x: 0.04, y: 0.04, z: 0.04}
     extraHp: 1
     dropAmount: 1
   - type: 1
@@ -180,19 +180,20 @@ MonoBehaviour:
     veinChance: 0.015
     veinSizeMin: 2
     veinSizeMax: 4
-    scatterByLayer: {x: 0.02, y: 0.02, z: 0.02}
+    scatterByLayer: {x: 0.03, y: 0.03, z: 0.03}
     extraHp: 2
     dropAmount: 1
   - type: 2
     tile: {fileID: 11400000, guid: bd346d08b9812614186ad3d4cabcf24e, type: 2}
     tileVariants: []
     overlayTile: {fileID: 11400000, guid: b0661ee34d19417408884127300ba8b2, type: 2}
-    minDepth: 30
+    minDepth: 17
     maxDepth: 999
     veinChance: 0.012
     veinSizeMin: 2
     veinSizeMax: 4
-    scatterByLayer: {x: 0.02, y: 0.02, z: 0.02}
+    scatterByLayer: {x: 0.03, y: 0.03, z: 0.03}
+    scatterMinDepth: 18
     extraHp: 3
     dropAmount: 1
   - type: 3
@@ -204,7 +205,7 @@ MonoBehaviour:
     veinChance: 0.01
     veinSizeMin: 2
     veinSizeMax: 3
-    scatterByLayer: {x: 0, y: 0.02, z: 0.02}
+    scatterByLayer: {x: 0, y: 0.03, z: 0.03}
     extraHp: 4
     dropAmount: 1
   - type: 4
@@ -220,19 +221,19 @@ MonoBehaviour:
     veinChance: 0.012
     veinSizeMin: 2
     veinSizeMax: 4
-    scatterByLayer: {x: 0.02, y: 0.02, z: 0}
+    scatterByLayer: {x: 0.03, y: 0.03, z: 0}
     extraHp: 1
     dropAmount: 1
   - type: 6
     tile: {fileID: 11400000, guid: d618463088793654bb20d5862dc0307b, type: 2}
     tileVariants: []
     overlayTile: {fileID: 11400000, guid: d618463088793654bb20d5862dc0307b, type: 2}
-    minDepth: 16
-    maxDepth: 30
+    minDepth: 30
+    maxDepth: 999
     veinChance: 0.022
     veinSizeMin: 2
     veinSizeMax: 4
-    scatterByLayer: {x: 0.02, y: 0.02, z: 0}
+    scatterByLayer: {x: 0, y: 0.03, z: 0.03}
     extraHp: 2
     dropAmount: 1
   caveChance: 0.004

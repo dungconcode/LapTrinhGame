@@ -2863,6 +2863,8 @@ MonoBehaviour:
   enterHint: {fileID: 1462906527}
   errorText: {fileID: 1153249235}
   fadeToIntroDuration: 0.75
+  menuMusic: {fileID: 8300000, guid: d383326f3e106e54fb407676ef77944d, type: 3}
+  musicVolume: 0.065
 --- !u!4 &912857868
 Transform:
   m_ObjectHideFlags: 0

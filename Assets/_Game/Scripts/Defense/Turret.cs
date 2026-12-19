@@ -98,7 +98,7 @@ namespace Underlab.Defense
                 if (!playerRoot)
                     foreach (var root in gameObject.scene.GetRootGameObjects())
                         if (root.name == "Player") { playerRoot = root; break; }
-                return playerRoot && playerRoot.activeInHierarchy && game.Started && !game.Paused &&
+                return playerRoot && playerRoot.activeInHierarchy && game.Started && !game.Paused && !game.EntryInProgress && !game.PlayerSpawning &&
                     (game.Phase == GamePhase.Mining || game.Phase == GamePhase.Defense) && !shop.Open && !Underlab.Lab.LabStation.IsOpen &&
                     Vector2.Distance(playerRoot.transform.position, BoardingPosition) <= pool.config.turretBoardingRadius;
             }
@@ -131,10 +131,29 @@ namespace Underlab.Defense
         private float currentRecoil;
         private float aimAngle = 90f;
         private GameObject activeMuzzleFlash;
+        [SerializeField] private SpriteRenderer computerGlow;
+        private float glowStrength;
+
+        private void UpdateComputerGlow()
+        {
+            if (!computerGlow) return;
+            bool near = !IsMounted && CanMount;
+            glowStrength = Mathf.MoveTowards(glowStrength, near ? 1f : 0f, Time.unscaledDeltaTime * 5f);
+            computerGlow.enabled = glowStrength > 0f;
+            if (!computerGlow.enabled) return;
+            float pulse = .65f + .1f * Mathf.Sin(Time.unscaledTime * 4f);
+            computerGlow.color = new Color(.24f, .94f, 1f, glowStrength * pulse);
+        }
 
         private void Awake()
         {
             initialWorldAnchor = transform.position;
+            if (computerGlow)
+            {
+                var sprite = Underlab.Art.ArtDatabase.GetSprite("base_computer_glow");
+                if (!sprite) sprite = Underlab.Art.ArtDatabase.GetSprite("lab_reactor_glow");
+                computerGlow.sprite = sprite;
+            }
             if (barrel) barrelRenderer = barrel.GetComponent<SpriteRenderer>();
             SetBarrel(0f);
             if (inputActions)
@@ -165,6 +184,7 @@ namespace Underlab.Defense
             if (controlsCameraZoom && aimCamera) aimCamera.orthographicSize = previousCameraSize;
             controlsCameraZoom = false;
             cameraZoomVelocity = 0f;
+            if (computerGlow) computerGlow.enabled = false;
             controls?.Disable();
             GameEvents.UpgradePurchased -= Purchased;
             GameEvents.PhaseChanged -= PhaseChanged;
@@ -327,7 +347,8 @@ namespace Underlab.Defense
 
         /// <summary>Cấp Tốc độ bắn / Tự động bắn đọc thẳng từ cây nâng cấp (đã lưu trong save qua DefenseShop).</summary>
         internal int FireRateLevel => shop ? shop.Level(UpgradeTreeIds.TurretFireRate) : 0;
-        public bool AutoFire => !Boss2Events.InCinematic && shop && shop.Owns(UpgradeTreeIds.AutoFire);
+        public bool AutoFireLocked => game && game.Phase == GamePhase.Defense && game.spawner && game.spawner.ManualDefense;
+        public bool AutoFire => !AutoFireLocked && !Boss2Events.InCinematic && shop && shop.Owns(UpgradeTreeIds.AutoFire);
 
         public float FireInterval
         {
@@ -385,6 +406,7 @@ namespace Underlab.Defense
 
         private void Update()
         {
+            UpdateComputerGlow();
             UpdateBarrel();
             if (Time.timeScale == 0f) return;
             if (Boss2Events.InCinematic)
@@ -394,7 +416,7 @@ namespace Underlab.Defense
             }
             UpdateCameraZoom();
             UpdateRecoil();
-            if (!game || !game.Started || game.Paused || game.Phase == GamePhase.Victory || game.Phase == GamePhase.GameOver) return;
+            if (!game || !game.Started || game.Paused || game.PlayerSpawning || game.Phase == GamePhase.Victory || game.Phase == GamePhase.GameOver) return;
             cooldown -= Time.deltaTime;
 
             // Tự động bắn chạy cả khi người chơi đang đào, ở shop hay phòng thí nghiệm; ngồi máy tính thì tạm nghỉ.
@@ -413,10 +435,10 @@ namespace Underlab.Defense
             }
             if (shop.Open || Mouse.current == null) return;
 
-            float uiScale = Mathf.Min(Screen.width / 1280f, Screen.height / 720f);
             if (!IsMounted)
             {
-                if (Mouse.current.position.y.ReadValue() >= 110 * uiScale && Mouse.current.leftButton.wasPressedThisFrame) TryMount();
+                if (Mouse.current.leftButton.wasPressedThisFrame && (!Cursor.visible || !IsOverUiButton()))
+                    TryMount();
                 return;
             }
 
@@ -619,13 +641,12 @@ namespace Underlab.Defense
             autoBarrelUntil = Time.time + autoBarrelHoldTime;
 
             float targetAngle = AngleForWorldTarget(aim);
-            StepAngleToward(targetAngle, EffectiveMoveSpeed, EffectiveAcceleration, Time.deltaTime);
+            float multiplier = pool.config.autoFireStatMultiplier;
+            StepAngleToward(targetAngle, EffectiveMoveSpeed * multiplier, EffectiveAcceleration * multiplier, Time.deltaTime);
             ApplyRailPose(aim);
 
             if (cooldown > 0f || Mathf.Abs(targetAngle - currentAngle) > pool.config.autoFireAimTolerance) return;
-            if (Vector2.Angle(FireDirection, aim - MuzzlePosition) > pool.config.autoFireAimTolerance) return;
-            int index = (int)Selected;
-            Fire(index != 0 && Ammunition[index] <= 0 ? 0 : index);
+            Fire(AutoAmmoIndex, multiplier, aim);
         }
 
         private AmmoVisualSet GetVisualSet(int index)
@@ -663,35 +684,52 @@ namespace Underlab.Defense
             if (activeMuzzleFlash) activeMuzzleFlash.transform.SetParent(transform, true);
         }
 
-        public float SelectedDamage => ShotDamage((int)Selected);
+        private int AutoAmmoIndex => Ammunition[(int)Selected] > 0 ? (int)Selected : 0;
+        public float SelectedDamage => !IsMounted && AutoFire
+            ? ShotDamage(AutoAmmoIndex) * pool.config.autoFireStatMultiplier
+            : ShotDamage((int)Selected);
 
         private float ShotDamage(int index) =>
             pool.config.ammo[index].damage * (1 + damageLevel * pool.config.damageUpgrade);
 
-        private void Fire(int index)
+        private void Fire(int index, float multiplier = 1f, Vector2? autoTarget = null)
         {
             SetBarrel(1f);
             if (index != 0) Ammunition[index]--;
-            cooldown = FireInterval;
+            cooldown = FireInterval / multiplier;
             currentRecoil = recoilDistance;
             UpdateMuzzlePose();
             if (pool.audioFx) pool.audioFx.Shot();
             AmmoVisualSet visual = GetVisualSet(index);
             Vector3 firePos = MuzzlePosition;
+            Vector2 fireDirection = FireDirection;
+            // Luôn quét từ thân pháo để bắt quái đứng giữa thân và miệng nòng.
+            Vector3 traceStart = transform.position;
+            Vector3 launchPos = firePos;
+            if (autoTarget.HasValue)
+            {
+                Vector2 toTarget = autoTarget.Value - (Vector2)firePos;
+                // Quái sát kính có thể nằm sau miệng nòng đã duỗi. Bắt đầu đường đạn
+                // từ thân pháo trong trường hợp đó để không bắn ngược từ đầu nòng.
+                if (Vector2.Dot(toTarget, fireDirection) <= 0f)
+                {
+                    launchPos = traceStart;
+                    toTarget = autoTarget.Value - (Vector2)traceStart;
+                }
+                if (toTarget.sqrMagnitude > .000001f) fireDirection = toTarget.normalized;
+            }
+
             SpawnMuzzleFlash(visual, firePos);
             if (visual != null && visual.muzzleFlashPrefab)
                 Underlab.Art.Fx.Shake(0.025f, 0.055f);
             else
                 Underlab.Art.Fx.Muzzle(firePos, aimAngle, index);
 
-            Vector2 fireDirection = FireDirection;
-            // Giữ đoạn kiểm tra va chạm ban đầu thẳng từ thân Turret tới miệng nòng.
-            Vector3 traceStart = transform.position;
-            float dmg = ShotDamage(index);
+            float dmg = ShotDamage(index) * multiplier;
             float speed = bulletSpeed > 0f ? bulletSpeed : pool.config.projectileSpeed;
 
             pool.Shoot(
-                firePos,
+                launchPos,
                 fireDirection,
                 dmg,
                 index,

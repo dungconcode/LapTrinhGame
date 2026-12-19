@@ -22,7 +22,7 @@ AnimationClip:
         time: 0
         value: {x: -0.018116985, y: 0.41085002, z: 0}
         inSlope: {x: -0.0013859941, y: Infinity, z: 0}
-        outSlope: {x: -0.0013859941, y: Infinity, z: 0}
+        outSlope: {x: Infinity, y: Infinity, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -31,7 +31,7 @@ AnimationClip:
         time: 0.071428575
         value: {x: -0.018215984, y: 0.40755, z: 0}
         inSlope: {x: -0.0013859941, y: Infinity, z: 0}
-        outSlope: {x: -0.0013859941, y: Infinity, z: 0}
+        outSlope: {x: Infinity, y: Infinity, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -40,7 +40,7 @@ AnimationClip:
         time: 0.14285715
         value: {x: -0.018314984, y: 0.4158, z: 0}
         inSlope: {x: -0.0013859943, y: Infinity, z: 0}
-        outSlope: {x: -0.0013859943, y: Infinity, z: 0}
+        outSlope: {x: Infinity, y: Infinity, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -49,7 +49,7 @@ AnimationClip:
         time: 0.21428572
         value: {x: -0.018413983, y: 0.4224, z: 0}
         inSlope: {x: -0.0006929972, y: Infinity, z: 0}
-        outSlope: {x: -0.0006929972, y: Infinity, z: 0}
+        outSlope: {x: Infinity, y: Infinity, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -58,7 +58,7 @@ AnimationClip:
         time: 0.2857143
         value: {x: -0.018413983, y: 0.4257, z: 0}
         inSlope: {x: 0, y: Infinity, z: 0}
-        outSlope: {x: 0, y: Infinity, z: 0}
+        outSlope: {x: Infinity, y: Infinity, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -67,7 +67,7 @@ AnimationClip:
         time: 0.35714287
         value: {x: -0.018413983, y: 0.42405, z: 0}
         inSlope: {x: 0, y: Infinity, z: 0}
-        outSlope: {x: 0, y: Infinity, z: 0}
+        outSlope: {x: Infinity, y: Infinity, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -76,7 +76,7 @@ AnimationClip:
         time: 0.42857143
         value: {x: -0.018413983, y: 0.41745, z: 0}
         inSlope: {x: 0.0013859944, y: Infinity, z: 0}
-        outSlope: {x: 0.0013859944, y: Infinity, z: 0}
+        outSlope: {x: Infinity, y: Infinity, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -84,16 +84,7 @@ AnimationClip:
       - serializedVersion: 3
         time: 0.5
         value: {x: -0.018215984, y: 0.4092, z: 0}
-        inSlope: {x: 0.0013859944, y: Infinity, z: 0}
-        outSlope: {x: 0.0013859944, y: Infinity, z: 0}
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
-        outWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
-      - serializedVersion: 3
-        time: 0.5714286
-        value: {x: -0.018215984, y: 0.4092, z: 0}
-        inSlope: {x: 0, y: Infinity, z: 0}
+        inSlope: {x: 0.0027719887, y: Infinity, z: 0}
         outSlope: {x: Infinity, y: Infinity, z: 0}
         tangentMode: 0
         weightedMode: 0
@@ -114,17 +105,17 @@ AnimationClip:
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
         weightedMode: 0
-        inWeight: {x: 0, y: 0, z: 0.33333334}
-        outWeight: {x: 0, y: 0, z: 0.33333334}
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
       - serializedVersion: 3
-        time: 0.6428572
+        time: 0.5714286
         value: {x: 0.33, y: 0.33, z: 1}
         inSlope: {x: 0, y: 0, z: 0}
         outSlope: {x: 0, y: 0, z: 0}
         tangentMode: 0
         weightedMode: 0
-        inWeight: {x: 0, y: 0, z: 0.33333334}
-        outWeight: {x: 0, y: 0, z: 0.33333334}
+        inWeight: {x: 0, y: 0, z: 0}
+        outWeight: {x: 0, y: 0, z: 0}
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
@@ -148,8 +139,6 @@ AnimationClip:
     - time: 0.42857143
       value: {fileID: -4933791992819384493, guid: db9dd23f335307841b94b677a1ac7081, type: 3}
     - time: 0.5
-      value: {fileID: 6197897129248658402, guid: db9dd23f335307841b94b677a1ac7081, type: 3}
-    - time: 0.5714286
       value: {fileID: 6197897129248658402, guid: db9dd23f335307841b94b677a1ac7081, type: 3}
     attribute: m_Sprite
     path: PlayerVisual/Sprite
@@ -199,13 +188,12 @@ AnimationClip:
     - {fileID: 8570547806812739970, guid: db9dd23f335307841b94b677a1ac7081, type: 3}
     - {fileID: -4933791992819384493, guid: db9dd23f335307841b94b677a1ac7081, type: 3}
     - {fileID: 6197897129248658402, guid: db9dd23f335307841b94b677a1ac7081, type: 3}
-    - {fileID: 6197897129248658402, guid: db9dd23f335307841b94b677a1ac7081, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.6428572
+    m_StopTime: 0.5714286
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0

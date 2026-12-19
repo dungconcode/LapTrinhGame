@@ -175,11 +175,14 @@ namespace Underlab.Lab
                 coolerFan.ShowStill(idleSprite);
         }
 
+        private ChemistryLabUI labUi;
+        private void OnEnable() => labUi = GetComponentInParent<ChemistryLabUI>();
+
         private void Update()
         {
             if (!pulsing || !reactionLight) return;
             var c = reactionLight.color;
-            c.a = Mathf.Clamp01(baseLightAlpha + Mathf.Sin(Time.time * pulseSpeed) * pulseAmplitude);
+            c.a = Mathf.Clamp01(baseLightAlpha + Mathf.Sin((labUi ? labUi.UiTime : Time.time) * pulseSpeed) * pulseAmplitude);
             reactionLight.color = c;
         }
     }

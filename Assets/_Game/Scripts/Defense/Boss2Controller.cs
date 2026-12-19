@@ -34,7 +34,7 @@ namespace Underlab.Defense
         private bool tookOff, landed, stunnedOnce, deathImpact, phasePending;
         private int shield, crack, summonedMeteors;
         private bool shieldBroken;
-        private float baseX, floor, halfView, scale, shakeAt, meteorDeadline, nextMeteor;
+        private float baseX, floor, halfView, scale, shakeAt;
         private const string RoarPoint = "Boss2_RoarPoint", MidPoint = "Boss2_MidPoint";
         private float roarDistance, station, stopDistance;
         private int HeavyDamage => RefDamage * config.heavyMultiplier;
@@ -92,8 +92,17 @@ namespace Underlab.Defense
                 : Mathf.Max(0, pool.target.MeleeStopDistance - pool.config.hitRadius);
         }
 
-        internal float CrystalDistance(Vector3 from) =>
-            pool && pool.target ? Mathf.Max(0, Mathf.Abs(from.x - baseX) - GlassDistance(from)) : 0;
+        internal float CrystalDistance(Vector3 from, int direction)
+        {
+            if (!pool || !pool.target) return float.PositiveInfinity;
+            var dome = pool.target.GetComponent<DomeVisual>();
+            if (!dome)
+                return Mathf.Max(0, (baseX - from.x) * direction - GlassDistance(from));
+
+            // Chi?u m?p ngo?i c?a v?m xu?ng m?t ??t ?? c? ph?n b?ng nh? cao d?ng ngo?i base.
+            var edge = DomeVisual.ArcCenter - Vector2.right * (direction * DomeVisual.DomeRadiusX);
+            return Mathf.Max(0, (dome.transform.TransformPoint(edge).x - from.x) * direction);
+        }
 
 #if UNITY_EDITOR
         [UnityEditor.DrawGizmo(UnityEditor.GizmoType.Selected | UnityEditor.GizmoType.NonSelected)]
@@ -409,7 +418,16 @@ namespace Underlab.Defense
         public void FireOrb()
         {
             if (!charging || action != "CastFire" || phasePending) return;
-            Emit(Boss2Fx.CrystalAttack, ground.position, transform.localScale.x > 0 ? -1 : 1);
+            int direction = transform.localScale.x > 0 ? -1 : 1;
+            Emit(Boss2Fx.CastSlash, mouth.position, direction);
+            StartCoroutine(CastCrystalAfterSlash(direction));
+        }
+
+        private IEnumerator CastCrystalAfterSlash(int direction)
+        {
+            yield return new WaitForSeconds(config.crystalSlashLead);
+            if (phasePending) yield break;
+            Emit(Boss2Fx.CrystalAttack, ground.position, direction);
             crystalHits.Enqueue(Time.time + config.crystalHitDelay);
         }
 
@@ -431,26 +449,27 @@ namespace Underlab.Defense
             Play("Fly");
             airShield = true;
             Emit(Boss2Fx.AirShieldSpawn, Center);
-            meteorDeadline = Time.time + config.airSeconds;
             float lead = clips["Boss2_FlyRoar"].events[0].time;
-            nextMeteor = Time.time + lead;
+            float nextMeteor = Time.time + lead;
             yield return null;
-            while (summonedMeteors < config.maxMeteors && Time.time < meteorDeadline)
+            while (summonedMeteors < config.maxMeteors)
             {
                 if (Time.time + lead < nextMeteor) { yield return null; continue; }
                 float roarEnd = Time.time + Play("FlyRoar");
-                while (Time.time < meteorDeadline && (!Meteor || !Meteor.Finished))
+                while (!Meteor || !Meteor.Finished)
                 {
-                    if (Time.time >= roarEnd && action == "FlyRoar") Play("Fly");
+                    if (Time.time >= roarEnd && action == "FlyRoar")
+                    {
+                        // Bù event nếu Animator bỏ qua mốc gọi thiên thạch khi hết clip.
+                        if (!Meteor) SummonMeteor();
+                        Play("Fly");
+                    }
                     yield return null;
                 }
-                if (Meteor)
-                {
-                    nextMeteor = Meteor.ResolvedAt + config.meteorGap;
-                    Meteor.Cancel();
-                    Meteor = null;
-                }
-                while (Time.time < Mathf.Min(roarEnd, nextMeteor - lead) && Time.time < meteorDeadline)
+                nextMeteor = Meteor.ResolvedAt + config.meteorGap;
+                Meteor.Cancel();
+                Meteor = null;
+                while (Time.time < Mathf.Min(roarEnd, nextMeteor - lead))
                     yield return null;
                 Play("Fly");
             }
@@ -471,15 +490,7 @@ namespace Underlab.Defense
             yield return Once("WalkToRoar");
             CurrentPhase = Phase.Left;
             invincible = false;
-            yield return ShieldCycle();
-            Play("Idle");
-            float until = Time.time + config.groundAttackInterval;
-            while (CurrentPhase == Phase.Left)
-            {
-                while (Time.time < until) yield return null;
-                until = Time.time + config.groundAttackInterval;
-                yield return Cast();
-            }
+            while (CurrentPhase == Phase.Left) yield return ShieldCycle();
         }
 
         private float takeOffTime;
@@ -504,7 +515,7 @@ namespace Underlab.Defense
             if (!pool) { Emit(Boss2Fx.Roar, mouth.position, 1); return; }
 #endif
             if (action == "FlyRoar") Emit(Boss2Fx.Roar, mouth.position, 1);
-            if (action != "FlyRoar" || Meteor || Time.time >= meteorDeadline || summonedMeteors >= config.maxMeteors) return;
+            if (action != "FlyRoar" || Meteor || summonedMeteors >= config.maxMeteors) return;
             Fx.Shake(config.roarShake, config.roarShakeSeconds);
             // Chừa cả vòng cảnh báo và biên rung. Không lấy vị trí camera đang theo thợ dưới hầm.
             float margin = Mathf.Max(config.meteorRadius, meteorPrefab.WarningRadius) + config.roarShake;

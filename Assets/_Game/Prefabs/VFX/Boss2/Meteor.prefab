@@ -49,7 +49,7 @@ MonoBehaviour:
   warnPrefab: {fileID: 9020244092229034850, guid: e6aaeb3b4c8791c409c89af7e0d5d659, type: 3}
   hitPrefab: {fileID: 5000093021044839209, guid: 1d8990f93cc948a4ca39662983d1dc35, type: 3}
   shatterPrefab: {fileID: 1612876657054270680, guid: 4cff0ee25e7d1fa4bb51d5bb86b3e808, type: 3}
-  impactPrefab: {fileID: 7010045721910021565, guid: 476f65a27f29687448c9e60746a23367, type: 3}
+  impactPrefab: {fileID: 7499906757127853550, guid: e8db12f4d98fae647b8d247b4f7ce2d1, type: 3}
 --- !u!58 &4563569237229883664
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -85,7 +85,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 1.7
+  m_Radius: 0.3
 --- !u!1001 &3530631812448407375
 PrefabInstance:
   m_ObjectHideFlags: 0

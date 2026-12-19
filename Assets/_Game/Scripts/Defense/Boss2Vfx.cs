@@ -32,12 +32,13 @@ namespace Underlab.Defense
 
         [Header("4. Tụ lực & Đòn tinh thể (Crystals front attack gốc)")]
         [SerializeField] private GameObject orbCharge;
-        [SerializeField] private GameObject orbMuzzle;
+        [SerializeField] private GameObject crystalSlash;
         [SerializeField] private GameObject crystalsFrontAttack;
         [SerializeField] private Vector3 crystalAttackScale = new Vector3(.88f, .85f, .85f);
         [Tooltip("Tầm mũi tinh thể trên một đơn vị scale X khi đánh sang trái và phải.")]
-        [SerializeField] private Vector2 crystalReach = new Vector2(9.56f, 9.65f);
-        [SerializeField] private float crystalContactHeight = .55f;
+        [SerializeField] private Vector2 crystalReach = new Vector2(10.5f, 10.5f);
+        [SerializeField] private float crystalGroundOffset = .12f;
+        [SerializeField, Min(0f)] private float crystalBaseClearance = .45f;
 
         [Header("5. Cất cánh / Hạ cánh / Lao húc / Chết")]
         [SerializeField] private GameObject vfxWingGust;
@@ -59,6 +60,11 @@ namespace Underlab.Defense
         [SerializeField] private SpriteRenderer showcasePurpleBg;
         [SerializeField] private SpriteRenderer showcaseRedBg;
         private bool showcaseRedSky;
+        [SerializeField] private Boss2Config showcaseMeteorConfig;
+        [SerializeField] private Boss2ProjectileVfxRefs showcaseMeteor;
+        [SerializeField] private Transform showcaseBase;
+        private Coroutine meteorPreview;
+        private GameObject previewEffect;
 #endif
 
         // Các neo tự tìm trên boss cha
@@ -95,6 +101,10 @@ namespace Underlab.Defense
         private void OnDisable()
         {
             Boss2Events.Fx -= OnBoss2Fx;
+#if UNITY_EDITOR
+            StopRoutine(ref meteorPreview);
+            SafeDestroy(ref previewEffect);
+#endif
             CleanupAllLooping();
         }
 
@@ -141,6 +151,8 @@ namespace Underlab.Defense
             // Showcase có thêm rig chứa nút thử. Chỉ rig đầu tiên vẽ khiên để alpha không cộng hai lần.
             if (fx >= Boss2Fx.ShieldSpawn && fx <= Boss2Fx.AirShieldEnd &&
                 bossRoot.GetComponentInChildren<Boss2Vfx>() != this) return;
+            if ((fx == Boss2Fx.CastSlash || fx == Boss2Fx.CrystalAttack) &&
+                CastEffectRig() != this) return;
 #endif
 
             switch (fx)
@@ -241,8 +253,11 @@ namespace Underlab.Defense
                     SafeDestroy(ref activeCastCharge);
                     break;
 
+                case Boss2Fx.CastSlash:
+                    SpawnOneShotWorld(crystalSlash, ResolvePos(anchorMouth, point), flipDirectional: true);
+                    break;
+
                 case Boss2Fx.CrystalAttack:
-                    SpawnOneShotWorld(orbMuzzle, ResolvePos(anchorMouth, point), flipDirectional: true);
                     SpawnCrystalAttack(point, value);
                     break;
 
@@ -308,18 +323,32 @@ namespace Underlab.Defense
         private void SpawnCrystalAttack(Vector3 point, int value)
         {
             if (!crystalsFrontAttack) return;
-            Vector3 pos = ResolvePos(anchorGround, point);
+            Vector3 pos = ResolvePos(anchorGround, point) + Vector3.up * crystalGroundOffset;
+            if (anchorFrontHoof) pos.x = anchorFrontHoof.position.x;
             // Hướng: value < 0 là TRÁI (xoay Y = 180°), value > 0 là PHẢI (xoay Y = 0°); mặc định theo hướng boss
             int dir = value != 0 ? value : (IsFacingRight() ? 1 : -1);
             Quaternion rot = dir < 0 ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
-            var go = Instantiate(crystalsFrontAttack, pos, rot);
             var size = crystalAttackScale;
-            if (controller)
+            float distance = controller ? controller.CrystalDistance(pos, dir) : float.PositiveInfinity;
+#if UNITY_EDITOR
+            if (float.IsPositiveInfinity(distance) && showcaseBase &&
+                (showcaseBase.position.x - pos.x) * dir > 0 &&
+                showcaseBase.TryGetComponent<SpriteRenderer>(out var baseSprite))
             {
-                float distance = controller.CrystalDistance(pos + Vector3.up * crystalContactHeight);
-                float reach = dir < 0 ? crystalReach.x : crystalReach.y;
-                if (distance > 0 && reach > 0) size.x = distance / reach;
+                var bounds = baseSprite.bounds;
+                distance = ((dir < 0 ? bounds.max.x : bounds.min.x) - pos.x) * dir;
             }
+#endif
+            float reach = dir < 0 ? crystalReach.x : crystalReach.y;
+            if (reach > 0f && !float.IsPositiveInfinity(distance))
+            {
+                float usableDistance = distance - crystalBaseClearance;
+                if (usableDistance <= 0f) return;
+                // Scale ??u ?? c? ???ng bay l?n b? r?ng billboard tinh th? c?ng thu l?i.
+                size = Vector3.one * (usableDistance / reach);
+            }
+
+            var go = Instantiate(crystalsFrontAttack, pos, rot);
             go.transform.localScale = size;
             if (go.TryGetComponent<ParticleSystem>(out var particles))
                 StartCoroutine(AdvanceCrystals(particles));
@@ -493,15 +522,64 @@ namespace Underlab.Defense
             Boss2Events.RaiseSkyBurning(showcaseRedSky);
         }
 
+        private Boss2Vfx CastEffectRig()
+        {
+            // Rig test c? tham chi?u v?m m?u ?? gi?i h?n t?m b?ng theo m?p base.
+            var rigs = bossRoot.GetComponentsInChildren<Boss2Vfx>();
+            foreach (var rig in rigs)
+            {
+                if (rig.isActiveAndEnabled && rig.enableShowcaseGui && rig.showcaseBase) return rig;
+            }
+
+            foreach (var rig in rigs)
+            {
+                if (rig.isActiveAndEnabled) return rig;
+            }
+
+            return null;
+        }
+
+        private IEnumerator ShowcaseMeteorImpact()
+        {
+            var contact = showcaseBase.TransformPoint(DomeVisual.ArcCenter +
+                new Vector2(.6f * DomeVisual.DomeRadiusX, .8f * DomeVisual.DomeRadiusY));
+            var direction = new Vector3(-.8f, -.6f);
+            var start = contact - direction * 10f;
+            previewEffect = Instantiate(showcaseMeteor.warnPrefab, start, Quaternion.identity);
+            yield return new WaitForSeconds(showcaseMeteorConfig.warnSeconds);
+            SafeDestroy(ref previewEffect);
+
+            var angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            previewEffect = Instantiate(showcaseMeteor.gameObject, start, Quaternion.Euler(0, 0, angle));
+            var end = contact - Boss2Meteor.LeadingEdgeOffset(
+                previewEffect.GetComponent<CircleCollider2D>(), direction);
+            while (previewEffect.transform.position != end)
+            {
+                previewEffect.transform.position = Vector3.MoveTowards(previewEffect.transform.position,
+                    end, showcaseMeteorConfig.meteorSpeed * Time.deltaTime);
+                yield return null;
+            }
+            yield return new WaitForSeconds(Boss2Meteor.ImpactHoldSeconds);
+            SafeDestroy(ref previewEffect);
+            previewEffect = Instantiate(showcaseMeteor.impactPrefab, contact, Quaternion.identity);
+            Underlab.Art.Fx.Shake(showcaseMeteorConfig.impactShake, showcaseMeteorConfig.impactSeconds);
+            meteorPreview = null;
+        }
+
         private IEnumerator ShowcaseCrystalTwoHits()
         {
             int dir = IsFacingRight() ? 1 : -1;
             ShowcaseTrigger(Boss2Fx.CastCharge, "Boss2_CastHold");
             yield return new WaitForSeconds(0.45f);
             ShowcaseTrigger(Boss2Fx.CastChargeEnd);
-            ShowcaseTrigger(Boss2Fx.CrystalAttack, "Boss2_CastFire", dir);
-            yield return new WaitForSeconds(0.60f);
-            ShowcaseTrigger(Boss2Fx.CrystalAttack, "Boss2_CastFire", dir);
+            float lead = showcaseMeteorConfig ? showcaseMeteorConfig.crystalSlashLead : .15f;
+            for (int shot = 0; shot < 2; shot++)
+            {
+                ShowcaseTrigger(Boss2Fx.CastSlash, "Boss2_CastFire", dir);
+                yield return new WaitForSeconds(lead);
+                ShowcaseTrigger(Boss2Fx.CrystalAttack, null, dir);
+                if (shot == 0) yield return new WaitForSeconds(Mathf.Max(0f, .6f - lead));
+            }
         }
 
         private void OnGUI()
@@ -539,6 +617,12 @@ namespace Underlab.Defense
             GUILayout.EndHorizontal();
 
             GUILayout.Label("Khiên trên không:");
+            if (GUILayout.Button("Cầu lửa → Base") && showcaseBase && showcaseMeteor && showcaseMeteorConfig)
+            {
+                StopRoutine(ref meteorPreview);
+                SafeDestroy(ref previewEffect);
+                meteorPreview = StartCoroutine(ShowcaseMeteorImpact());
+            }
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("AirSpawn")) ShowcaseTrigger(Boss2Fx.AirShieldSpawn, "Boss2_Fly");
             if (GUILayout.Button("AirHit")) ShowcaseTrigger(Boss2Fx.AirShieldHit);

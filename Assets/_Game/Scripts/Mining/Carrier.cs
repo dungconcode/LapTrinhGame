@@ -142,7 +142,6 @@ namespace Underlab.Mining
             float load = Load01;
             player.SpeedMultiplier = 1f - load * config.loadSlowFactor;
             player.ThrustMultiplier = config.thrustByLoad.Evaluate(load);
-            player.WalkAnimId = load >= config.carryAnimThreshold ? "char_player_carry" : PlayerController.DefaultWalkAnim;
 
             GameEvents.RaiseCarryWeightChanged(Weight, MaxWeight);
             Changed?.Invoke();

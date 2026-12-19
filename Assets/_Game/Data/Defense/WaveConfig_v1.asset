@@ -18,7 +18,7 @@ MonoBehaviour:
   healthPercentPerWave: 10
   speedPercentPerWave: 4.5
   waves:
-  - miningSeconds: 180
+  - miningSeconds: 120
     spawnDelay: 1.8
     melee: 4
     flying: 0
@@ -32,7 +32,7 @@ MonoBehaviour:
     burrowers: 0
     healthScale: 1
     speedScale: 1
-  - miningSeconds: 180
+  - miningSeconds: 120
     spawnDelay: 1.7
     melee: 6
     flying: 0
@@ -46,7 +46,7 @@ MonoBehaviour:
     burrowers: 0
     healthScale: 1
     speedScale: 1
-  - miningSeconds: 180
+  - miningSeconds: 120
     spawnDelay: 1.5
     melee: 6
     flying: 2
@@ -88,7 +88,7 @@ MonoBehaviour:
     burrowers: 0
     healthScale: 1
     speedScale: 1
-  - miningSeconds: 120
+  - miningSeconds: 60
     spawnDelay: 1.68
     melee: 9
     flying: 4
@@ -102,7 +102,7 @@ MonoBehaviour:
     burrowers: 0
     healthScale: 1
     speedScale: 1
-  - miningSeconds: 120
+  - miningSeconds: 60
     spawnDelay: 1.58
     melee: 10
     flying: 5
@@ -148,7 +148,7 @@ MonoBehaviour:
     spawnDelay: 1.3
     melee: 6
     flying: 4
-    ranged: 3
+    ranged: 0
     bosses: 1
     armored: 0
     lava: 0

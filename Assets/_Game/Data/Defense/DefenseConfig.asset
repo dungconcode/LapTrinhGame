@@ -16,6 +16,11 @@ MonoBehaviour:
   repairAmount: 100
   baseHealthBonus: 100
   upgradeRepairFraction: 0.2
+  shieldHitsByLevel: 0200000003000000040000000600000008000000
+  shieldMinAlpha: 0.5
+  shieldFlashMinAlpha: 0.3
+  shieldFadeSeconds: 0.15
+  shieldFlashSeconds: 0.3
   rotationSpeed: 180
   fireSeconds: 0.3
   projectileSpeed: 22
@@ -24,6 +29,8 @@ MonoBehaviour:
   rotationUpgrade: 0.2
   hitRadius: 0.65
   fireRateUpgrade: 0.1
+  autoFireStatMultiplier: 0.9
+  bossWaveAlertSeconds: 4
   autoFireRange: 30
   autoFireAimTolerance: 6
   bossPatternSeconds: 6
@@ -101,11 +108,11 @@ MonoBehaviour:
     attackCycle: 000000000000000001000000
     slamDamage: 22
     hurtHealthStep: 0.2
-    health: 550
-    speed: 0.55
+    health: 2500
+    speed: 0.8
     range: 4
     attackSeconds: 3
-    damage: 10
+    damage: 15
     attackImpactFrame: 5
     visualScale: 1.2
     ammoTaken:

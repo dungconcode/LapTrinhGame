@@ -17,11 +17,20 @@ namespace Underlab.Defense
         private bool rewarded, boss2Spawned;
 
         public bool IsFinalWave(int index) => config && config.waves != null && index == config.waves.Length - 1;
-        public void Begin(int index) { StopAllCoroutines(); ResetFinalWave(); StartCoroutine(Spawn(index)); }
+        public bool ManualDefense { get; private set; }
+
+        public void Begin(int index, bool campaign = true)
+        {
+            StopAllCoroutines();
+            ResetFinalWave();
+            ManualDefense = campaign && IsFinalWave(index) && (finalWave || config.waves[index].bosses > 0);
+            StartCoroutine(Spawn(index));
+        }
         public void Stop() { StopAllCoroutines(); ResetFinalWave(); Spawning = false; pool.Clear(); }
 
         private void ResetFinalWave()
         {
+            ManualDefense = false;
             miniBoss = null;
             rewarded = boss2Spawned = false;
         }
@@ -69,7 +78,7 @@ namespace Underlab.Defense
         private IEnumerator Spawn(int index)
         {
             Spawning = true;
-            bool final = finalWave && IsFinalWave(index);
+            bool final = ManualDefense && finalWave;
             var wave = config.waves[index];
             float hpScale = config.GetHealthScale(index);
             float speedScale = config.GetSpeedScale(index);
@@ -87,6 +96,9 @@ namespace Underlab.Defense
                     bool boss = enemyKind == EnemyKind.Boss;
                     var enemy = pool.Spawn(enemyKind, position, boss && final ? 1f : hpScale, speedScale);
                     if (boss) miniBoss = enemy;
+                    // Main_Scene_v1: Boss1 của wave cuối là boss chốt => hồi đầy khiên base.
+                    if (boss && enemy && !finalWave && IsFinalWave(index))
+                        FinalWaveEvents.RaiseFinalBossSpawned(EnemyKind.Boss);
                     side = -side;
                     yield return new WaitForSeconds(wave.spawnDelay);
                 }
@@ -120,6 +132,7 @@ namespace Underlab.Defense
             if (!finalWave || Spawning) return false;
             StopAllCoroutines();
             ResetFinalWave();
+            ManualDefense = true;
             StartCoroutine(BossTest(withMiniBoss));
             return true;
         }
@@ -177,7 +190,8 @@ namespace Underlab.Defense
             // Sinh ngoài mép phải; Boss2Controller tự lo vị trí và hành vi sau đó.
             var basePosition = pool.target.transform.position;
             var position = new Vector3(basePosition.x + config.spawnDistance, pool.target.GroundEnemyY, 0f);
-            pool.Spawn(EnemyKind.Boss2, position, 1f, 1f);
+            if (pool.Spawn(EnemyKind.Boss2, position, 1f, 1f))
+                FinalWaveEvents.RaiseFinalBossSpawned(EnemyKind.Boss2);
         }
 
         private Turret FindTurret()

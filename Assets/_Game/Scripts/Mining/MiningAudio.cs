@@ -67,6 +67,11 @@ namespace Underlab.Mining
             if (carrier != null) carrier.PickedUp -= OnPickedUp;
             if (juice != null) juice.Landed -= OnLanded;
             GameEvents.ResourcesDeposited -= OnDeposited;
+            StopLoops();
+        }
+
+        public void StopLoops()
+        {
             if (drillSrc != null) drillSrc.volume = 0f;
             if (jetSrc != null) jetSrc.volume = 0f;
         }

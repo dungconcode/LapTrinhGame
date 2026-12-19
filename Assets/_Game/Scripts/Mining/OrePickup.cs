@@ -14,7 +14,8 @@ namespace Underlab.Mining
     {
         public ResourceType Type { get; private set; }
         public int Amount { get; private set; } = 1;
-        public bool CanPickup => Time.time >= pickupAt && !collected && waitLeave == null;
+        public bool CanPickup => Time.time >= pickupAt && !collected;
+        internal const float ColliderRadius = 0.2f;
 
         private float pickupAt;
         private bool collected;
@@ -40,20 +41,8 @@ namespace Underlab.Mining
 
         private void OnEnable() => All.Add(this);
         private void OnDisable() => All.Remove(this);
-        private Transform waitLeave;   // quặng do player tự vứt: chờ player đi xa rồi mới cho nhặt lại
-        private float leaveDistance;
-
-        /// <summary>Không cho nhặt lại cho tới khi 'who' đi xa hơn 'distance'.</summary>
-        public void BlockUntilLeave(Transform who, float distance)
-        {
-            waitLeave = who;
-            leaveDistance = distance;
-        }
-
         private void Update()
         {
-            if (waitLeave != null && Vector2.Distance(waitLeave.position, transform.position) > leaveDistance)
-                waitLeave = null;
             if (collected) return;
 
             // Nếu túi đầy hoặc người chơi chạy ra xa, trả icon về kích thước ban đầu.
@@ -80,8 +69,7 @@ namespace Underlab.Mining
                     velocity = ore.GetComponent<Rigidbody2D>().linearVelocity,
                     resource = ore.Type,
                     amount = ore.Amount,
-                    pickupDelay = Mathf.Max(0f, ore.pickupAt - Time.time),
-                    leaveDistance = ore.waitLeave ? ore.leaveDistance : 0f
+                    pickupDelay = Mathf.Max(0f, ore.pickupAt - Time.time)
                 });
             }
             return drops.ToArray();
@@ -93,8 +81,6 @@ namespace Underlab.Mining
             var body = ore.GetComponent<Rigidbody2D>();
             body.linearVelocity = drop.velocity;
             body.angularVelocity = 0f;
-            if (player && drop.leaveDistance > 0f)
-                ore.BlockUntilLeave(player.transform, drop.leaveDistance);
         }
 
         public static string ItemArtId(ResourceType t)
@@ -112,7 +98,7 @@ namespace Underlab.Mining
         }
 
         public static OrePickup Spawn(ResourceType type, int amount, Vector3 position, Collider2D ignore,
-                                      float popSpeed = 2.5f, float pickupDelay = 0.25f)
+                                      float popSpeed = 2.5f, float pickupDelay = DrillConfig.DefaultDropPickupDelay)
         {
             var go = new GameObject($"Ore_{type}");
             go.transform.position = position;
@@ -129,7 +115,7 @@ namespace Underlab.Mining
             rb.gravityScale = 2f;
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
             var col = go.AddComponent<CircleCollider2D>();
-            col.radius = type == ResourceType.Gold ? 0.2f * 0.55f : 0.2f;
+            col.radius = type == ResourceType.Gold ? ColliderRadius * 0.55f : ColliderRadius;
             if (ignore != null) Physics2D.IgnoreCollision(col, ignore);
 
             var p = go.AddComponent<OrePickup>();

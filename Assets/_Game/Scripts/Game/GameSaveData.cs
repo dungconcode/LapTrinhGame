@@ -18,6 +18,8 @@ namespace Underlab.Game
         public Vector2 playerPosition, playerVelocity;
         public float playerHp, playerOxygen, faintTime;
         public int domeHp, domeMaxHp;
+        // Số phát khiên mái vòm còn lại. -1 = save cũ chưa có trường này => khiên đầy.
+        public int shieldCharges = -1;
         public int[] bank, carried, ammunition;
         public Upgrade[] shopLevels, miningLevels;
         public int turretDamageLevel, turretRotationLevel, bombs;

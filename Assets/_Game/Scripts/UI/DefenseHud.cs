@@ -41,7 +41,6 @@ namespace Underlab.UI
         private float hintLift = 80f;
         private Vector2 domeRest, ammoRest, hintRest;
         private float domeProgress, ammoProgress, domeVelocity, ammoVelocity;
-        private bool ammoRequested;
         private GameObject menuGroup;
         [SerializeField] private UpgradeTreeView upgradeTree;
         [SerializeField] private Button restartButton;
@@ -110,12 +109,15 @@ namespace Underlab.UI
             hudGroup.SetActive(started);
             overlayGroup.SetActive(started && ended);
             pauseMenu.Show(started && game.Paused && !ended);
-            shopGroup.SetActive(!Boss2Events.InCinematic && started && !game.Paused && !ended && shop.Open && shop.Available);
+            bool shopOpen = shop && shop.Open && shop.Available;
+            shopGroup.SetActive(!Boss2Events.InCinematic && started && !game.Paused && !ended && shopOpen);
+            RefreshCrosshair(started, ended, shopOpen);
 
             if (!started)
             {
                 var k = Keyboard.current;
-                if (k != null && (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame)) game.StartRun();
+                if (!game.EntryInProgress && k != null && (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame))
+                    game.StartRun();
                 return;
             }
 
@@ -126,7 +128,6 @@ namespace Underlab.UI
             RefreshHint(ended);
             RefreshBoss();
             RefreshFinalWaveFx();
-            RefreshCrosshair(ended);
             if (overlayGroup.activeSelf) RefreshOverlay();
         }
 
@@ -141,7 +142,7 @@ namespace Underlab.UI
             hpText.text = $"{baseHealth.Current} / {baseHealth.Maximum}";
             damageText.text = turret.SelectedDamage.ToString("0.##");
             bool automatic = turret.AutoFire;
-            autoText.text = Boss2Events.InCinematic ? "TẠM DỪNG" : automatic ? "CÓ" : "CHƯA MỞ";
+            autoText.text = turret.AutoFireLocked ? "TẮT" : Boss2Events.InCinematic ? "TẠM DỪNG" : automatic ? "CÓ" : "CHƯA MỞ";
             autoText.color = automatic ? Cyan : autoLockedColor;
         }
 
@@ -183,14 +184,9 @@ namespace Underlab.UI
         {
             bool playing = !Boss2Events.InCinematic && !game.Paused && !ended && !shop.Open && !Underlab.Lab.LabStation.IsOpen;
             bool mounted = turret.IsMounted;
-            if (!playing || turret.IsMounted || !shop.AtBase) ammoRequested = false;
-            else if (Keyboard.current?.rKey.wasPressedThisFrame == true) ammoRequested = !ammoRequested;
-
-            // Vừa nhận đạn thưởng wave cuối => trượt thanh đạn ra để thấy ô lóe sáng.
-            bool showAmmo = playing && (mounted || ammoRequested || Time.unscaledTime < ammoFlashUntil);
-            ammoInput.interactable = ammoInput.blocksRaycasts = showAmmo;
-            domeProgress = Slide(domeProgress, mounted, ref domeVelocity);
-            ammoProgress = Slide(ammoProgress, showAmmo, ref ammoVelocity);
+            ammoInput.interactable = ammoInput.blocksRaycasts = playing;
+            domeProgress = Slide(domeProgress, mounted || (playing && turret.AutoFireLocked), ref domeVelocity);
+            ammoProgress = Slide(ammoProgress, playing, ref ammoVelocity);
             PositionPanels();
         }
 
@@ -222,11 +218,6 @@ namespace Underlab.UI
                 else if (turret.CanMount) text = "<color=#46D8E6>CHUỘT TRÁI</color> để sử dụng máy tính pháo";
                 else if (shop.Available && !shop.Open) text = "<color=#46D8E6>[E]</color> Cây nâng cấp   ·   <color=#46D8E6>[T]</color> Trạm trộn";
             }
-            if (!game.Paused && !ended && shop.AtBase && !shop.Open && !turret.IsMounted && !Underlab.Lab.LabStation.IsOpen)
-            {
-                if (text != null) text += "   ·   ";
-                text += ammoRequested ? "<color=#46D8E6>[R]</color> Đóng chọn đạn" : "<color=#46D8E6>[R]</color> Chọn đạn";
-            }
             hintGroup.SetActive(text != null);
             if (text != null) hintText.text = text;
         }
@@ -255,6 +246,8 @@ namespace Underlab.UI
         private float ammoFlashUntil, bossAlertStart, bossAlertUntil;
         private GameObject bossAlert;
         private RectTransform bossAlertPanel;
+        private TextMeshProUGUI alertTitle, alertSubtitle;
+        private bool wasLocked;
         private readonly Color[] slotColors = new Color[4];
         private readonly System.Collections.Generic.List<(TextMeshProUGUI text, RectTransform anchor, Vector2 offset, float born)> floaters =
             new System.Collections.Generic.List<(TextMeshProUGUI, RectTransform, Vector2, float)>();
@@ -269,6 +262,9 @@ namespace Underlab.UI
         {
             FinalWaveEvents.MiniBossRewarded -= OnMiniBossRewarded;
             FinalWaveEvents.BossIncoming -= OnBossIncoming;
+            if (crosshair) crosshair.gameObject.SetActive(false);
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
 
         // Vạch mốc 50% và 25% trên thanh máu lớn (con của bossFill nên vẽ đè lên ruột).
@@ -299,9 +295,15 @@ namespace Underlab.UI
             if (healed > 0) Float(hpFill.rectTransform, $"+{healed}", Cyan, new Vector2(0f, 28f));
         }
 
-        private void OnBossIncoming(float seconds)
+        private void OnBossIncoming(float seconds) => ShowBossAlert(seconds, false);
+
+        private void ShowBossAlert(float seconds, bool waveStart)
         {
             if (!bossAlert) BuildBossAlert();
+            alertTitle.text = waveStart ? "WAVE BOSS" : "BOSS";
+            alertTitle.fontSize = waveStart ? 52 : 64;
+            alertSubtitle.text = waveStart ? "VỀ BASE TỰ PHÒNG THỦ" : "Mối nguy lớn đang tiến tới căn cứ!";
+            alertSubtitle.fontSize = waveStart ? 24 : 18;
             bossAlertStart = Time.unscaledTime;
             bossAlertUntil = bossAlertStart + Mathf.Max(.5f, seconds);
             bossAlert.SetActive(true);
@@ -314,9 +316,9 @@ namespace Underlab.UI
                 new Vector2(420f, 120f), new Vector2(.5f, .5f));
             panel.type = Image.Type.Sliced;
             bossAlertPanel = panel.rectTransform;
-            Txt(panel.transform, "Title", "BOSS", 64, CrimsonText, TextAlignmentOptions.Center, new Vector2(.5f, .5f),
+            alertTitle = Txt(panel.transform, "Title", "BOSS", 64, CrimsonText, TextAlignmentOptions.Center, new Vector2(.5f, .5f),
                 new Vector2(0f, 12f), new Vector2(400f, 76f), new Vector2(.5f, .5f));
-            Txt(panel.transform, "Subtitle", "Mối nguy lớn đang tiến tới căn cứ!", 18, AmberLight, TextAlignmentOptions.Center,
+            alertSubtitle = Txt(panel.transform, "Subtitle", "Mối nguy lớn đang tiến tới căn cứ!", 18, AmberLight, TextAlignmentOptions.Center,
                 new Vector2(.5f, .5f), new Vector2(0f, -36f), new Vector2(400f, 28f), new Vector2(.5f, .5f));
             bossAlert.SetActive(false);
         }
@@ -368,9 +370,12 @@ namespace Underlab.UI
                 PlaceFloater(text, anchor, offset, p);
             }
 
+            bool locked = turret.AutoFireLocked;
+            if (locked && !wasLocked) ShowBossAlert(game.spawner.pool.config.bossWaveAlertSeconds, true);
+            wasLocked = locked;
             if (bossAlert && bossAlert.activeSelf)
             {
-                if (now >= bossAlertUntil) bossAlert.SetActive(false);
+                if (!locked || now >= bossAlertUntil) bossAlert.SetActive(false);
                 else
                 {
                     float age = now - bossAlertStart;
@@ -380,9 +385,17 @@ namespace Underlab.UI
             }
         }
 
-        private void RefreshCrosshair(bool ended)
+        private void RefreshCrosshair(bool started, bool ended, bool shopOpen)
         {
-            bool show = !Boss2Events.InCinematic && turret.IsMounted && !shop.Open && !game.Paused && !ended && Mouse.current != null;
+            bool cinematic = Boss2Events.InCinematic;
+            // Demo needs the system cursor for the wave and boss test buttons.
+            bool showCursor = gameObject.scene.name == "Demo_Scene" || !started ||
+                game.Paused || ended || shopOpen || Underlab.Lab.LabStation.IsOpen;
+
+            if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
+            if (Cursor.visible != showCursor) Cursor.visible = showCursor;
+
+            bool show = !showCursor && !cinematic && turret && turret.IsMounted && Mouse.current != null;
             crosshair.gameObject.SetActive(show);
             if (!show) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, Mouse.current.position.ReadValue(), null, out var local);

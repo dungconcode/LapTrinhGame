@@ -349,10 +349,14 @@ MonoBehaviour:
     frames:
     - {fileID: 21300000, guid: 18fc36710dd54894a87312039b4e5d21, type: 3}
   - id: proj_enemy
-    fps: 0
-    status: ai
+    fps: 16
+    status: final
     frames:
-    - {fileID: 21300000, guid: 4a30b86c92581814082bfecd8e6cf2df, type: 3}
+    - {fileID: 9047617804626507769, guid: 4a30b86c92581814082bfecd8e6cf2df, type: 3}
+    - {fileID: -1386756704, guid: 4a30b86c92581814082bfecd8e6cf2df, type: 3}
+    - {fileID: 1624570629, guid: 4a30b86c92581814082bfecd8e6cf2df, type: 3}
+    - {fileID: 437238749, guid: 4a30b86c92581814082bfecd8e6cf2df, type: 3}
+    - {fileID: -785870448, guid: 4a30b86c92581814082bfecd8e6cf2df, type: 3}
   - id: enemy_melee_walk
     fps: 16
     status: final
@@ -1028,7 +1032,7 @@ MonoBehaviour:
     - {fileID: -2502529, guid: a1c102f6ff8c3424cbeca9eaf40971e9, type: 3}
   - id: fx_gas_burst
     fps: 16
-    status: placeholder
+    status: ai
     frames:
     - {fileID: 1113751615, guid: e4f030ff84428fa4487bfa7194e801a6, type: 3}
     - {fileID: 1750048077, guid: e4f030ff84428fa4487bfa7194e801a6, type: 3}
@@ -3649,3 +3653,46 @@ MonoBehaviour:
     - {fileID: 1944295333, guid: 4ec0c0f6be89ae94da62ce35d4018d03, type: 3}
     - {fileID: 2038408794, guid: 4ec0c0f6be89ae94da62ce35d4018d03, type: 3}
     - {fileID: 1021581282, guid: 4ec0c0f6be89ae94da62ce35d4018d03, type: 3}
+  - id: ui_mouse_scroll
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: af3c803d17ff44e47bdd347f992fa8db, type: 3}
+  - id: icon_up_dome_shield
+    fps: 0
+    status: placeholder
+    frames:
+    - {fileID: 21300000, guid: d4574548b25125443ad555a5540bd86a, type: 3}
+  - id: icon_repair_shield
+    fps: 0
+    status: placeholder
+    frames:
+    - {fileID: 21300000, guid: ea1879e398d4f2342ae51d1daea91ede, type: 3}
+  - id: Drilldown_v2 8fr
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 23b670f80dbd4c1a98b16aa5cc2a7d69, type: 3}
+    - {fileID: 21300002, guid: 23b670f80dbd4c1a98b16aa5cc2a7d69, type: 3}
+    - {fileID: 21300004, guid: 23b670f80dbd4c1a98b16aa5cc2a7d69, type: 3}
+    - {fileID: 21300006, guid: 23b670f80dbd4c1a98b16aa5cc2a7d69, type: 3}
+    - {fileID: 21300008, guid: 23b670f80dbd4c1a98b16aa5cc2a7d69, type: 3}
+    - {fileID: 21300010, guid: 23b670f80dbd4c1a98b16aa5cc2a7d69, type: 3}
+    - {fileID: 21300012, guid: 23b670f80dbd4c1a98b16aa5cc2a7d69, type: 3}
+    - {fileID: 21300014, guid: 23b670f80dbd4c1a98b16aa5cc2a7d69, type: 3}
+  - id: idle_v2
+    fps: 0
+    status: final
+    frames:
+    - {fileID: 21300000, guid: 7639954433ac44598ca376386cdbc832, type: 3}
+    - {fileID: 21300002, guid: 7639954433ac44598ca376386cdbc832, type: 3}
+    - {fileID: 21300004, guid: 7639954433ac44598ca376386cdbc832, type: 3}
+    - {fileID: 21300006, guid: 7639954433ac44598ca376386cdbc832, type: 3}
+    - {fileID: 21300008, guid: 7639954433ac44598ca376386cdbc832, type: 3}
+    - {fileID: 21300010, guid: 7639954433ac44598ca376386cdbc832, type: 3}
+    - {fileID: 21300012, guid: 7639954433ac44598ca376386cdbc832, type: 3}
+    - {fileID: 21300014, guid: 7639954433ac44598ca376386cdbc832, type: 3}
+    - {fileID: 21300016, guid: 7639954433ac44598ca376386cdbc832, type: 3}
+    - {fileID: 21300018, guid: 7639954433ac44598ca376386cdbc832, type: 3}
+    - {fileID: 21300020, guid: 7639954433ac44598ca376386cdbc832, type: 3}
+    - {fileID: 21300022, guid: 7639954433ac44598ca376386cdbc832, type: 3}

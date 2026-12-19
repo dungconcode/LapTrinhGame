@@ -79,10 +79,13 @@ namespace Underlab.Lab
             targetImage.enabled = true;
         }
 
+        private ChemistryLabUI labUi;
+        private void OnEnable() => labUi = GetComponentInParent<ChemistryLabUI>();
+
         private void Update()
         {
             if (!IsPlaying || frames == null || frames.Length == 0) return;
-            timer += Time.deltaTime;
+            timer += labUi && labUi.Unscaled ? Time.unscaledDeltaTime : Time.deltaTime;
             float frameDuration = 1f / fps;
             if (timer < frameDuration) return;
             timer -= frameDuration;

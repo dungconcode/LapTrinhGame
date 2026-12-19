@@ -21,14 +21,32 @@ namespace Underlab.UI
         [SerializeField] private RectTransform newGameButton, enterHint;
         [SerializeField] private TextMeshProUGUI errorText;
         [SerializeField, Min(0f)] private float fadeToIntroDuration = .75f;
+        [SerializeField] private AudioClip menuMusic;
+        [SerializeField, Range(0f, 1f)] private float musicVolume = .065f;
+        private AudioSource music;
+        private float musicGain;
         private bool loading;
         private MainMenuSettings settings;
+
+        private void OnEnable()
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
 
         private void Awake()
         {
             Time.timeScale = 1f;
             AudioListener.pause = false;
             AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.master", 10) / 10f);
+            if (menuMusic)
+            {
+                music = gameObject.AddComponent<AudioSource>();
+                music.clip = menuMusic;
+                music.loop = true;
+                music.volume = 0f;
+                music.Play();
+            }
             var menuRoot = continueButton ? continueButton.GetComponentInParent<Canvas>()?.transform : transform;
             foreach (var label in (menuRoot ? menuRoot : transform).GetComponentsInChildren<TextMeshProUGUI>(true))
                 label.font = GameFonts.MainTMP;
@@ -50,6 +68,14 @@ namespace Underlab.UI
 
         private void Update()
         {
+            if (music)
+            {
+                musicGain = loading
+                    ? Mathf.MoveTowards(musicGain, 0f, Time.unscaledDeltaTime / Mathf.Max(.01f, fadeToIntroDuration))
+                    : Mathf.MoveTowards(musicGain, 1f, Time.unscaledDeltaTime / 2f);
+                music.volume = musicGain * musicVolume * Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.music", 9) / 10f);
+            }
+            if (loading) return;
             var keyboard = Keyboard.current;
             if (settings?.IsOpen == true)
             {
@@ -90,19 +116,11 @@ namespace Underlab.UI
                 errorText.text = "Không thể tạo lượt chơi mới.";
                 return;
             }
-            loading = true;
-            var canvas = continueButton.GetComponentInParent<Canvas>();
-            var overlay = Stretch(Img(canvas.transform, "Fade to Intro", null, Vector2.zero, Vector2.zero, Vector2.zero));
-            overlay.color = new Color(0f, 0f, 0f, 0f);
-            overlay.raycastTarget = true;
-            DOTween.Sequence().SetUpdate(true).SetLink(gameObject)
-                .Append(overlay.DOFade(1f, fadeToIntroDuration).SetEase(Ease.InOutSine))
-                .AppendInterval(.05f)
-                .OnComplete(() =>
-                {
-                    SaveManager.PendingNewGame = true;
-                    SaveManager.LoadScene(SaveManager.IntroScene);
-                });
+            FadeOut(() =>
+            {
+                SaveManager.PendingNewGame = true;
+                SaveManager.LoadScene(SaveManager.IntroScene);
+            });
         }
 
         public void ContinueGame()
@@ -115,9 +133,24 @@ namespace Underlab.UI
                 errorText.text = "Không đọc được lượt chơi đã lưu.";
                 return;
             }
+            FadeOut(() =>
+            {
+                SaveManager.PendingLoad = data;
+                SaveManager.LoadScene(data.scene);
+            });
+        }
+
+        private void FadeOut(TweenCallback onFinished)
+        {
             loading = true;
-            SaveManager.PendingLoad = data;
-            SaveManager.LoadScene(data.scene);
+            var canvas = continueButton.GetComponentInParent<Canvas>();
+            var overlay = Stretch(Img(canvas.transform, "Menu Fade Out", null, Vector2.zero, Vector2.zero, Vector2.zero));
+            overlay.color = new Color(0f, 0f, 0f, 0f);
+            overlay.raycastTarget = true;
+            DOTween.Sequence().SetUpdate(true).SetLink(gameObject)
+                .Append(overlay.DOFade(1f, fadeToIntroDuration).SetEase(Ease.InOutSine))
+                .AppendInterval(.05f)
+                .OnComplete(onFinished);
         }
 
         public void QuitGame()

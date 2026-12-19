@@ -49,7 +49,7 @@ MonoBehaviour:
     ratioText: "1 S : 1 O<sub>2</sub> : 1 H<sub>2</sub>O \u2192 5 vi\u00ean"
     effectText: "\u0102n m\xF2n gi\xE1p d\u1EA7n theo th\u1EDDi gian\n(ch\u1EA5m
       xanh tr\xEAn \u0111\u1EA7u qu\xE1i)"
-    reactorImpactText: "Kh\xF4ng"
+    reactorImpactText: "Ph\xE1 v\u1EE1 gi\xE1p v\xE0 khi\xEAn"
     outputPerBatch: 5
     reactionDuration: 5
     requiresCatalyst: 0
@@ -115,8 +115,7 @@ MonoBehaviour:
     ratioText: "1 Mg : 1 O<sub>2</sub> \u2192 5 vi\xEAn (nhi\u1EC7t ph\u1EA3n \u1EE9ng cao)"
     effectText: "S\xE1t th\u01B0\u01A1ng n\u1ED5 l\u1EDBn & thi\xEAu \u0111\u1ED1t\n(g\xE2y
       ch\xE1y lan tr\xEAn m\u1EE5c ti\xEAu)"
-    reactorImpactText: "T\u0103ng nh\u1EB9 nhi\u1EC7t l\xF2 khi b\u1EAFn li\xEAn
-      t\u1EE5c"
+    reactorImpactText: "G\xE2y thi\xEAu \u0111\u1ED1t m\u1EA1nh"
     outputPerBatch: 5
     reactionDuration: 3
     requiresCatalyst: 0
@@ -174,7 +173,7 @@ MonoBehaviour:
       th\u1EA5p)"
     effectText: "L\xE0m ch\u1EADm m\u1EA1nh & \u0111\xF3ng b\u0103ng qu\xE1i\n(kh\u1EAFc
       ch\u1EBF qu\xE1i dung nham)"
-    reactorImpactText: "L\xE0m m\xE1t nh\u1EB9 l\xF2 ph\u1EA3n \u1EE9ng"
+    reactorImpactText: "C\xF3 th\u1EC3 ph\xE1 c\u1EA7u l\u1EEDa"
     outputPerBatch: 5
     reactionDuration: 3
     requiresCatalyst: 0

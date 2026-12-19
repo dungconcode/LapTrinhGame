@@ -33,21 +33,22 @@ namespace Underlab.Defense
         public Vector2Int scrapeLoops = new(1, 2);
         [Header("Khiên, triệu hồi và tinh thể")]
         [Range(0, 1)] public float summonStopFraction = .5f;
-        public float shieldSeconds = 10, stunSeconds = 5;
+        public float shieldSeconds = 15, stunSeconds = 5;
         public Durability shield = new() { total = 120, normal = 8, ice = 15, fire = 15, acid = 24 };
         public Vector3 cracks = new(1f/3, 2f/3, .9f);
-        public Vector2 shieldOffset = new(-.07f, .06f), shieldRadii = new(2.8f, 3.05f);
+        public Vector2 shieldOffset = new(-.07f, .06f), shieldRadii = new(2.88f, 2.88f);
         public Vector2 airShieldOffset = new(.44f, .06f);
         [Min(.01f)] public float airShieldRadius = 2.08f;
         [Min(0)] public int summonCount = 4;
         public EnemyKind[] summonKinds = { EnemyKind.Melee, EnemyKind.Flying, EnemyKind.Ranged };
         public float summonSpacing = .8f;
-        public float castHoldSeconds = 1, crystalHitDelay = .4f, groundAttackInterval = 6;
+        public float castHoldSeconds = 1, crystalHitDelay = .4f;
         [Min(1)] public int castShots = 2;
+        [Min(0f)] public float crystalSlashLead = .15f;
         [Header("Bay và thiên thạch")]
         public float hoverHeight = 5, flySpeed = 6;
         public float meteorSpeed = 6, meteorRadius = 1.7f, minDistanceFromBoss = 6;
-        public float warnSeconds = .5f, meteorGap = 1, airSeconds = 40;
+        public float warnSeconds = .5f, meteorGap = 1;
         [Min(1)] public int maxMeteors = 4;
         public Durability meteor = new() { total = 30, normal = 3, ice = 10, fire = 6, acid = 6 };
         [Header("Rung camera")]

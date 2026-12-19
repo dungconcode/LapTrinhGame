@@ -36,10 +36,23 @@ namespace Underlab.Defense
         }
         public int baseHealth = 500, repairAmount = 100, baseHealthBonus = 100;
         [Range(0f, 1f)] public float upgradeRepairFraction = .20f;
+        [Header("Khiên mái vòm (DomeGlassRim)")]
+        [Tooltip("Số phát khiên chặn theo cấp Nâng cấp khiên: phần tử 0 = chưa mua, 1..4 = cấp 1..4")]
+        public int[] shieldHitsByLevel = { 2, 3, 4, 6, 8 };
+        [Tooltip("Alpha viền kính khi khiên hết phát (đầy phát = 1)")]
+        [Range(0f, 1f)] public float shieldMinAlpha = .5f;
+        [Tooltip("Alpha thấp nhất khi nháy báo base bị đánh lúc khiên đã hết")]
+        [Range(0f, 1f)] public float shieldFlashMinAlpha = .3f;
+        [Min(0f)] public float shieldFadeSeconds = .15f, shieldFlashSeconds = .3f;
+        /// <summary>Số phát khiên tối đa ở cấp nâng cấp level (kẹp vào bảng).</summary>
+        public int ShieldHits(int level) => shieldHitsByLevel == null || shieldHitsByLevel.Length == 0 ? 0 :
+            Mathf.Max(0, shieldHitsByLevel[Mathf.Clamp(level, 0, shieldHitsByLevel.Length - 1)]);
         public float rotationSpeed = 180, fireSeconds = .3f, projectileSpeed = 22, projectileLifetime = 3;
         public float damageUpgrade = .25f, rotationUpgrade = .2f, hitRadius = .65f;
         [Tooltip("Nhịp bắn giảm theo mỗi cấp Tốc độ bắn (0,1 = -10%/cấp)")]
         public float fireRateUpgrade = .1f;
+        [Range(0.01f, 1f)] public float autoFireStatMultiplier = .9f;
+        [Min(.5f)] public float bossWaveAlertSeconds = 4f;
         [Tooltip("Tự động bắn: tầm tìm quái (ô) và độ lệch góc tối đa để nhả đạn")]
         public float autoFireRange = 30f, autoFireAimTolerance = 6f;
         public float bossPatternSeconds = 6, bossChargeMultiplier = 3;

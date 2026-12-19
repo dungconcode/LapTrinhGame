@@ -34,6 +34,7 @@ namespace Underlab.UI
             [System.NonSerialized] public UpgradeNode Node;
             public TMP_Text Name;
             public Image CostOre;
+            [System.NonSerialized] public Image SecondOre;
             public Button PriceButton;
             public UpgradeTreePointer TagPointer, RingPointer;
             public int Tier;
@@ -77,6 +78,8 @@ namespace Underlab.UI
         [SerializeField] private TMP_Text title, categoryBadge, description, stats, status;
         [SerializeField] private Button close, footerBuy;
         private Cell selected;
+        private TextMeshProUGUI keyHint;
+        private RectTransform hintPanel;
 
         private Vector3 designScale;
         private readonly List<Cell> boundCells = new();
@@ -109,14 +112,23 @@ namespace Underlab.UI
                 if (!cell.Valid(this)) continue;
                 cell.Node = node;
                 cell.Name.text = node.displayName;
-                cell.Icon.sprite = ArtDatabase.GetSprite(MapNodeIcon(node.icon));
+                cell.Icon.sprite = NodeSprite(node.icon);
                 var price = node.LevelData(cell.Tier).costs;
                 if (cell.CostOre && price is { Length: > 0 })
                 {
-                    var resource = price.Any(c => c.resource == ResourceType.Gold) ? ResourceType.Gold : price[0].resource;
-                    int index = System.Array.IndexOf(Resources, resource);
-                    cell.CostOre.sprite = index >= 0 ? ArtDatabase.GetSprite(OreIcons[index]) : null;
-                    cell.CostOre.enabled = cell.CostOre.sprite != null;
+                    BindOre(cell.CostOre, price[0].resource);
+                    if (price.Length == 2)
+                    {
+                        // Chia nhãn 76 px thành hai cặp biểu tượng và số lượng.
+                        cell.SecondOre = Instantiate(cell.CostOre, cell.CostOre.transform.parent);
+                        BindOre(cell.SecondOre, price[1].resource);
+                        cell.CostOre.rectTransform.sizeDelta = cell.SecondOre.rectTransform.sizeDelta = new Vector2(14, 14);
+                        cell.CostOre.rectTransform.anchoredPosition = new Vector2(9, 0);
+                        cell.SecondOre.rectTransform.anchoredPosition = new Vector2(40, 0);
+                        cell.PriceLabel.rectTransform.anchoredPosition = new Vector2(24, 0);
+                        cell.PriceLabel.rectTransform.sizeDelta = new Vector2(49, 22);
+                        cell.PriceLabel.alignment = TextAlignmentOptions.Left;
+                    }
                 }
                 cell.TagPointer.Enter = cell.RingPointer.Enter = () => selected = cell;
                 cell.RingPointer.Click = () => { selected = cell; Purchase(); };
@@ -131,6 +143,20 @@ namespace Underlab.UI
                         Debug.LogWarning($"[UpgradeTreeView] Prefab thiếu node {node.id} cấp {i + 1}", this);
             }
             selected = boundCells.FirstOrDefault();
+            var panel = DefenseHud.Img(design, "KeyHint", "ui_panel_inset_metal",
+                Vector2.one * .5f, Vector2.zero, new Vector2(228f, 38f), Vector2.one * .5f);
+            panel.type = Image.Type.Sliced;
+            hintPanel = panel.rectTransform;
+            keyHint = DefenseHud.Txt(panel.transform, "Binding", "", 17, AmberLight, TextAlignmentOptions.Center,
+                Vector2.one * .5f, Vector2.zero, new Vector2(220f, 32f), Vector2.one * .5f);
+            panel.gameObject.SetActive(false);
+        }
+
+        private static void BindOre(Image image, ResourceType resource)
+        {
+            int index = System.Array.IndexOf(Resources, resource);
+            image.sprite = index >= 0 ? ArtDatabase.GetSprite(OreIcons[index]) : null;
+            image.enabled = image.sprite != null;
         }
 
         private void LateUpdate()
@@ -160,6 +186,8 @@ namespace Underlab.UI
             "pack" => "icon_up_carry",
             "shield" => "icon_up_base_hp",
             "wrench" => "icon_repair",
+            "shieldfix" => "icon_repair_shield",
+            "domeshield" => "icon_up_dome_shield",
             "burst" => "icon_up_turret_dmg",
             "bolt" => "icon_power",
             "rotate" => "icon_up_turret_rot",
@@ -169,6 +197,32 @@ namespace Underlab.UI
             "lift" => "icon_lift",
             _ => "icon_up_drill"
         };
+
+        // Icon khiên mới chờ chạy Generate Missing Placeholders => tạm dùng icon căn cứ có sẵn.
+        private static Sprite NodeSprite(string iconKey) => ArtDatabase.GetSprite(MapNodeIcon(iconKey)) ??
+            ArtDatabase.GetSprite(iconKey == "shieldfix" ? "icon_repair" : iconKey == "domeshield" ? "icon_up_base_hp" : "icon_up_drill");
+
+        private void RefreshKeyHint()
+        {
+            bool bomb = selected.id == UpgradeIds.Blast;
+            bool show = bomb || selected.id == UpgradeIds.Lift;
+            hintPanel.gameObject.SetActive(show);
+            if (!show) return;
+
+            var action = InputSystem.actions?.FindAction(bomb ? "Player/Crouch" : "Player/Interact");
+            int binding = action?.GetBindingIndex(InputBinding.MaskByGroup("Keyboard&Mouse")) ?? -1;
+            const InputBinding.DisplayStringOptions options = InputBinding.DisplayStringOptions.DontIncludeInteractions;
+            string key = binding >= 0 ? action.GetBindingDisplayString(binding, options) : action?.GetBindingDisplayString(options);
+            keyHint.text = bomb ? $"Bấm [{key}] để đặt bom" : $"Bấm [{key}] ở thang để gọi";
+            var price = selected.Price.rectTransform;
+            if (hintPanel.parent != price)
+            {
+                hintPanel.SetParent(price, false);
+                hintPanel.anchorMin = hintPanel.anchorMax = new Vector2(1f, .5f);
+                hintPanel.pivot = new Vector2(0f, .5f);
+                hintPanel.anchoredPosition = Vector2.right * 10f;
+            }
+        }
 
         private void Refresh()
         {
@@ -196,6 +250,7 @@ namespace Underlab.UI
                 cell.OkPip.enabled = owned;
 
                 var costOre = cell.CostOre;
+                if (cell.SecondOre) cell.SecondOre.gameObject.SetActive(!owned);
                 if (costOre) costOre.gameObject.SetActive(!owned && cell.Node.LevelData(cell.Tier).costs is { Length: > 0 });
                 if (owned)
                 {
@@ -205,17 +260,20 @@ namespace Underlab.UI
                 else
                 {
                     var price = cell.Node.LevelData(cell.Tier).costs ?? System.Array.Empty<UpgradeCost>();
-                    cell.PriceLabel.text = string.Join("+", price.Select(c => c.amount)) + (cell.Node.LevelData(cell.Tier).placeholderPrice ? "*" : "");
+                    cell.PriceLabel.text = price.Length == 2
+                        ? $"{price[0].amount}<pos=31>{price[1].amount}"
+                        : string.Join("+", price.Select(c => c.amount));
                     cell.PriceLabel.color = locked ? TextMuted : cell.PriceColor;
                 }
             }
 
             if (selected == null) return;
+            RefreshKeyHint();
             var node = selected.Node;
             var target = node.LevelData(selected.Tier);
             int level = shop.Level(node.id);
 
-            detailIcon.sprite = ArtDatabase.GetSprite(MapNodeIcon(node.icon));
+            detailIcon.sprite = NodeSprite(node.icon);
             title.text = node.repeatable ? node.displayName : $"{node.displayName} · Cấp {selected.Tier + 1}";
             int catIdx = Mathf.Clamp((int)node.category, 0, Groups.Length - 1);
             categoryBadge.text = Groups[catIdx];
@@ -224,6 +282,10 @@ namespace Underlab.UI
             string before = level == 0 ? node.baseStat : node.LevelData(level - 1).stat;
             if (node.id == UpgradeTreeIds.Repair && health)
                 stats.text = $"Máu căn cứ\n<color=#46D8E6>{health.Current} → {Mathf.Min(health.Maximum, health.Current + health.UpgradeRepairAmount)}</color> / {health.Maximum}";
+            else if (node.id == UpgradeTreeIds.ShieldRepair && health)
+                stats.text = $"Khiên mái vòm\n<color=#46D8E6>{health.ShieldCharges} → {health.ShieldMax}</color> / {health.ShieldMax} phát";
+            else if (node.id == UpgradeTreeIds.DomeShield && health)
+                stats.text = $"{node.statLabel}\n<color=#46D8E6>{health.ShieldMax} → {health.config.ShieldHits(Mathf.Max(level, selected.Tier + 1))} phát</color>";
             else if (node.id == UpgradeTreeIds.BaseHp && health)
                 stats.text = $"Máu tối đa\n<color=#46D8E6>{health.Maximum} → {health.Maximum + Mathf.Max(0, selected.Tier + 1 - level) * health.config.baseHealthBonus}</color>";
             else

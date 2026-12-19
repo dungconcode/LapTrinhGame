@@ -34,15 +34,18 @@ namespace Underlab.Mining
         [Range(0f, 1f)] public float loadSlowFactor = 0.5f;
         [Tooltip("Hệ số lực jetpack — mang nặng thì bay lên khó")]
         public AnimationCurve thrustByLoad = AnimationCurve.Linear(0f, 1f, 1f, 0.6f);
-        [Tooltip("Tải từ mức này trở lên thì dùng anim char_player_carry")]
-        [Range(0f, 1f)] public float carryAnimThreshold = 0.6f;
 
         [Header("Nhặt quặng")]
         [Tooltip("Bán kính hút quặng về phía người")]
         public float magnetRadius = 1.6f;
-        public float magnetSpeed = 4.5f;
+        public float magnetSpeed = 5f;
         [Tooltip("Khoảng cách coi như đã nhặt")]
         public float collectRadius = 0.6f;
+
+        [Header("Vứt quặng")]
+        [Min(0f)] public float droppedOrePickupDelay = 1.5f;
+        [Min(0f)] public float dropOffset = 0.5f;
+        public Vector2 dropVelocity = new Vector2(3f, 2f);
 
         public ResourceWeight GetResource(ResourceType type)
         {

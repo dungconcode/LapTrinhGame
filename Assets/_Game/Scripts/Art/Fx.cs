@@ -230,13 +230,18 @@ namespace Underlab.Art
             Shake(0.05f, 0.1f);
         }
 
-        /// <summary>Quái tầm xa phun axit ở miệng.</summary>
+        /// <summary>Chớp năng lượng khi quái tầm xa nhả đạn.</summary>
         public static void EnemySpit(Vector3 mouth, Vector3 dir)
         {
             float a = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-            Burst(Kind.Glow, mouth, 1, Acid, Color.white, 0f, size: 0.8f);
-            Burst(Kind.Drop, mouth, 8, Acid, new Color(0.85f, 1f, 0.4f), 4f, a, 40f, 0.9f);
-            Burst(Kind.Dust, mouth, 3, new Color(0.5f, 1f, 0.3f, 0.45f), new Color(0.3f, 0.7f, 0.2f, 0.35f), 0.8f, a, 50f, 0.6f);
+            Burst(Kind.Glow, mouth, 1, EnemyCore, Color.white, 0f, size: 0.65f);
+            Burst(Kind.Spark, mouth, 7, Color.white, EnemyCore, 4f, a, 40f, 0.7f);
+        }
+
+        public static void EnemyShotImpact(Vector3 pos)
+        {
+            Burst(Kind.Glow, pos, 1, EnemyCore, Color.white, 0f, size: 0.9f);
+            Burst(Kind.Spark, pos, 12, Color.white, EnemyCore, 5f, 90f, 260f, 0.85f);
         }
 
         /// <summary>Axit trúng base: tung toé giọt xanh + sương.</summary>
@@ -303,7 +308,7 @@ namespace Underlab.Art
             ("Chớp nòng pháo",   p => Muzzle(p, 0f, 0)),
             ("Kính base vỡ",     p => GlassHit(p)),
             ("Quái cắn / vồ",    p => EnemyBite(p, Vector3.right)),
-            ("Quái phun axit",   p => EnemySpit(p, Vector3.right)),
+            ("Quái bắn năng lượng", p => EnemySpit(p, Vector3.right)),
             ("Axit trúng base",  p => AcidSplash(p)),
             ("Boss bắn pha lê",  p => BossShot(p, Vector3.right)),
             ("Pha lê vỡ",        p => CrystalShatter(p)),

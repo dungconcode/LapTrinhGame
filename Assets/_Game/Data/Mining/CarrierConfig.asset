@@ -38,7 +38,7 @@ MonoBehaviour:
     weight: 4
     displayName: "V\xE0ng"
     chemicalSymbol: Au
-  loadSlowFactor: 0.55
+  loadSlowFactor: 0.65
   thrustByLoad:
     serializedVersion: 2
     m_Curve:
@@ -46,15 +46,15 @@ MonoBehaviour:
       time: 0
       value: 1
       inSlope: 0
-      outSlope: -0.39999998
+      outSlope: -0.5
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
       time: 1
-      value: 0.6
-      inSlope: -0.39999998
+      value: 0.5
+      inSlope: -0.5
       outSlope: 0
       tangentMode: 0
       weightedMode: 0
@@ -63,7 +63,9 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  carryAnimThreshold: 0.6
   magnetRadius: 1.6
-  magnetSpeed: 4.5
+  magnetSpeed: 5
   collectRadius: 0.6
+  droppedOrePickupDelay: 1.5
+  dropOffset: 0.5
+  dropVelocity: {x: 3, y: 2}

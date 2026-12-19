@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b042fb65afb58234b9ee919ec0e12eb2, type: 3}
   m_Name: VitalsConfig
   m_EditorClassIdentifier: 
-  defaultOxygenCapacity: 100
+  defaultOxygenCapacity: 70
   oxygenDrain: 1
   oxygenDrainPerDepth: 0.02
   oxygenRefill: 40

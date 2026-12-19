@@ -1,6 +1,7 @@
 using Underlab.Core;
 using Underlab.Defense;
 using Underlab.Lab;
+using Underlab.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,9 +18,11 @@ namespace Underlab.Game
         public bool Started { get; private set; }
         public bool Paused { get; private set; }
         /// <summary>Đồng hồ wave đứng yên khi đang mở cây nâng cấp (E), phòng lab (T) hoặc tạm dừng.</summary>
-        public bool WaveTimerFrozen => Paused || LabStation.IsOpen || (shop && shop.Open);
+        public bool WaveTimerFrozen => EntryInProgress || Paused || LabStation.IsOpen || (shop && shop.Open);
         internal System.Func<bool> ClosePauseSettings { get; set; }
         private DefenseShop shop;
+        private PlayerSpawnIntro playerIntro;
+        internal bool PlayerSpawning => playerIntro && playerIntro.Playing;
         private bool warned;
         private void OnEnable()
         {
@@ -30,6 +33,8 @@ namespace Underlab.Game
             GameEvents.BaseHpChanged -= OnHealth;
             if (lab) lab.TutorialCheckpoint -= SaveLabTutorial;
             if (saveShop) saveShop.PurchaseCompleted -= SavePurchase;
+            if (EntryInProgress && playerIntro) playerIntro.Cancel();
+            ReleaseEntryUi();
             Time.timeScale = 1;
         }
         private void Start()
@@ -39,13 +44,22 @@ namespace Underlab.Game
             AudioListener.pause = false;
             AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.master", 10) / 10f);
             InitializeSaveFlow();
+            LockEntryUi();
         }
         public void StartRun()
         {
             if (Started) return;
-            Time.timeScale = 1;
+            Time.timeScale = EntryInProgress ? 0f : 1f;
             Started = true;
             Wave = 0;
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            {
+                playerIntro = root.GetComponentInChildren<PlayerSpawnIntro>();
+                if (!playerIntro) continue;
+                if (EntryInProgress) playerIntro.Prepare();
+                else playerIntro.Play();
+                break;
+            }
             if (IsGameplayScene && lab) lab.BeginTutorial();
             Mining();
         }
@@ -56,7 +70,7 @@ namespace Underlab.Game
         }
         public void BeginWave()
         {
-            if (!Started || Phase != GamePhase.Mining || Paused) return;
+            if (!Started || Phase != GamePhase.Mining || Paused || EntryInProgress || PlayerSpawning) return;
             Remaining = 0; GameEvents.RaiseWaveCountdown(0);
             if (persistentRun)
             {
@@ -67,17 +81,17 @@ namespace Underlab.Game
         }
         private void StartDefense()
         {
-            SetPhase(GamePhase.Defense); GameEvents.RaiseWaveStarted(Wave + 1); spawner.Begin(Wave);
+            SetPhase(GamePhase.Defense); GameEvents.RaiseWaveStarted(Wave + 1); spawner.Begin(Wave, IsGameplayScene);
         }
         private void Update()
         {
-            if (loadingScene || ApplyPendingRun()) return;
-            if (Started && !Paused && Phase == GamePhase.Mining && lab &&
+            if (loadingScene || ApplyPendingRun() || EntryInProgress) return;
+            if (Started && !Paused && !PlayerSpawning && Phase == GamePhase.Mining && lab &&
                 (!tutorialDeposit || !tutorialDeposit.IsDepositing)) lab.TryBeginCraftingTutorial();
             if (lab && lab.TutorialInProgress) return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && Started && Phase < GamePhase.Victory &&
                 (!Paused || ClosePauseSettings?.Invoke() != true)) TogglePause();
-            if (!Started || Paused) return;
+            if (!Started || Paused || PlayerSpawning) return;
             if (Phase == GamePhase.Mining)
             {
                 // Chỉ dừng đồng hồ, không đụng timeScale để phản ứng trong lab vẫn chạy.
@@ -134,7 +148,13 @@ namespace Underlab.Game
             Time.timeScale = 0;
         }
         private void SetPhase(GamePhase phase) { Phase = phase; GameEvents.RaisePhaseChanged(phase); }
-        public void TogglePause() { Paused = !Paused; Time.timeScale = Paused ? 0 : 1; AudioListener.pause = Paused; }
+        public void TogglePause()
+        {
+            if (EntryInProgress || PlayerSpawning) return;
+            Paused = !Paused;
+            Time.timeScale = Paused ? 0f : 1f;
+            AudioListener.pause = Paused;
+        }
         internal void ReturnToMenu()
         {
             if (loadingScene) return;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Underlab.Art;
@@ -8,134 +9,70 @@ using Underlab.Player;
 namespace Underlab.Mining
 {
     /// <summary>
-    /// Vứt bớt quặng để dọn chỗ.
-    ///   Q: đổi loại định vứt (xoay vòng giữa các loại đang có trong túi)
-    ///   G: vứt 1 cục loại đang chọn · giữ G: vứt liên tục
-    /// Quặng vứt ra không bị hút lại cho tới khi player đi xa (tránh vứt xong hút về ngay).
-    /// (Q/G đọc thẳng bàn phím qua Input System để khỏi sửa file InputSystem_Actions dùng chung.)
+    /// Cuộn chuột để chọn ô quặng, nhấn G để vứt một cục ở ô đang chọn.
     /// </summary>
     [RequireComponent(typeof(Carrier), typeof(PlayerController))]
     public class OreDropper : MonoBehaviour
     {
-        [SerializeField] private float repeatDelay = 0.35f;
-        [SerializeField] private float repeatInterval = 0.12f;
-        [SerializeField] private float tossSpeed = 3f;
-        [Tooltip("Phải đi xa hơn chừng này (ô) thì quặng đã vứt mới hút lại được")]
-        [SerializeField] private float leaveDistance = 2.3f;
+        private static readonly ResourceType[] Order =
+            { ResourceType.Iron, ResourceType.Sulfur, ResourceType.Magnesium, ResourceType.KCl, ResourceType.Ice, ResourceType.Gold };
 
-        /// <summary>Loại đang chọn để vứt; null nếu túi rỗng.</summary>
-        public ResourceType? Selected { get; private set; }
-        public event Action<ResourceType?> SelectedChanged;
+        public static int SlotCount => Order.Length;
+        public static ResourceType ResourceAt(int slot) => Order[slot];
+        public int SelectedSlot { get; private set; }
+        public event Action<int> SelectedChanged;
 
         private Carrier carrier;
         private PlayerController player;
         private Collider2D playerCollider;
-        private float holdTimer;
-
-        private static readonly ResourceType[] Order =
-            { ResourceType.Iron, ResourceType.Sulfur, ResourceType.Magnesium, ResourceType.KCl, ResourceType.Ice, ResourceType.Gold };
+        private ContactFilter2D dropFilter;
+        private readonly List<RaycastHit2D> dropHits = new List<RaycastHit2D>();
 
         private void Awake()
         {
             carrier = GetComponent<Carrier>();
             player = GetComponent<PlayerController>();
             playerCollider = GetComponent<Collider2D>();
+            dropFilter.SetLayerMask(Physics2D.GetLayerCollisionMask(gameObject.layer));
+            dropFilter.useTriggers = false;
         }
-
-        private int enabledFrame;
-
-        private void OnEnable()
-        {
-            carrier.Changed += Validate;
-            enabledFrame = Time.frameCount;
-        }
-
-        private void OnDisable() => carrier.Changed -= Validate;
 
         private void Update()
         {
-            if (Time.timeScale == 0f) return;
-            var k = Keyboard.current;
-            if (k == null) return;
-            // Bỏ qua frame vừa bật lại: Q cũng là phím thoát pháo (Dev B) — player được bật lại đúng frame đó.
-            if (Time.frameCount == enabledFrame) return;
-
-            if (k.qKey.wasPressedThisFrame) Cycle();
-
-            if (k.gKey.wasPressedThisFrame)
+            if (Time.timeScale == 0f || !player.isActiveAndEnabled) return;
+            float scroll = Mouse.current?.scroll.ReadValue().y ?? 0f;
+            if (scroll != 0f)
             {
-                DropOne();
-                holdTimer = repeatDelay;
+                int step = scroll > 0f ? 1 : -1;
+                SelectedSlot = (SelectedSlot + step + SlotCount) % SlotCount;
+                SelectedChanged?.Invoke(SelectedSlot);
             }
-            else if (k.gKey.isPressed)
-            {
-                holdTimer -= Time.deltaTime;
-                if (holdTimer <= 0f)
-                {
-                    DropOne();
-                    holdTimer = repeatInterval;
-                }
-            }
-        }
-
-        /// <summary>Chọn loại tiếp theo đang có trong túi.</summary>
-        public void Cycle()
-        {
-            if (carrier.IsEmpty)
-            {
-                Say("Túi rỗng", Color.white);
-                return;
-            }
-            int start = Selected.HasValue ? Array.IndexOf(Order, Selected.Value) : -1;
-            for (int i = 1; i <= Order.Length; i++)
-            {
-                var t = Order[(start + i + Order.Length) % Order.Length];
-                if (carrier.Get(t) <= 0) continue;
-                SetSelected(t);
-                Say($"Chọn vứt: {CarrierFeedback.DisplayName(t)} ({carrier.Get(t)})", CarrierFeedback.DisplayColor(t));
-                return;
-            }
+            if (Keyboard.current?.gKey.wasPressedThisFrame == true) DropOne();
         }
 
         public void DropOne()
         {
-            if (!Selected.HasValue || carrier.Get(Selected.Value) <= 0)
-            {
-                Validate();
-                if (!Selected.HasValue) { Say("Túi rỗng", Color.white); return; }
-            }
-
-            var t = Selected.Value;
+            var t = ResourceAt(SelectedSlot);
             if (carrier.Remove(t, 1) <= 0) return;
 
-            var pos = transform.position + Vector3.up * 0.5f + Vector3.right * player.Facing * 0.3f;
-            var ore = OrePickup.Spawn(t, 1, pos, playerCollider, 0f, 0f);
-            ore.BlockUntilLeave(transform, leaveDistance);
-            ore.GetComponent<Rigidbody2D>().linearVelocity = new Vector2(player.Facing * tossSpeed, 2f);
+            var config = carrier.Config;
+            var origin = transform.position + Vector3.up * 0.4f;
+            Vector2 direction = Vector2.right * player.Facing;
+            float distance = config.dropOffset;
+            Physics2D.CircleCast(origin, OrePickup.ColliderRadius, direction, dropFilter, dropHits, distance);
+            // Thu ngắn khoảng văng khi đứng sát vách để quặng không lọt vào đất.
+            foreach (var hit in dropHits)
+            {
+                if (hit.collider == playerCollider || hit.collider.TryGetComponent<OrePickup>(out _)) continue;
+                distance = Mathf.Min(distance, Mathf.Max(0f, hit.distance - 0.02f));
+            }
+            Vector3 pos = origin + (Vector3)(direction * distance);
+            var ore = OrePickup.Spawn(t, 1, pos, playerCollider, 0f, config.droppedOrePickupDelay);
+            ore.GetComponent<Rigidbody2D>().linearVelocity =
+                new Vector2(player.Facing * config.dropVelocity.x, config.dropVelocity.y);
             if (TryGetComponent<MiningAudio>(out var sfx)) sfx.PlayDrop(); // không dùng ?. với component Unity
             FloatingText.Spawn($"-1 {CarrierFeedback.DisplayName(t)}", transform.position + Vector3.up * 1.1f,
                 CarrierFeedback.DisplayColor(t), duration: 0.7f, size: 0.8f);
         }
-
-        /// <summary>Giữ lựa chọn hợp lệ: hết loại đang chọn thì tự nhảy sang loại khác còn trong túi.</summary>
-        private void Validate()
-        {
-            if (Selected.HasValue && carrier.Get(Selected.Value) > 0) return;
-            foreach (var t in Order)
-            {
-                if (carrier.Get(t) > 0) { SetSelected(t); return; }
-            }
-            SetSelected(null);
-        }
-
-        private void SetSelected(ResourceType? t)
-        {
-            if (Selected == t) return;
-            Selected = t;
-            SelectedChanged?.Invoke(t);
-        }
-
-        private void Say(string text, Color c) =>
-            FloatingText.Spawn(text, transform.position + Vector3.up * 1.3f, c, duration: 1f, size: 0.8f);
     }
 }

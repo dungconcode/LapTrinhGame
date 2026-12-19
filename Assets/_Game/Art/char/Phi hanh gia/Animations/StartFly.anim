@@ -22,7 +22,7 @@ AnimationClip:
         time: 0
         value: {x: -0.012572988, y: 0.46035, z: 0}
         inSlope: {x: -0.013859998, y: 0.5280006, z: 0}
-        outSlope: {x: -0.013859998, y: 0.5280006, z: 0}
+        outSlope: {x: Infinity, y: Infinity, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -31,7 +31,7 @@ AnimationClip:
         time: 0.05
         value: {x: -0.013265988, y: 0.48675004, z: 0}
         inSlope: {x: -0.009899996, y: 0.4125002, z: 0}
-        outSlope: {x: -0.009899996, y: 0.4125002, z: 0}
+        outSlope: {x: Infinity, y: Infinity, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -40,7 +40,7 @@ AnimationClip:
         time: 0.1
         value: {x: -0.013562988, y: 0.5016, z: 0}
         inSlope: {x: -0.003959993, y: 0.16499966, z: 0}
-        outSlope: {x: -0.003959993, y: 0.16499966, z: 0}
+        outSlope: {x: Infinity, y: Infinity, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}
@@ -49,7 +49,7 @@ AnimationClip:
         time: 0.15
         value: {x: -0.013661987, y: 0.50325, z: 0}
         inSlope: {x: -0.0009899958, y: 0.016499756, z: 0}
-        outSlope: {x: -0.0009899958, y: 0.016499756, z: 0}
+        outSlope: {x: Infinity, y: Infinity, z: 0}
         tangentMode: 0
         weightedMode: 0
         inWeight: {x: 0.33333334, y: 0.33333334, z: 0.33333334}

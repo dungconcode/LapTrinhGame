@@ -67,6 +67,20 @@ namespace Underlab.Player
 
         private void OnPhaseChanged(GamePhase phase) => defensePhase = phase == GamePhase.Defense;
 
+        internal void SnapToTarget()
+        {
+            if (!target) return;
+            player = target.GetComponent<PlayerController>();
+            var desired = Clamp((Vector2)target.position + offset, false);
+            desired.z = transform.position.z;
+            basePos = desired;
+            horizontalVelocity = verticalVelocity = 0f;
+            transition?.Kill();
+            anchoring = player && player.InBase;
+            baseWeight = anchoring ? 1f : 0f;
+            transform.position = Vector3.Lerp(basePos, baseAnchor, baseWeight);
+        }
+
         private void OnBaseHpChanged(int current, int maximum)
         {
             if (lastBaseHp >= 0 && current < lastBaseHp) Shake(.09f, .18f);

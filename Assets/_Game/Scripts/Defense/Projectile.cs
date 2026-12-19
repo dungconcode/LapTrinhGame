@@ -84,7 +84,7 @@ namespace Underlab.Defense
             if (useDefaultTrail || hostile)
             {
                 SetupTrail(hostile
-                    ? (ammoIndex < 0 ? new Color(0.8f, 0.5f, 1f) : new Color(0.5f, 1f, 0.3f))
+                    ? (ammoIndex < 0 ? new Color(0.8f, 0.5f, 1f) : Fx.EnemyCore)
                     : Fx.AmmoColor[Mathf.Clamp(ammo, 0, Fx.AmmoColor.Length - 1)]);
             }
             else if (trail != null)
@@ -176,9 +176,9 @@ namespace Underlab.Defense
                 if (pool.target.TryTraceHit(from, to, out var contact))
                 {
                     pool.target.DamageAtGlass(Mathf.CeilToInt(damage), contact);
-                    // axit của quái bắn xa / mảnh pha lê của boss văng vào base
+                    // Tia năng lượng của quái tầm xa hoặc mảnh pha lê của boss văng vào base.
                     if (ammo < 0) { ArtFx.Spawn("fx_explosion", contact, 16, 1.2f); Fx.CrystalShatter(contact); }
-                    else { ArtFx.Spawn("fx_hit_acid", contact, 16, 1f); Fx.AcidSplash(contact); }
+                    else Fx.EnemyShotImpact(contact);
                     gameObject.SetActive(false);
                     return;
                 }

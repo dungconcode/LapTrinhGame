@@ -474,6 +474,7 @@ MonoBehaviour:
   - {fileID: 1811336835}
   - {fileID: 1170036405}
   - {fileID: 1093121364}
+  - {fileID: 1942584258}
   fogLayers:
   - {fileID: 486075012}
   - {fileID: 1741395255}
@@ -1287,6 +1288,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   config: {fileID: 11400000, guid: dab6ddb4991b7134eb7f7f4ab242e39f, type: 2}
+  heatConfig: {fileID: 11400000, guid: 19b04cb5e1db49fd83caacdbc76721b4, type: 2}
   recipeConfig: {fileID: 0}
   chemistryLabUiPrefab: {fileID: 0}
   sceneView: {fileID: 2037224494}
@@ -2464,6 +2466,8 @@ GameObject:
   - component: {fileID: 1249848582}
   - component: {fileID: 1249848584}
   - component: {fileID: 1249848585}
+  - component: {fileID: 1249848586}
+  - component: {fileID: 1249848587}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2471,6 +2475,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1249848587
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1249848572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ea734fec7cdee4409c5f36a12e831a8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  materialize: {fileID: 2100000, guid: 9a270a27d8d68b04f90e84cb392cb241, type: 2}
+  lightningAura: {fileID: 1805426852147959101, guid: ddb6fd6bca0b78e449084b725d2cbfe6, type: 3}
+  duration: 1.55
 --- !u!4 &1249848573
 Transform:
   m_ObjectHideFlags: 0
@@ -2745,6 +2764,18 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1249848586
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1249848572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21059946e3f911443b64ebdbaf809d0c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1359731550
 GameObject:
   m_ObjectHideFlags: 0
@@ -3226,6 +3257,7 @@ Transform:
   - {fileID: 402857244}
   - {fileID: 1192210096}
   - {fileID: 1093121362}
+  - {fileID: 1942584259}
   - {fileID: 486075009}
   - {fileID: 1170036403}
   - {fileID: 1741395252}
@@ -3418,6 +3450,93 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.125, y: 3.213}
   m_EdgeRadius: 0
+--- !u!1 &1942584257
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1942584259}
+  - component: {fileID: 1942584258}
+  m_Layer: 0
+  m_Name: 4_Foreground
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!212 &1942584258
+SpriteRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1942584257}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 13
+  m_Sprite: {fileID: 21300000, guid: a727f0af3817ceb47a2f64c8a533fda1, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 20, y: 6.344086}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_MaskInteraction: 0
+  m_SpriteSortPoint: 0
+--- !u!4 &1942584259
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1942584257}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 3.555, z: 0}
+  m_LocalScale: {x: 2.1334999, y: 2.1855574, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1809223854}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1944681998
 GameObject:
   m_ObjectHideFlags: 0
@@ -4515,6 +4634,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8051470213698199394, guid: 9daefae22b1408d41af89817c7a6d4ea, type: 3}
+      propertyPath: sceneMusic
+      value: 
+      objectReference: {fileID: 8300000, guid: eff7f9cad67eec348bb3cf6dd343f25d, type: 3}
     - target: {fileID: 8126839411179724421, guid: 9daefae22b1408d41af89817c7a6d4ea, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

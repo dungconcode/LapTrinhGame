@@ -96,10 +96,22 @@ namespace Underlab.Lab
                 setTemperature?.Invoke(100f * Mathf.InverseLerp(barTrack.rect.xMin, barTrack.rect.xMax, point.x));
         }
 
-        public void ConfigureZone(float minNorm, float maxNorm)
+        public void ConfigureZone(float minNorm, float maxNorm, bool moveLabel = false)
         {
             OptimalMin = Mathf.Clamp01(minNorm);
             OptimalMax = Mathf.Clamp(maxNorm, OptimalMin + 0.04f, 1f);
+
+            if (moveLabel && optimalLabel && barTrack)
+            {
+                var label = optimalLabel.rectTransform;
+                float x = barTrack.anchoredPosition.x + barTrack.rect.width * ((OptimalMin + OptimalMax) * .5f - .5f);
+                label.anchoredPosition = new Vector2(x, label.anchoredPosition.y);
+                // Dịch nhãn hai đầu ra ngoài nếu vùng nằm sát mép thanh.
+                float half = optimalLabel.preferredWidth * .5f + 6f;
+                float edge = barTrack.rect.width * .5f;
+                if (lowLabel) PlaceEnd(lowLabel, Mathf.Min(-edge + lowLabel.preferredWidth / 2, x - half - lowLabel.preferredWidth / 2));
+                if (highLabel) PlaceEnd(highLabel, Mathf.Max(edge - highLabel.preferredWidth / 2, x + half + highLabel.preferredWidth / 2));
+            }
 
             if (targetZoneRect)
             {
@@ -166,6 +178,12 @@ namespace Underlab.Lab
                 highLabel.color = CurrentState == ReactionTempState.Overheat
                     ? new Color32(245, 144, 154, 255)
                     : new Color32(174, 184, 207, 150);
+        }
+
+        private static void PlaceEnd(TMP_Text label, float x)
+        {
+            var t = label.rectTransform;
+            t.localPosition = new Vector3(x, t.localPosition.y, t.localPosition.z);
         }
 
         public void SetInteractable(bool canAdjust)

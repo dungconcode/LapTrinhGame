@@ -645,15 +645,15 @@ namespace Underlab.EditorTools.Lab
             var infoEffect = AddTmp(card2.transform, "Effect", "Ăn mòn giáp dần theo thời gian", 19, ParchmentInk,
                 TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -72), new Vector2(-28, 84), true);
 
-            // Thẻ 3: Tác động lên lò
+            // Thẻ 3: Công dụng khác
             var card3 = AddImg(dossier.transform, "CardReactor", "ui_dossier_card",
                 new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -448), new Vector2(376, 102), Image.Type.Sliced, 1.2f);
             var heatIc = AddImg(card3.transform, "IconReactor", "icon_reactor_heat",
                 new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(28, 0), new Vector2(34, 42));
             heatIc.preserveAspect = true;
-            AddTmp(card3.transform, "Header", "TÁC ĐỘNG LÊN LÒ", 14, ParchmentSub, TextAlignmentOptions.MidlineLeft,
+            AddTmp(card3.transform, "Header", "CÔNG DỤNG KHÁC", 14, ParchmentSub, TextAlignmentOptions.MidlineLeft,
                 new Vector2(0, 1), new Vector2(1, 1), new Vector2(26, -18), new Vector2(-76, 20));
-            var infoReactor = AddTmp(card3.transform, "ReactorImpact", "Không", 18, ParchmentInk,
+            var infoReactor = AddTmp(card3.transform, "ReactorImpact", "Phá vỡ giáp và khiên", 18, ParchmentInk,
                 TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(26, -60), new Vector2(-76, 56), true);
 
             // Số đạn đang có trong pháo ở chân sổ

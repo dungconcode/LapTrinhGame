@@ -92,6 +92,9 @@ namespace Underlab.Defense
         private const float CorpseLinger = 0.8f;  // xác nằm lại rồi mờ dần
         private float bossHalfWidth;
         private float flyingStopDistance;
+        private float meleeStopDistance;
+        private const float MeleeGlassClearance = .12f;
+        private Vector3? meleeGlassContact;
         private string Prefix;
         private string DefaultPrefix => Kind == EnemyKind.Flying ? "enemy_flying" : Kind == EnemyKind.Ranged ? "enemy_ranged" : "enemy_melee";
         private string MoveAnim => Prefix + (Kind == EnemyKind.Flying ? "_fly" : "_walk");
@@ -100,7 +103,7 @@ namespace Underlab.Defense
         private float StopDistance => Kind switch
         {
             EnemyKind.Boss => Mathf.Max(stats.range, pool.target.MeleeStopDistance - pool.config.hitRadius + bossHalfWidth),
-            EnemyKind.Melee => Mathf.Max(stats.range, pool.target.MeleeStopDistance),
+            EnemyKind.Melee => meleeStopDistance,
             EnemyKind.Flying => flyingStopDistance,
             _ => stats.range
         };
@@ -156,9 +159,35 @@ namespace Underlab.Defense
             }
             statusArt.gameObject.SetActive(false);
             art.Play(MoveAnim, restart: true);
+            if (Kind == EnemyKind.Melee) PrepareMeleeApproach();
             if (Kind == EnemyKind.Flying) PrepareFlyingApproach();
             if (Kind == EnemyKind.Boss)
                 bossHalfWidth = GetComponent<SpriteRenderer>().bounds.extents.x;
+        }
+
+        private void PrepareMeleeApproach()
+        {
+            var target = pool.target;
+            meleeStopDistance = Mathf.Max(stats.range, target.MeleeStopDistance);
+            meleeGlassContact = null;
+            if (AttackAnim != "enemy_melee_attack" || stats.attackImpactFrame != 5 ||
+                !target.TryGetComponent<DomeVisual>(out var dome)) return;
+
+            var frame = ArtDatabase.GetSprite(AttackAnim, stats.attackImpactFrame - 1);
+            if (!frame) return;
+
+            // Đầu húc ở frame chạm đòn, tính từ góc trên trái của sprite.
+            Vector2 tip = (new Vector2(66f, frame.rect.height - 223f) - frame.pivot) / frame.pixelsPerUnit;
+            Vector3 offset = transform.TransformVector(tip);
+            float side = transform.position.x < target.transform.position.x ? -1f : 1f;
+            var atBase = new Vector3(target.transform.position.x, transform.position.y + offset.y, transform.position.z);
+            var from = atBase + Vector3.right * (side * (target.MeleeStopDistance + Mathf.Abs(offset.x)));
+            if (!dome.TryTraceGlass(from, atBase, out var contact)) return;
+
+            float distance = Mathf.Abs(contact.x - atBase.x) + Mathf.Abs(offset.x) + MeleeGlassClearance;
+            if (distance < stats.range) return;
+            meleeStopDistance = distance;
+            meleeGlassContact = contact;
         }
 
         private void PrepareFlyingApproach()
@@ -334,7 +363,7 @@ namespace Underlab.Defense
                 attackClock -= Time.deltaTime * statusSpeed;
                 if (Hurting) return;
                 // Bị thương xong khi đang đứng đánh => về tư thế đánh (đứng yên frame đầu) thay vì kẹt ở frame bị thương
-                if (Kind != EnemyKind.Boss && art.CurrentId == Prefix + "_hurt")
+                if (Kind != EnemyKind.Boss && Kind != EnemyKind.Flying && art.CurrentId == Prefix + "_hurt")
                 {
                     art.Play(AttackAnim, loop: false, restart: true);
                     art.SetFrame(0);
@@ -343,6 +372,11 @@ namespace Underlab.Defense
                 {
                     attackClock = stats.attackSeconds;
                     BeginAttack(Kind == EnemyKind.Ranged ? AttackAction.Spit : AttackAction.Strike);
+                }
+
+                else if (Kind == EnemyKind.Flying && !AttackAnimating)
+                {
+                    art.Play(MoveAnim);
                 }
             }
         }
@@ -456,12 +490,20 @@ namespace Underlab.Defense
                     float distance = DistanceToTarget(delta);
                     if (distance > StopDistance && !Mathf.Approximately(distance, StopDistance)) return;
                     Vector3 source = Kind == EnemyKind.Flying ? position : position + Vector3.up * (.35f * VisualScale);
-                    Vector3 contact = pool.target.DamageFromEnemy(stats.damage, source);
+                    Vector3 contact;
+                    if (Kind == EnemyKind.Melee && meleeGlassContact.HasValue)
+                    {
+                        contact = meleeGlassContact.Value;
+                        pool.target.DamageAtGlass(stats.damage, contact);
+                    }
+                    else contact = pool.target.DamageFromEnemy(stats.damage, source);
                     Fx.EnemyBite(contact, contact - source);
                     break;
                 case AttackAction.Spit:
-                    pool.Shoot(position + Vector3.up, toBase, stats.damage, 0, true);
-                    Fx.EnemySpit(position + Vector3.up, toBase);
+                    Vector3 mouth = RangedMouthPosition();
+                    Vector3 aim = pool.target.transform.position + Vector3.up - mouth;
+                    pool.Shoot(mouth, aim, stats.damage, 0, true);
+                    Fx.EnemySpit(mouth, aim);
                     break;
                 case AttackAction.CrystalShot:
                     pool.Shoot(position + Vector3.up, toBase, stats.damage, -1, true);
@@ -479,6 +521,24 @@ namespace Underlab.Defense
                     chargeUntil = Time.time + stats.attackSeconds;
                     break;
             }
+        }
+
+        // Tọa độ miệng trên từng frame 256×256 của enemy_ranged_attack, gốc trên trái.
+        private static readonly Vector2[] RangedMouthPixels =
+        {
+            new(32, 149), new(34, 210), new(27, 207), new(35, 172), new(33, 171), new(33, 172)
+        };
+
+        private Vector3 RangedMouthPosition()
+        {
+            var sprite = bodyRenderer.sprite;
+            if (!sprite || art.CurrentId != "enemy_ranged_attack") return transform.position + Vector3.up;
+
+            var pixel = RangedMouthPixels[Mathf.Clamp(art.Frame, 0, RangedMouthPixels.Length - 1)];
+            pixel.y = sprite.rect.height - pixel.y;
+            Vector2 local = (pixel - sprite.pivot) / sprite.pixelsPerUnit;
+            if (bodyRenderer.flipX) local.x = -local.x;
+            return bodyRenderer.transform.TransformPoint(local);
         }
     }
 }

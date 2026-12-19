@@ -98,6 +98,8 @@ namespace Underlab.Game
             saveShop.RestoreLevels(data.shopLevels);
             saveShop.bank.RestoreBalances(data.bank);
             baseHealth.RestoreHealth(data.domeHp, data.domeMaxHp);
+            // Cấp khiên lấy từ shopLevels, số phát còn lại lưu riêng; alpha khớp ngay.
+            baseHealth.RestoreShield(saveShop.Level(UpgradeTreeIds.DomeShield), data.shieldCharges);
             turret.RestoreBuild(data.turretDamageLevel, data.turretRotationLevel, data.ammunition, data.selectedAmmo);
             // Save cũ không có terrainSurfaceY nên mặc định là mốc mặt đất cũ (Y = 0).
             Vector2 terrainShift = Vector2.up * (terrain.SurfaceY - data.terrainSurfaceY);
@@ -123,12 +125,15 @@ namespace Underlab.Game
                 OrePickup.Restore(drop, collider);
             }
             Physics2D.SyncTransforms();
+            player.RefreshRestoredPose();
+            if (Camera.main && Camera.main.TryGetComponent<CameraFollow>(out var cameraFollow))
+                cameraFollow.SnapToTarget();
 
             Started = persistentRun = true;
             Wave = data.wave;
             Remaining = data.remaining;
             warned = false;
-            Time.timeScale = 1f;
+            Time.timeScale = EntryInProgress ? 0f : 1f;
             if (data.phase == GamePhase.Defense)
             {
                 defenseCheckpoint = data;
@@ -158,6 +163,7 @@ namespace Underlab.Game
                 faintTime = vitals.FaintTime,
                 domeHp = baseHealth.Current,
                 domeMaxHp = baseHealth.Maximum,
+                shieldCharges = baseHealth.ShieldCharges,
                 bank = saveShop.bank.CaptureBalances(),
                 drops = OrePickup.Capture(gameObject.scene),
                 shopLevels = saveShop.CaptureLevels(),

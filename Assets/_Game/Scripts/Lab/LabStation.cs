@@ -27,6 +27,13 @@ namespace Underlab.Lab
     public partial class LabStation : MonoBehaviour
     {
         [SerializeField] private LabConfig config;
+        [SerializeField] private LabHeatConfig heatConfig;
+        private readonly Dictionary<AmmoType, Vector2> zones = new();
+        public bool UsesHeatConfig => heatConfig;
+        private Vector2 ActiveZone => heatConfig && zones.TryGetValue(SelectedAmmoType, out var zone)
+            ? zone : new Vector2(CurrentRecipe.optimalTempMin, CurrentRecipe.optimalTempMax);
+        public float ActiveOptimalMin => ActiveZone.x;
+        public float ActiveOptimalMax => ActiveZone.y;
         [SerializeField] private ChemistryLabRecipeConfig recipeConfig;
         [SerializeField] private ChemistryLabUI chemistryLabUiPrefab;
         [Tooltip("Canvas ChemistryLabUI đặt sẵn trong Hierarchy của scene (ưu tiên dùng trực tiếp, không Instantiate lúc chạy).")]
@@ -68,7 +75,7 @@ namespace Underlab.Lab
         private readonly Dictionary<ResourceType, int> oreCosts = new();
         private double temperature, elapsed, unsafeSeconds;
         private bool Running => State == ReactionState.Reacting || State == ReactionState.TemperatureWarning;
-        private bool Available => isActiveAndEnabled && bank && turret && shop && CanUseWorkbench;
+        private bool Available => isActiveAndEnabled && bank && turret && shop && (!player || !player.IsSpawning) && CanUseWorkbench;
         private bool CanUseWorkbench =>
 #if UNITY_EDITOR
             editorTutorial ||
@@ -77,8 +84,8 @@ namespace Underlab.Lab
         private bool CanEdit => sessionOpen && Available && !committing;
         // Tránh sai số 0,6f × 100 vượt 60 khi kéo thanh nhiệt tới đúng mép vùng tối ưu.
         private static float ToDegrees(float normalized) => (float)Math.Round(normalized * 100d, 4);
-        private float OptimalMin => ToDegrees(CurrentRecipe.optimalTempMin);
-        private float OptimalMax => ToDegrees(CurrentRecipe.optimalTempMax);
+        private float OptimalMin => ToDegrees(ActiveOptimalMin);
+        private float OptimalMax => ToDegrees(ActiveOptimalMax);
         private bool Optimal => ReactionTemperature >= OptimalMin && ReactionTemperature <= OptimalMax;
 
         // Tương thích biên dịch với các lớp Legacy và UI cũ.
@@ -235,6 +242,16 @@ namespace Underlab.Lab
 
             sessionOpen = IsOpen = true;
             if (TutorialStage == LabTutorialStage.OpenLab) OpenTutorialRecipe();
+            else if (heatConfig)
+            {
+                foreach (var type in new[] { AmmoType.Acid, AmmoType.Fire, AmmoType.Ice })
+                {
+                    zones.TryGetValue(type, out var previous);
+                    zones[type] = heatConfig.Roll(type, previous);
+                }
+                ResetHeat();
+                RefreshState(true);
+            }
             shop.Open = false;
             if (player)
             {
@@ -270,7 +287,7 @@ namespace Underlab.Lab
             if (recipe == null) return false;
             CurrentRecipe = recipe;
             amounts = new int[recipe.ingredients.Length];
-            temperature = ToDegrees(Mathf.Clamp01(recipe.ambientTemp));
+            ResetHeat();
             ReactionProgress = 0f;
             ReactionStage = -1;
             return true;
@@ -374,9 +391,17 @@ namespace Underlab.Lab
 
         private bool ChangeTemperature(float delta) => SetReactionTemperature(ReactionTemperature + delta);
 
+        private void ResetHeat()
+        {
+            temperature = ToDegrees(heatConfig && sessionOpen && CurrentRecipe.craftable
+                ? TutorialInProgress ? heatConfig.tutorialStart : heatConfig.Initial(ActiveZone)
+                : Mathf.Clamp01(CurrentRecipe.ambientTemp));
+        }
+
         public bool SetReactionTemperature(float value)
         {
-            if (TutorialInProgress || !CanEdit || CurrentRecipe == null || !CurrentRecipe.craftable || !float.IsFinite(value)) return false;
+            if ((TutorialInProgress && !TutorialHeatEnabled) || !CanEdit ||
+                CurrentRecipe == null || !CurrentRecipe.craftable || !float.IsFinite(value)) return false;
             float next = Mathf.Clamp(value, 0f, 100f);
             if (next == ReactionTemperature) return false;
             temperature = next;
@@ -507,6 +532,13 @@ namespace Underlab.Lab
         {
             SetState(ReactionState.Failed);
             OnReactionFailed?.Invoke(failure);
+            if (heatConfig && TutorialStage == LabTutorialStage.Craft)
+            {
+                TutorialStage = LabTutorialStage.Heat;
+                ResetHeat();
+                RefreshState(true);
+                OnTemperatureChanged?.Invoke(ReactionTemperature);
+            }
         }
 
         private void RefreshState(bool clearResult = false)

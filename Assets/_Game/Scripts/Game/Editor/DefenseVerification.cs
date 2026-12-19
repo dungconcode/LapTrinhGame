@@ -143,6 +143,21 @@ namespace Underlab.Game.EditorTools
             var impacts = dome.transform.Find("ImpactCracks").GetComponentsInChildren<SpriteRenderer>(true);
             bool localized = ArtDatabase.Get("dome_crack_impact") != null;
             bool HasImpact() => Array.Exists(impacts, renderer => renderer.enabled);
+
+            // Khiên mái vòm cấp 0: chặn đủ số phát, không mất máu, không nứt, alpha 100% → min.
+            baseHealth.RestoreShield(0, -1);
+            int shieldHits = baseHealth.ShieldMax, hpBeforeShield = baseHealth.Current;
+            Check(shieldHits == baseHealth.config.ShieldHits(0) && shieldHits > 0, "Shield charges at level 0 wrong");
+            Check(Mathf.Approximately(dome.ShieldAlphaTarget, 1f), "Full shield alpha is not 100%");
+            for (int i = 0; i < shieldHits; i++) baseHealth.Damage(1);
+            Check(baseHealth.Current == hpBeforeShield && baseHealth.ShieldCharges == 0 && !HasImpact(), "Shield did not absorb hits");
+            Check(Mathf.Approximately(dome.ShieldAlphaTarget, baseHealth.config.shieldMinAlpha), "Empty shield alpha wrong");
+            baseHealth.UpgradeShield();
+            Check(baseHealth.ShieldCharges == baseHealth.config.ShieldHits(1) - shieldHits, "Shield upgrade did not add difference");
+            baseHealth.RefillShield();
+            Check(baseHealth.ShieldFull, "Shield refill failed");
+            // Các bước dưới đo máu base => xả khiên về 0 ở cấp 0.
+            baseHealth.RestoreShield(0, 0);
             int maximum = baseHealth.Maximum;
             baseHealth.DamageFromEnemy(Mathf.CeilToInt(maximum * .3f), outsideRight);
             Check(localized ? HasImpact() : dome.CrackOverlay.enabled && cracks.Frame == 0, "Light cracks missing");
@@ -273,6 +288,7 @@ namespace Underlab.Game.EditorTools
                     GameEvents.RaiseResourcesDeposited(ResourceType.Sulfur, 1);
                     GameEvents.RaiseResourcesDeposited(ResourceType.KCl, 1);
                     Check(!turret.Craft(1) && !turret.Craft(2) && !turret.Craft(3), "Special ammo must come from the lab, not quick craft");
+                    game.baseHealth.RestoreShield(0, 0);
                     game.baseHealth.Damage(10); game.baseHealth.Repair();
                     Check(game.baseHealth.Current == game.baseHealth.Maximum, "Repair failed");
                     GameEvents.RaisePlayerAtBaseChanged(false);
@@ -302,6 +318,7 @@ namespace Underlab.Game.EditorTools
                     reused.Hit(float.MaxValue);
                     combatVerified = true;
                     initialBaseHealth = game.baseHealth.Current;
+                    game.baseHealth.RestoreShield(game.baseHealth.ShieldLevel, 0);
                     game.spawner.pool.Spawn(EnemyKind.Ranged, Vector3.right * 6);
                     combatDeadline = EditorApplication.timeSinceStartup + 3;
                     return;
@@ -330,7 +347,8 @@ namespace Underlab.Game.EditorTools
                 Check(!mountedTurret.IsMounted && mountedTurret.playerRoot.activeSelf, "Victory did not restore mounted player");
                 var loseGame = new GameObject("Loss check").AddComponent<GameManager>();
                 loseGame.config = game.config; loseGame.spawner = game.spawner; loseGame.baseHealth = game.baseHealth;
-                loseGame.StartRun(); game.baseHealth.Damage(game.baseHealth.Maximum);
+                loseGame.StartRun(); game.baseHealth.RestoreShield(game.baseHealth.ShieldLevel, 0);
+                game.baseHealth.Damage(game.baseHealth.Maximum);
                 Check(loseGame.Phase == GamePhase.GameOver, "Base destruction did not end run");
                 Check(game.Phase == GamePhase.Victory, "Terminal victory changed after later damage");
                 Finish(true, $"PASS: {checks} assertions; friendly and ranged projectile hits; pool reuse; ten waves and boss; victory and defeat");

@@ -84,6 +84,7 @@ namespace Underlab.Lab
             return station.TutorialStage switch
             {
                 LabTutorialStage.Mix => view.IngredientTarget(station.MixSlot),
+                _ when station.TutorialHeatEnabled => view.TemperatureTarget,
                 LabTutorialStage.Craft when station.CanStartReaction() => view.CraftTarget,
                 LabTutorialStage.Close => view.CloseTarget,
                 _ => null
@@ -110,30 +111,39 @@ namespace Underlab.Lab
             confirm.gameObject.SetActive(reading);
             message.rectTransform.anchoredPosition = reading ? new Vector2(0, 18) : Vector2.zero;
             string label;
+            int steps = station.UsesHeatConfig ? 6 : 5;
             switch (stage)
             {
                 case LabTutorialStage.ReadFormula:
                     target = view.FormulaTarget;
-                    label = "<color=#46D8E6>2/5 · ĐỌC PHƯƠNG TRÌNH</color>\nNhìn vào tỷ lệ bên dưới phương trình để biết mỗi mẻ đạn cần bao nhiêu nguyên liệu.";
+                    label = $"<color=#46D8E6>2/{steps} · ĐỌC PHƯƠNG TRÌNH</color>\nNhìn vào tỷ lệ bên dưới phương trình để biết mỗi mẻ đạn cần bao nhiêu nguyên liệu.";
                     break;
                 case LabTutorialStage.Mix:
                     int slot = station.MixSlot;
                     var item = station.CurrentRecipe.ingredients[slot];
                     target = view.IngredientTarget(slot);
-                    label = $"<color=#46D8E6>3/5 · CHỌN TỶ LỆ</color>\nBấm + để tăng {item.displayName} lên {station.Required(slot)} ({station.GetIngredientAmount(slot)}/{station.Required(slot)}). Oxy đã được đong theo số mẻ tối đa.";
+                    label = $"<color=#46D8E6>3/{steps} · CHỌN TỶ LỆ</color>\nBấm + để tăng {item.displayName} lên {station.Required(slot)} ({station.GetIngredientAmount(slot)}/{station.Required(slot)}). Oxy đã được đong theo số mẻ tối đa.";
+                    break;
+                case LabTutorialStage.Heat:
+                    target = view.TemperatureTarget;
+                    label = "<color=#46D8E6>4/6 · CHỈNH NHIỆT ĐỘ</color>\nMỗi lần mở bàn, vùng Tối ưu đổi vị trí và độ rộng. Kéo kim vào vùng này hoặc bấm + / −. Khi phản ứng, nhớ kéo kim về giữa vùng trước khi nhiệt quá cao.";
+                    break;
+                case LabTutorialStage.Craft when station.TutorialHeatEnabled:
+                    target = view.TemperatureTarget;
+                    label = "<color=#46D8E6>5/6 · GIỮ NHIỆT</color>\nNhiệt đang tăng. Khi kim gần mép phải, kéo sang trái hoặc bấm − để đưa kim về giữa vùng Tối ưu. Lặp lại cho tới khi pha xong.";
                     break;
                 case LabTutorialStage.Craft:
                     target = view.CraftTarget;
                     label = station.State is ReactionState.Reacting or ReactionState.TemperatureWarning
                         ? "<color=#46D8E6>4/5 · ĐANG PHA CHẾ</color>\nChờ phản ứng hoàn tất để nhận đạn."
-                        : $"<color=#46D8E6>4/5 · PHA CHẾ</color>\nTỷ lệ đã chuẩn! Bấm PHẢN ỨNG để pha {station.GetPreviewOutput()} viên đạn.";
+                        : $"<color=#46D8E6>{steps - 1}/{steps} · PHA CHẾ</color>\nTỷ lệ đã chuẩn! Bấm PHẢN ỨNG để pha {station.GetPreviewOutput()} viên đạn.";
                     break;
                 case LabTutorialStage.Close:
                     target = view.CloseTarget;
-                    label = "<color=#46D8E6>5/5 · HOÀN TẤT</color>\nĐạn đã được nạp vào pháo. Bấm [T] hoặc nút đóng để trở lại căn cứ.";
+                    label = $"<color=#46D8E6>{steps}/{steps} · HOÀN TẤT</color>\nĐạn đã được nạp vào pháo. Bấm [T] hoặc nút đóng để trở lại căn cứ.";
                     break;
                 default:
-                    label = "<color=#46D8E6>1/5 · BÀN PHA CHẾ</color>\nBạn đã có Lưu huỳnh và Nước! Bấm [T] để mở bàn pha chế hóa học.";
+                    label = $"<color=#46D8E6>1/{steps} · BÀN PHA CHẾ</color>\nBạn đã có Lưu huỳnh và Nước! Bấm [T] để mở bàn pha chế hóa học.";
                     break;
             }
             if (message.text != label) message.text = label;

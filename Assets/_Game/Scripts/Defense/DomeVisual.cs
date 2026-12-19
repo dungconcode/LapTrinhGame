@@ -39,10 +39,20 @@ namespace Underlab.Defense
         private Color crackBaseTint = Color.white;
         private int lastKnownHp = -1;
 
+        // Khiên = viền kính DomeGlassRim: alpha theo số phát còn lại, chuyển mượt và nháy khi hết khiên vẫn bị đánh.
+        private Color rimBaseColor = Color.white;
+        private float rimAlpha = 1f, rimFrom = 1f, rimTo = 1f, rimFadeTime, rimFadeSeconds;
+        private float flashTime, flashSeconds, flashMinAlpha;
+        /// <summary>Alpha đích của viền kính (chưa tính nháy).</summary>
+        public float ShieldAlphaTarget => rimTo;
+        /// <summary>Alpha viền kính đang hiển thị.</summary>
+        public float ShieldAlpha => glassRim ? glassRim.color.a / Mathf.Max(rimBaseColor.a, .0001f) : rimAlpha;
+
         private void Awake() => Initialize();
 
         private void Update()
         {
+            UpdateShieldRim();
             // Nháy sáng nhẹ ngay tại vết nứt mới khi quái vừa đánh trúng kính.
             for (int i = 0; i < impactCracks.Count; i++)
             {
@@ -59,6 +69,7 @@ namespace Underlab.Defense
             frame = transform.Find("DomeFrame").GetComponent<SpriteRenderer>();
             GlassDomeLayer = transform.Find("DomeFrontGlass").GetComponent<SpriteRenderer>();
             glassRim = transform.Find("DomeGlassRim").GetComponent<SpriteRenderer>();
+            rimBaseColor = glassRim.color;
             CrackOverlay = transform.Find("GlassCrackOverlay").GetComponent<SpriteRenderer>();
             glassMask = transform.Find("DomeMask").GetComponent<SpriteMask>();
             crackSlots = transform.Find("ImpactCracks").GetComponentsInChildren<SpriteRenderer>(true);
@@ -217,6 +228,64 @@ namespace Underlab.Defense
         }
 
         private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+
+        /// <summary>alpha = min + (1 - min) × charges / max. instant = đặt ngay (load save), không thì chuyển mượt.</summary>
+        public void SetShield(int charges, int maximum, DefenseConfig config, bool instant)
+        {
+            if (!glassRim) Initialize();
+            float min = config ? config.shieldMinAlpha : .5f;
+            float target = maximum > 0 ? Mathf.Lerp(min, 1f, Mathf.Clamp01((float)charges / maximum)) : min;
+            rimFadeSeconds = config ? config.shieldFadeSeconds : .15f;
+            if (instant || rimFadeSeconds <= 0f)
+            {
+                rimAlpha = rimFrom = rimTo = target;
+                rimFadeTime = rimFadeSeconds;
+                flashTime = 0f;
+            }
+            else
+            {
+                rimFrom = rimAlpha;
+                rimTo = target;
+                rimFadeTime = 0f;
+            }
+            ApplyRimAlpha(rimAlpha);
+        }
+
+        /// <summary>Khiên đã hết mà base vẫn bị đánh: nháy alpha xuống flashMinAlpha rồi về lại.</summary>
+        public void FlashShield(DefenseConfig config)
+        {
+            flashSeconds = config ? config.shieldFlashSeconds : .3f;
+            flashMinAlpha = config ? config.shieldFlashMinAlpha : .3f;
+            flashTime = flashSeconds;
+        }
+
+        private void UpdateShieldRim()
+        {
+            if (!glassRim) return;
+            if (rimFadeTime < rimFadeSeconds)
+            {
+                rimFadeTime += Time.deltaTime;
+                rimAlpha = Mathf.Lerp(rimFrom, rimTo, Mathf.Clamp01(rimFadeTime / rimFadeSeconds));
+            }
+            else rimAlpha = rimTo;
+
+            float alpha = rimAlpha;
+            if (flashTime > 0f && flashSeconds > 0f)
+            {
+                flashTime = Mathf.Max(0f, flashTime - Time.deltaTime);
+                // Tam giác 0 → 1 → 0 trong flashSeconds: 50% → 30% → 50%.
+                float k = 1f - Mathf.Abs(2f * (1f - flashTime / flashSeconds) - 1f);
+                alpha = Mathf.Lerp(rimAlpha, Mathf.Min(rimAlpha, flashMinAlpha), k);
+            }
+            ApplyRimAlpha(alpha);
+        }
+
+        private void ApplyRimAlpha(float alpha)
+        {
+            var color = rimBaseColor;
+            color.a = rimBaseColor.a * alpha;
+            glassRim.color = color;
+        }
 
         public void SetCondition(int current, int maximum, bool upgraded)
         {

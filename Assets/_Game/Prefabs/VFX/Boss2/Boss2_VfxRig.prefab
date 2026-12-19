@@ -59,18 +59,19 @@ MonoBehaviour:
   shieldAirLoop: {fileID: 6748358194396527797, guid: 2409a288fd19f1f408ec21e6573181b4, type: 3}
   shieldAirHit: {fileID: 3324005527295040, guid: 5e8b1c48d1080cd439b81f80d6019dc3, type: 3}
   shieldAirEnd: {fileID: 5221192701693422667, guid: 67dbecb40b6565e42b7fae8c7401f000, type: 3}
-  orbCharge: {fileID: 2624127232260624161, guid: ac1620b28892fad49b8a9ffa1156db42, type: 3}
-  orbMuzzle: {fileID: 8315026023961001009, guid: 5d45af90a50327147acf4c94214f4294, type: 3}
+  orbCharge: {fileID: 0}
+  crystalSlash: {fileID: 4136373244948571457, guid: aeff50c56ec43d64b806cdf2bbcd5bad, type: 3}
   crystalsFrontAttack: {fileID: 3156866507962234106, guid: 645ebd7cef59b7b40b27c29bf3e99cf2, type: 3}
   crystalAttackScale: {x: 0.88, y: 0.85, z: 0.85}
-  crystalReach: {x: 9.56, y: 9.65}
-  crystalContactHeight: 0.55
+  crystalReach: {x: 10.5, y: 10.5}
+  crystalGroundOffset: 0.12
+  crystalBaseClearance: 0.45
   vfxWingGust: {fileID: 4167846356192625372, guid: 891023e9fb6037740b15f672c2108dff, type: 3}
-  vfxLandDust: {fileID: 550703600771278585, guid: e39ca14531be78f4ba860f2c5865fc27, type: 3}
+  vfxLandDust: {fileID: 4623017101871097042, guid: e2c1f0f6cc8abca49a534a7d70cc2c49, type: 3}
   chargeScrape: {fileID: 4128919140061620851, guid: 372972f08f1b7a84fb99c05760b29aad, type: 3}
   chargeDust: {fileID: 6815033184525740224, guid: 6ac9061d7781ee04e903abefbd994c97, type: 3}
   chargeImpact: {fileID: 1289927844277064949, guid: a2a0248a158badd4da214c72008d3cff, type: 3}
-  vfxBossDeath: {fileID: 4913032005072862984, guid: 0cfaac7e19a72704d8506f35f05d125a, type: 3}
+  vfxBossDeath: {fileID: 4476125032690761388, guid: 45010285ecdfebb40ba0c9735bcd77df, type: 3}
   auraStartDuration: 0.3
   shieldSpawnDuration: 0.4
   airShieldSpawnDuration: 0.4

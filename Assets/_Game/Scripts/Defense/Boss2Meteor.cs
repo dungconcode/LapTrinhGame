@@ -9,7 +9,11 @@ namespace Underlab.Defense
         private Boss2Config settings;
         private BaseHealth target;
         private int remaining, damage;
-        private Vector3 destination;
+        internal const float ImpactHoldSeconds = .08f;
+
+        private Vector3 destination, impactPoint, tipOffset;
+        private CircleCollider2D hitCollider;
+        private float impactAt;
         private GameObject warning;
         private float launchAt;
         public bool Flying { get; private set; }
@@ -39,8 +43,8 @@ namespace Underlab.Defense
             else destination += Vector3.up;
             var direction = destination - transform.position;
             transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
-            var circle = visual.GetComponent<CircleCollider2D>();
-            if (circle) circle.radius = settings.meteorRadius;
+            hitCollider = visual.GetComponent<CircleCollider2D>();
+            tipOffset = LeadingEdgeOffset(hitCollider, direction.normalized);
             visual.gameObject.SetActive(false);
             if (visual.warnPrefab) warning = Instantiate(visual.warnPrefab, transform.position, Quaternion.identity);
             launchAt = Time.time + settings.warnSeconds;
@@ -50,6 +54,15 @@ namespace Underlab.Defense
         {
             if (Finished || !settings || Time.time < launchAt) return;
             if (!target || target.Current <= 0) { Cancel(); return; }
+            if (impactAt > 0f)
+            {
+                if (Time.time < impactAt) return;
+                Finish();
+                Spawn(visual.impactPrefab, impactPoint);
+                Fx.Shake(settings.impactShake, settings.impactSeconds);
+                target.DamageAtGlass(damage, impactPoint);
+                return;
+            }
             if (!Flying)
             {
                 if (warning) Destroy(warning);
@@ -57,19 +70,29 @@ namespace Underlab.Defense
                 visual.gameObject.SetActive(true);
             }
             var from = transform.position;
-            var next = Vector3.MoveTowards(from, destination, settings.meteorSpeed * Time.deltaTime);
-            // Quét tới mép trước cầu lửa, không để tâm cầu xuyên qua kính.
-            var tip = Vector3.MoveTowards(next, destination, settings.meteorRadius);
-            if (target.TryTraceHit(from, tip, out var contact) || next == destination)
+            var next = Vector3.MoveTowards(from, destination - tipOffset, settings.meteorSpeed * Time.deltaTime);
+            // Qu?t m?p collider v? ??t c?u l?a ngay ?i?m ch?m tr??c khi b?t VFX n?.
+            bool hit = target.TryTraceHit(from + tipOffset, next + tipOffset, out var contact);
+            if (hit || next == destination - tipOffset)
             {
-                if (next == destination) contact = destination;
-                Finish();
-                Spawn(visual.impactPrefab, contact);
-                Fx.Shake(settings.impactShake, settings.impactSeconds);
-                target.DamageAtGlass(damage, contact);
+                impactPoint = hit ? contact : destination;
+                transform.position = impactPoint - tipOffset;
+                Flying = false;
+                impactAt = Time.time + ImpactHoldSeconds;
+                return;
             }
-            else transform.position = next;
+
+            transform.position = next;
         }
+
+        private static float WorldRadius(CircleCollider2D circle)
+        {
+            var scale = circle.transform.lossyScale;
+            return circle.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
+        }
+
+        internal static Vector3 LeadingEdgeOffset(CircleCollider2D circle, Vector3 direction) =>
+            circle ? circle.transform.TransformVector(circle.offset) + direction * WorldRadius(circle) : Vector3.zero;
 
         internal static bool TraceCircle(Vector2 from, Vector2 to, Vector2 center, float radius, out float fraction)
         {
@@ -87,7 +110,8 @@ namespace Underlab.Defense
         internal bool Trace(Vector3 from, Vector3 to, out float fraction)
         {
             fraction = 0;
-            return Flying && TraceCircle(from, to, transform.position, settings.meteorRadius, out fraction);
+            return Flying && hitCollider && TraceCircle(from, to,
+                hitCollider.transform.TransformPoint(hitCollider.offset), WorldRadius(hitCollider), out fraction);
         }
 
         internal void Hit(int ammo, Vector3 contact)

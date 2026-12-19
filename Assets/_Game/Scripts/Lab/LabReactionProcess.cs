@@ -33,9 +33,10 @@ namespace Underlab.Lab
         private int activeStepCount;
 
         public void DisplayRecipe(
-            ChemistryLabRecipeConfig.AmmoRecipeData recipe,
+            LabStation station,
             Func<string, Sprite> spriteLookup)
         {
+            var recipe = station.CurrentRecipe;
             if (recipe == null) return;
 
             int count = recipe.processSteps != null ? recipe.processSteps.Length : 0;
@@ -67,7 +68,7 @@ namespace Underlab.Lab
             {
                 temperatureBar.gameObject.SetActive(recipe.craftable);
                 temperatureBar.SetColdGradient(recipe.ammoType == AmmoType.Ice);
-                temperatureBar.ConfigureZone(recipe.optimalTempMin, recipe.optimalTempMax);
+                temperatureBar.ConfigureZone(station.ActiveOptimalMin, station.ActiveOptimalMax, station.UsesHeatConfig);
             }
 
             SetActiveStage(-1, false);
@@ -80,6 +81,9 @@ namespace Underlab.Lab
             stageRunning = isRunning;
             RefreshStageColors();
         }
+
+        private ChemistryLabUI labUi;
+        private void OnEnable() => labUi = GetComponentInParent<ChemistryLabUI>();
 
         private void Update()
         {
@@ -103,7 +107,7 @@ namespace Underlab.Lab
                 }
                 else if (i == activeStageIndex)
                 {
-                    float pulse = 0.86f + 0.14f * Mathf.Sin(Time.time * 8f);
+                    float pulse = 0.86f + 0.14f * Mathf.Sin((labUi ? labUi.UiTime : Time.time) * 8f);
                     bg.color = new Color(1f, 0.92f * pulse, 0.42f, 1f);
                 }
                 else

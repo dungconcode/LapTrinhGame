@@ -541,6 +541,18 @@ PrefabInstance:
       value: Boss2_VfxRig
       objectReference: {fileID: 0}
     - target: {fileID: 1584050375317237194, guid: ff6dbfb196437de479d6173b4db07f5f, type: 3}
+      propertyPath: showcaseMeteorConfig
+      value: 
+      objectReference: {fileID: 11400000, guid: 576b64682687e3649bc523175f4bd0a1, type: 2}
+    - target: {fileID: 1584050375317237194, guid: ff6dbfb196437de479d6173b4db07f5f, type: 3}
+      propertyPath: showcaseMeteor
+      value: 
+      objectReference: {fileID: 4007908496843609593, guid: bc4860eecffbcfc468dd91edf7ecf2c0, type: 3}
+    - target: {fileID: 1584050375317237194, guid: ff6dbfb196437de479d6173b4db07f5f, type: 3}
+      propertyPath: showcaseBase
+      value: 
+      objectReference: {fileID: 1244787937}
+    - target: {fileID: 1584050375317237194, guid: ff6dbfb196437de479d6173b4db07f5f, type: 3}
       propertyPath: showcaseRedBg
       value: 
       objectReference: {fileID: 579543350}

@@ -6,6 +6,7 @@ namespace Underlab.Defense
     public class DefenseAudio : MonoBehaviour
     {
         public DefenseAudioConfig config;
+        [SerializeField] private AudioClip sceneMusic;
         private const float DefenseFadeInSeconds = 0.25f;
         private AudioSource effects, music;
         private AudioClip shot, explosion, warning, miningTrack, defenseTrack;
@@ -17,11 +18,23 @@ namespace Underlab.Defense
             shot = config.shot ? config.shot : Tone("shot", new[] { config.shotFrequency }, config.effectSeconds, false);
             explosion = config.explosion ? config.explosion : Tone("explosion", new[] { config.explosionFrequency }, config.effectSeconds, true);
             warning = config.warning ? config.warning : Tone("warning", new[] { config.warningFrequency }, config.effectSeconds, false);
+            if (sceneMusic) return;
             if (config.playMiningMusic)
                 miningTrack = config.miningMusic ? config.miningMusic : Tone("mining", config.miningNotes, config.musicSeconds, false);
             defenseTrack = config.defenseMusic ? config.defenseMusic : Tone("defense", config.defenseNotes, config.musicSeconds, false);
         }
-        private void OnEnable() { GameEvents.PhaseChanged += Phase; GameEvents.WaveWarning += Warn; }
+        private void OnEnable()
+        {
+            GameEvents.PhaseChanged += Phase;
+            GameEvents.WaveWarning += Warn;
+            if (sceneMusic)
+            {
+                music.clip = sceneMusic;
+                musicGain = 0f;
+                ApplyMusicVolume();
+                music.Play();
+            }
+        }
         private void OnDisable()
         {
             GameEvents.PhaseChanged -= Phase;
@@ -35,7 +48,7 @@ namespace Underlab.Defense
         private void Update()
         {
             if (!music.isPlaying) return;
-            musicGain = Mathf.MoveTowards(musicGain, 1f, Time.unscaledDeltaTime / DefenseFadeInSeconds);
+            musicGain = Mathf.MoveTowards(musicGain, 1f, Time.unscaledDeltaTime / (sceneMusic ? 2f : DefenseFadeInSeconds));
             ApplyMusicVolume();
         }
 
@@ -44,6 +57,8 @@ namespace Underlab.Defense
 
         private void Phase(GamePhase phase)
         {
+            // Giữ nguyên vị trí bài nền khi chuyển giữa đào và phòng thủ.
+            if (sceneMusic) return;
             music.Stop();
             bool defending = phase == GamePhase.Defense;
             music.clip = defending ? defenseTrack : phase == GamePhase.Mining ? miningTrack : null;

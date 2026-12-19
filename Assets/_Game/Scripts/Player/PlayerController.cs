@@ -22,7 +22,7 @@ namespace Underlab.Player
         public int Facing { get; private set; } = 1;
         public bool IsGrounded { get; private set; }
         public bool IsFlying { get; private set; }
-        public bool IsThrusting => !cinematic && IsFlying && Time.timeScale > 0f;
+        public bool IsThrusting => !ControlsLocked && IsFlying && Time.timeScale > 0f;
         public bool ThrustActive => IsThrusting;
         public bool IsTakingOff => IsThrusting && Time.time < flyLockUntil;
         public bool WantsUpwardDrill => (IsFlying ? FlightInput().y : MoveInput.y) > 0.1f;
@@ -136,6 +136,8 @@ namespace Underlab.Player
         }
 
         private bool cinematic;
+        public bool IsSpawning { get; private set; }
+        private bool ControlsLocked => cinematic || IsSpawning;
         private RigidbodyConstraints2D savedConstraints;
         private Vector2 savedVelocity;
         private float savedAnimatorSpeed;
@@ -151,11 +153,43 @@ namespace Underlab.Player
         private void OnCinematicChanged(bool on)
         {
             if (cinematic == on) return;
+            bool wasLocked = ControlsLocked;
             cinematic = on;
+            RefreshControlLock(wasLocked);
+        }
+
+        internal void SetSpawnLock(bool on)
+        {
+            if (IsSpawning == on) return;
+            bool wasLocked = ControlsLocked;
+            IsSpawning = on;
+            if (on && !wasLocked)
+            {
+                // Một số scene đặt spawn cao hơn sàn vài pixel; đặt chân xuống trước khi khóa physics.
+                Physics2D.SyncTransforms();
+                float floorDistance = GroundDistance(config.groundCheckRadius + .1f);
+                if (floorDistance < float.PositiveInfinity)
+                {
+                    Vector2 position = Body.position + Vector2.down * Mathf.Max(0f, floorDistance - .005f);
+                    Body.position = position;
+                    transform.position = new Vector3(position.x, position.y, transform.position.z);
+                    IsGrounded = true;
+                }
+                UpdateAnimator();
+                animator.Play("Idle", 0, 0f);
+                animator.Update(0f);
+            }
+            RefreshControlLock(wasLocked);
+            if (!ControlsLocked && Body) Body.WakeUp();
+        }
+
+        private void RefreshControlLock(bool wasLocked)
+        {
+            if (wasLocked == ControlsLocked) return;
             MoveInput = Vector2.zero;
             pendingTaps = 0;
             lastTap = float.NegativeInfinity;
-            if (!on)
+            if (!ControlsLocked)
             {
                 if (Body)
                 {
@@ -181,9 +215,20 @@ namespace Underlab.Player
             Suspend(GetComponent<OreDropper>());
         }
 
+        internal void RefreshRestoredPose()
+        {
+            RefreshBase();
+            // Trong lúc màn đen mờ đi, FixedUpdate chưa cập nhật tiếp đất.
+            IsGrounded = Body.linearVelocity.y <= .05f && CheckGround();
+            UpdateAnimator();
+            string pose = animator.GetBool(FaintedParam) ? "Faint" : IsGrounded ? "Idle" : "Jump";
+            animator.Play(pose, 0, 0f);
+            animator.Update(0f);
+        }
+
         private void Update()
         {
-            if (cinematic || Time.timeScale == 0f)
+            if (ControlsLocked || Time.timeScale == 0f)
             {
                 MoveInput = Vector2.zero;
                 pendingTaps = 0;
@@ -204,7 +249,7 @@ namespace Underlab.Player
 
         private void FixedUpdate()
         {
-            if (cinematic) return;
+            if (ControlsLocked) return;
             RefreshBase();
             Vector2 velocity = Body.linearVelocity;
             IsGrounded = velocity.y <= 0.05f && CheckGround();
@@ -242,26 +287,36 @@ namespace Underlab.Player
                 {
                     float speed = config.flySpeed * ThrustMultiplier * ThrustUpgrade;
                     Vector2 target = direction * speed;
-                    target.x *= SpeedMultiplier * SpeedUpgrade;
+                    target.x *= SpeedUpgrade;
+                    if (!config.useJetpackLoadForHorizontalFlight) target.x *= SpeedMultiplier;
                     if (launch) velocity.y = Mathf.Max(velocity.y, speed);
+                    // Giới hạn cả đà nhảy lúc bật jetpack và đà bay khi vừa nhặt quặng.
+                    if (config.useJetpackLoadForHorizontalFlight) velocity.y = Mathf.Min(velocity.y, speed);
                     Body.linearVelocity = Vector2.MoveTowards(velocity, target, config.thrustAccel * Time.fixedDeltaTime);
                     return;
                 }
             }
 
-            float targetX = MoveInput.x * config.walkSpeed * SpeedMultiplier * SpeedUpgrade;
+            float walkMultiplier = SpeedMultiplier;
+            if (IsGrounded && carrier)
+                walkMultiplier = Mathf.Max(0f, walkMultiplier - config.extraGroundLoadPenalty * carrier.Load01);
+            float targetX = MoveInput.x * config.walkSpeed * walkMultiplier * SpeedUpgrade;
             float accel = IsGrounded ? config.groundAccel : config.airAccel;
             velocity.x = Mathf.MoveTowards(velocity.x, targetX, accel * Time.fixedDeltaTime);
             velocity.y = Mathf.Max(velocity.y, -config.maxFallSpeed);
             Body.linearVelocity = velocity;
         }
 
-        private bool CheckGround()
+        private bool CheckGround() => GroundDistance(config.groundCheckRadius) < float.PositiveInfinity;
+
+        private float GroundDistance(float range)
         {
-            int count = capsule.Cast(Vector2.down, groundFilter, hits, config.groundCheckRadius);
+            float distance = float.PositiveInfinity;
+            int count = capsule.Cast(Vector2.down, groundFilter, hits, range);
             for (int i = 0; i < count; i++)
-                if (hits[i].rigidbody != Body && hits[i].normal.y >= 0.65f) return true;
-            return false;
+                if (hits[i].rigidbody != Body && hits[i].normal.y >= 0.65f)
+                    distance = Mathf.Min(distance, hits[i].distance);
+            return distance;
         }
 
         internal float FlightCeilingOverlap(float visualTop)

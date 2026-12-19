@@ -24,6 +24,8 @@ namespace Underlab.Mining
             [Min(1)] public int veinSizeMax = 5;
             [Tooltip("Quặng đơn rải rác, cộng thêm ngoài mạch: tỷ lệ trên tổng số ô của tầng 1 / 2 / 3 (0.02 = 2%, 0 = không rải). Không phụ thuộc minDepth / maxDepth.")]
             public Vector3 scatterByLayer;
+            [Tooltip("Độ sâu tối thiểu cho quặng rải rác, tính từ 1. Để 0 dùng giới hạn chung.")]
+            [Min(0)] public int scatterMinDepth;
             [Tooltip("HP cộng thêm so với đất xung quanh")] public int extraHp = 1;
             [Tooltip("Số quặng rơi ra khi phá 1 ô")] [Min(1)] public int dropAmount = 1;
         }

@@ -11,7 +11,7 @@ namespace Underlab.Defense
         CastCharge, CastChargeEnd, CrystalAttack,
         WingGust, LandDust,
         ChargeScrape, ChargeDust, ChargeDustEnd, ChargeImpact,
-        Death
+        Death, CastSlash
     }
     public static class Boss2Events
     {

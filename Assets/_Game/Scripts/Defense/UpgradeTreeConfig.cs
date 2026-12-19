@@ -11,6 +11,8 @@ namespace Underlab.Defense
     {
         public const string BaseHp = "base_hp";
         public const string Repair = "repair";
+        public const string ShieldRepair = "shield_repair";
+        public const string DomeShield = "dome_shield";
         public const string TurretDamage = "turret_damage";
         public const string TurretFireRate = "turret_firerate";
         public const string TurretRotate = "turret_rotate";
@@ -32,7 +34,7 @@ namespace Underlab.Defense
         public UpgradeCost[] costs = { new UpgradeCost(ResourceType.Iron, 5) };
         [Tooltip("Chỉ số SAU khi mua cấp này, chỉ để hiển thị (vd \"×1,5\"). Hiệu quả thật nằm ở MiningUpgradeConfig / DefenseConfig")]
         public string stat;
-        [Tooltip("Giá tạm, chờ nhóm chốt. Giao diện hiện thêm dấu *")]
+        [Tooltip("Giá tạm, chờ nhóm chốt.")]
         public bool placeholderPrice;
     }
 
@@ -85,16 +87,16 @@ namespace Underlab.Defense
         private const int GoldStep = 4; // mỗi cấp trả bằng Vàng đắt hơn cấp liền trước bấy nhiêu
 
         /// <summary>4 cấp: cấp 1–2 trả bằng Sắt. Cấp 3 = giá Sắt cấp 2 + 4 Vàng, cấp 4 = giá cấp 3 + 4 Vàng.</summary>
-        private static UpgradeLevel[] Four(int c1, int c2, string s1, string s2, string s3, string s4, bool placeholder12 = false) => new[]
+        private static UpgradeLevel[] Four(int c1, int c2, string s1, string s2, string s3, string s4) => new[]
         {
-            new UpgradeLevel { costs = Fe(c1), stat = s1, placeholderPrice = placeholder12 },
-            new UpgradeLevel { costs = Fe(c2), stat = s2, placeholderPrice = placeholder12 },
+            new UpgradeLevel { costs = Fe(c1), stat = s1 },
+            new UpgradeLevel { costs = Fe(c2), stat = s2 },
             new UpgradeLevel { costs = Au(c2 + GoldStep), stat = s3 },
             new UpgradeLevel { costs = Au(c2 + GoldStep * 2), stat = s4 },
         };
 
-        private static UpgradeLevel[] One(int cost, string stat, bool placeholder = false) =>
-            new[] { new UpgradeLevel { costs = Fe(cost), stat = stat, placeholderPrice = placeholder } };
+        private static UpgradeLevel[] One(int cost, string stat, int gold = 0) =>
+            new[] { new UpgradeLevel { costs = gold > 0 ? new[] { new UpgradeCost(ResourceType.Iron, cost), new UpgradeCost(ResourceType.Gold, gold) } : Fe(cost), stat = stat } };
 
         public static UpgradeNode[] Defaults() => new[]
         {
@@ -124,7 +126,15 @@ namespace Underlab.Defense
             new UpgradeNode { id = UpgradeTreeIds.Repair, displayName = "Sửa căn cứ", category = UpgradeCategory.Base, icon = "wrench",
                 description = "Hồi máu căn cứ. Mua được nhiều lần khi căn cứ chưa đầy máu.",
                 statLabel = "Hồi máu", baseStat = "", repeatable = true,
-                levels = One(8, "+20% máu") },
+                levels = One(12, "+20% máu") },
+            new UpgradeNode { id = UpgradeTreeIds.ShieldRepair, displayName = "Sửa khiên", category = UpgradeCategory.Base, icon = "shieldfix",
+                description = "Hồi đầy khiên mái vòm.",
+                statLabel = "Khiên mái vòm", baseStat = "", repeatable = true,
+                levels = One(8, "Khiên đầy") },
+            new UpgradeNode { id = UpgradeTreeIds.DomeShield, displayName = "Nâng cấp khiên", category = UpgradeCategory.Base, icon = "domeshield",
+                description = "Mái vòm chặn thêm đòn đánh trước khi căn cứ mất máu.",
+                statLabel = "Khiên chịu", baseStat = "2 phát",
+                levels = Four(10, 20, "3 phát", "4 phát", "6 phát", "8 phát") },
 
             // ---- Pháo ----
             new UpgradeNode { id = UpgradeTreeIds.TurretDamage, displayName = "Sát thương", category = UpgradeCategory.Attack, icon = "burst",
@@ -134,7 +144,7 @@ namespace Underlab.Defense
             new UpgradeNode { id = UpgradeTreeIds.TurretFireRate, displayName = "Tốc độ bắn", category = UpgradeCategory.Attack, icon = "bolt",
                 description = "Rút ngắn nhịp bắn của pháo, kể cả khi pháo tự bắn.",
                 statLabel = "Nhịp bắn", baseStat = "0,30 giây",
-                levels = Four(8, 16, "0,27 giây", "0,24 giây", "0,21 giây", "0,18 giây", placeholder12: true) },
+                levels = Four(8, 16, "0,27 giây", "0,24 giây", "0,21 giây", "0,18 giây") },
             new UpgradeNode { id = UpgradeTreeIds.TurretRotate, displayName = "Tốc độ xoay", category = UpgradeCategory.Attack, icon = "rotate",
                 description = "Nòng pháo xoay nhanh hơn, dễ theo kịp quái bay.",
                 statLabel = "Tốc độ xoay", baseStat = "180°/giây",
@@ -144,17 +154,17 @@ namespace Underlab.Defense
             new UpgradeNode { id = UpgradeTreeIds.AutoFire, displayName = "Tự động bắn", category = UpgradeCategory.Support, icon = "radar",
                 description = "Pháo tự bắn quái gần nhất bằng loại đạn đang chọn khi bạn không ngồi máy tính.",
                 statLabel = "Pháo tự bắn", baseStat = "Không",
-                levels = One(20, "Có") },
+                levels = One(30, "Có", gold: 10) },
             new UpgradeNode { id = UpgradeIds.Blast, displayName = "Bom phá đá", category = UpgradeCategory.Support, icon = "bomb",
-                description = "Thêm 1 quả bom (phím C dưới lòng đất). Phá cả đá vượt cấp khoan.",
+                description = "Thêm 1 quả bom dùng dưới lòng đất. Phá cả đá vượt cấp khoan.",
                 statLabel = "Bom", baseStat = "", repeatable = true,
                 levels = One(6, "+1 quả") },
             new UpgradeNode { id = UpgradeTreeIds.Teleporter, displayName = "Dịch chuyển", category = UpgradeCategory.Support, icon = "portal",
                 description = "Phím R: dịch chuyển về base. Hồi 60 giây, không mang quá nửa túi.",
                 statLabel = "Teleporter", baseStat = "Không",
-                levels = One(40, "Có", placeholder: true) },
+                levels = One(40, "Có") },
             new UpgradeNode { id = UpgradeIds.Lift, displayName = "Thang máy", category = UpgradeCategory.Support, icon = "lift",
-                description = "Đặt trạm dưới đất (phím E) để gửi quặng lên kho.",
+                description = "Đặt trạm dưới đất để gửi quặng lên kho.",
                 statLabel = "Thang máy", baseStat = "Không",
                 levels = One(30, "Có") },
         };

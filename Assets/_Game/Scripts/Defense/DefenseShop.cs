@@ -80,12 +80,16 @@ namespace Underlab.Defense
         public string BlockReason(UpgradeNode node)
         {
             if (node == null) return "Không có nâng cấp";
-            if ((node.id == UpgradeTreeIds.Repair || node.id == UpgradeTreeIds.BaseHp) && !baseHealth)
+            if ((node.id == UpgradeTreeIds.Repair || node.id == UpgradeTreeIds.BaseHp ||
+                 node.id == UpgradeTreeIds.ShieldRepair || node.id == UpgradeTreeIds.DomeShield) && !baseHealth)
                 return "Không tìm thấy căn cứ";
             if (IsMaxed(node)) return "Đã đạt cấp tối đa";
             if (!Available) return Phase != GamePhase.Mining ? "Chỉ mua trong pha đào" : "Phải ở trong căn cứ";
             if (node.id == UpgradeTreeIds.Repair && baseHealth && baseHealth.Current >= baseHealth.Maximum) return "Căn cứ đang đầy máu";
             if (node.id == UpgradeTreeIds.Repair && baseHealth && baseHealth.Current <= 0) return "Căn cứ đã bị phá hủy";
+            // Sửa khiên độc lập với Sửa căn cứ: chỉ cần base còn và khiên chưa đầy.
+            if (node.id == UpgradeTreeIds.ShieldRepair && baseHealth.Current <= 0) return "Căn cứ đã bị phá hủy";
+            if (node.id == UpgradeTreeIds.ShieldRepair && baseHealth.ShieldFull) return "Khiên đang đầy";
             if (!CanAfford(node)) return "Không đủ tài nguyên";
             return null;
         }
@@ -101,6 +105,8 @@ namespace Underlab.Defense
                 GameEvents.RaiseUpgradePurchased(node.id);
                 if (node.id == UpgradeTreeIds.BaseHp) baseHealth.Upgrade();
                 if (node.id == UpgradeTreeIds.Repair) baseHealth.RepairUpgrade();
+                if (node.id == UpgradeTreeIds.DomeShield) baseHealth.UpgradeShield();
+                if (node.id == UpgradeTreeIds.ShieldRepair) baseHealth.RefillShield();
             })) return false;
             PurchaseCompleted?.Invoke();
             return true;

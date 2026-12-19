@@ -35,7 +35,7 @@ MonoBehaviour:
   chargeBackoffDistance: 5
   scrapeLoops: {x: 1, y: 2}
   summonStopFraction: 0.5
-  shieldSeconds: 10
+  shieldSeconds: 15
   stunSeconds: 5
   shield:
     total: 120
@@ -45,16 +45,16 @@ MonoBehaviour:
     ice: 15
   cracks: {x: 0.33333334, y: 0.6666667, z: 0.9}
   shieldOffset: {x: -0.07, y: 0.06}
-  shieldRadii: {x: 2.8, y: 3.05}
+  shieldRadii: {x: 2.88, y: 2.88}
   airShieldOffset: {x: 0.44, y: 0.06}
   airShieldRadius: 2.08
-  summonCount: 4
-  summonKinds: 000000000100000002000000
+  summonCount: 6
+  summonKinds: 0000000001000000
   summonSpacing: 0.8
   castHoldSeconds: 1
   crystalHitDelay: 0.4
-  groundAttackInterval: 6
   castShots: 2
+  crystalSlashLead: 0.15
   hoverHeight: 5
   flySpeed: 6
   meteorSpeed: 6
@@ -62,7 +62,6 @@ MonoBehaviour:
   minDistanceFromBoss: 6
   warnSeconds: 0.5
   meteorGap: 1
-  airSeconds: 40
   maxMeteors: 4
   meteor:
     total: 30

@@ -482,7 +482,7 @@ namespace Underlab.Mining
                     int x = ix, y = iy;
                     for (int s = 0; s < size; s++)
                     {
-                        if (x >= 1 && x <= config.width && y >= 1 && y < config.depth && AllowsOre(MinX + x - 1, y))
+                        if (x >= 1 && x <= config.width && y >= from && y <= to && AllowsOre(MinX + x - 1, y))
                             cells[x, y] = OreCell(rule, y);
                         // đi ngẫu nhiên 4 hướng => mạch quặng liền nhau
                         switch (rng.Next(4))
@@ -559,16 +559,21 @@ namespace Underlab.Mining
                     queue[pick] = queue[queue.Count - 1];
                     queue.RemoveAt(queue.Count - 1);
 
-                    int best = 0, bestDistance = -1;
+                    int best = -1, bestDistance = -1;
                     for (int i = 0; i < ScatterSamples; i++)
                     {
                         int index = random.Next(free.Count);
+                        if (free[index].y + 1 < rule.scatterMinDepth) continue;
                         int distance = OreDistanceSqr(free[index]);
                         if (distance <= bestDistance) continue;
                         best = index;
                         bestDistance = distance;
                     }
 
+                    // Nếu các ô thử đều quá nông, tìm ô hợp lệ để giữ đủ số quặng.
+                    for (int i = 0; best < 0 && i < free.Count; i++)
+                        if (free[i].y + 1 >= rule.scatterMinDepth) best = i;
+                    if (best < 0) continue;
                     var spot = free[best];
                     free[best] = free[free.Count - 1];
                     free.RemoveAt(free.Count - 1);

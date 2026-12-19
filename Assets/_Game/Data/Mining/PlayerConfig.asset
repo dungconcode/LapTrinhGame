@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: PlayerConfig
   m_EditorClassIdentifier: 
   walkSpeed: 5
+  extraGroundLoadPenalty: 0.19
   jumpForce: 9
   fullLoadJumpMultiplier: 0.92
   groundAccel: 60

@@ -234,6 +234,7 @@ namespace Underlab.EditorTools.Lab
                 Call(lab, "BeginTutorial");
                 Check(lab.TutorialStage == LabTutorialStage.WaitForIngredients, "new game resets tutorial");
 
+                CheckHeat(lab, bank, Check);
                 Debug.Log($"[ChemistryCrafting] PASS {passed}/{passed}");
             }
             finally
@@ -244,6 +245,88 @@ namespace Underlab.EditorTools.Lab
                 EditorSceneManager.ClosePreviewScene(scene);
                 UnityEngine.Object.DestroyImmediate(config);
             }
+        }
+
+        private static void CheckHeat(LabStation lab, ResourceBank bank, Action<bool, string> check)
+        {
+            var heat = AssetDatabase.LoadAssetAtPath<LabHeatConfig>("Assets/_Game/Data/Lab/LabHeatConfig.asset");
+            var recipes = Resources.Load<ChemistryLabRecipeConfig>("ChemistryLabRecipes");
+            string original = EditorJsonUtility.ToJson(recipes);
+            check(heat, "heat config asset");
+            Set(lab, "heatConfig", heat);
+            Call(lab, "RestoreTutorial", 6, false);
+            check(lab.TutorialStage == LabTutorialStage.Pending, "old unfinished craft resumes");
+            Call(lab, "RestoreTutorial", 5, false);
+            check(lab.TutorialStage == LabTutorialStage.Done, "old done stays done");
+
+            var types = new[] { AmmoType.Acid, AmmoType.Fire, AmmoType.Ice };
+            var last = new Vector2[types.Length];
+            const float eps = .00001f;
+            for (int i = 0; i < 200; i++)
+            {
+                lab.SetOpen(true);
+                check(LabStation.IsOpen && !lab.IsReactionTemperatureReady, "open outside zone");
+                for (int k = 0; k < types.Length; k++)
+                {
+                    var type = types[k];
+                    check(lab.SelectAmmoType(type), "select tab");
+                    float lo = lab.ActiveOptimalMin, hi = lab.ActiveOptimalMax;
+                    float center = (lo + hi) / 2, width = hi - lo;
+                    float t = lab.ReactionTemperature / 100f;
+                    var centers = k == 0 ? heat.acidCenter : k == 1 ? heat.fireCenter : heat.iceCenter;
+                    var widths = k == 0 ? heat.acidWidth : k == 1 ? heat.fireWidth : heat.iceWidth;
+                    check(lo >= .08f - eps && hi <= .92f + eps && center >= centers.x - eps &&
+                        center <= centers.y + eps && width >= widths.x - eps && width <= widths.y + eps, "zone bounds");
+                    check(t >= .10f - eps && t <= .90f + eps && Mathf.Max(lo - t, t - hi) >= .15f - eps, "initial gap");
+                    check(Mathf.Abs(center - last[k].x) >= .12f - eps ||
+                        Mathf.Abs(width - last[k].y) >= .06f - eps, "new session changes zone");
+                    last[k] = new Vector2(center, width);
+                }
+                lab.SelectAmmoType(AmmoType.Acid);
+                check(Mathf.Approximately(lab.ActiveOptimalMin, last[0].x - last[0].y / 2), "stable tab");
+                lab.SetOpen(false);
+            }
+
+            lab.O2Liters = recipes.oxygenLitersPerUnit * 2;
+            GameEvents.RaiseResourcesDeposited(ResourceType.Sulfur, 1);
+            GameEvents.RaiseResourcesDeposited(ResourceType.Water, 1);
+            Call(lab, "BeginTutorial");
+            Call(lab, "TryBeginCraftingTutorial");
+            check(lab.TutorialStage == LabTutorialStage.OpenLab && Time.timeScale == 0, "step 1");
+            lab.SetOpen(true);
+            check(lab.TutorialStage == LabTutorialStage.ReadFormula && !lab.IncreaseTemperature(), "step 2");
+            Call(lab, "AcknowledgeTutorialFormula");
+            check(lab.TutorialStage == LabTutorialStage.Mix, "step 3");
+            check(lab.IncreaseIngredient(0) && lab.IncreaseIngredient(2), "mix one acid batch");
+            check(lab.TutorialStage == LabTutorialStage.Heat && lab.ActiveOptimalMin == .55f &&
+                lab.ActiveOptimalMax == .8f && lab.ReactionTemperature == 30 && !lab.StartReaction(), "step 4");
+            int sulfur = bank.Balance(ResourceType.Sulfur);
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                check(lab.SetReactionTemperature(60), "adjust tutorial heat");
+                Call(lab, "CheckTutorialHeat", true);
+                check(lab.TutorialStage == LabTutorialStage.Heat && !lab.StartReaction(), "drag must end");
+                Call(lab, "CheckTutorialHeat", false);
+                check(lab.TutorialStage == LabTutorialStage.Craft && lab.StartReaction(), "step 5");
+                if (attempt == 0)
+                {
+                    lab.SetReactionTemperature(85);
+                    Call(lab, "AdvanceReaction", .5f);
+                    check(lab.State == ReactionState.TemperatureWarning && lab.ReactionProgress == 0, "outside pauses");
+                    lab.SetReactionTemperature(60);
+                    Call(lab, "AdvanceReaction", .5f);
+                    check(lab.State == ReactionState.Reacting && lab.ReactionProgress > 0, "adjust resumes");
+                    lab.SetReactionTemperature(100);
+                    Call(lab, "AdvanceReaction", lab.CurrentRecipe.overheatGraceTime + .1f);
+                    check(lab.TutorialStage == LabTutorialStage.Heat && lab.ReactionTemperature == 30 &&
+                        bank.Balance(ResourceType.Sulfur) == sulfur, "failure resets heat without spending");
+                }
+            }
+            Call(lab, "AdvanceReaction", 5f);
+            check(lab.TutorialStage == LabTutorialStage.Close, "step 6");
+            lab.SetOpen(false);
+            check(lab.TutorialStage == LabTutorialStage.Done && Time.timeScale == 1, "resume");
+            check(original == EditorJsonUtility.ToJson(recipes), "recipes unchanged");
         }
 
         private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;

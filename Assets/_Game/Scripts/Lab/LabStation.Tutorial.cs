@@ -1,17 +1,21 @@
 using System;
 using Underlab.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using Underlab.Mining;
 
 namespace Underlab.Lab
 {
     // Giữ giá trị 0–5 để đọc các bản lưu trước đây.
-    public enum LabTutorialStage { Disabled, WaitForIngredients, OpenLab, ReadFormula, Mix, Done, Craft, Close, Pending }
+    public enum LabTutorialStage { Disabled, WaitForIngredients, OpenLab, ReadFormula, Mix, Done, Craft, Close, Pending, Heat }
 
     public partial class LabStation
     {
         public LabTutorialStage TutorialStage { get; private set; }
         public bool TutorialInProgress => TutorialStage is LabTutorialStage.OpenLab or LabTutorialStage.ReadFormula
-            or LabTutorialStage.Mix or LabTutorialStage.Craft or LabTutorialStage.Close;
+            or LabTutorialStage.Mix or LabTutorialStage.Craft or LabTutorialStage.Close or LabTutorialStage.Heat;
+        internal bool TutorialHeatEnabled => heatConfig && (TutorialStage == LabTutorialStage.Heat ||
+            (TutorialStage == LabTutorialStage.Craft && Running));
         internal bool HasCompletedCraftingTutorial => TutorialInProgress || TutorialStage == LabTutorialStage.Done;
         internal event Action TutorialCheckpoint;
         private TutorialOverlayController overlay;
@@ -72,6 +76,7 @@ namespace Underlab.Lab
             if (sessionOpen) SetOpen(false);
             TutorialStage = LabTutorialStage.OpenLab;
             overlay = TutorialOverlayController.Create(this);
+            if (player && player.TryGetComponent<MiningAudio>(out var audio)) audio.StopLoops();
             Time.timeScale = 0f;
             TutorialCheckpoint?.Invoke();
         }
@@ -79,10 +84,11 @@ namespace Underlab.Lab
         private void OpenTutorialRecipe()
         {
             TutorialStage = LabTutorialStage.ReadFormula;
+            if (heatConfig) zones[AmmoType.Acid] = heatConfig.tutorialZone;
             LoadRecipe(AmmoType.Acid);
             for (int i = 0; i < amounts.Length; i++)
                 if (i != sulfurSlot && i != waterSlot) amounts[i] = Required(i);
-            temperature = CurrentRecipe.reactionHeatDrift >= 0 ? OptimalMin : OptimalMax;
+            if (!heatConfig) temperature = CurrentRecipe.reactionHeatDrift >= 0 ? OptimalMin : OptimalMax;
             RefreshState(true);
         }
 
@@ -94,7 +100,22 @@ namespace Underlab.Lab
         private void CheckTutorialMix()
         {
             if (TutorialStage == LabTutorialStage.Mix && amounts[sulfurSlot] == Required(sulfurSlot)
-                && amounts[waterSlot] == Required(waterSlot)) TutorialStage = LabTutorialStage.Craft;
+                && amounts[waterSlot] == Required(waterSlot))
+                TutorialStage = heatConfig ? LabTutorialStage.Heat : LabTutorialStage.Craft;
+        }
+
+        private void LateUpdate()
+        {
+            if (TutorialStage == LabTutorialStage.Heat)
+                CheckTutorialHeat(Mouse.current?.leftButton.isPressed == true);
+        }
+
+        private void CheckTutorialHeat(bool held)
+        {
+            // Chờ EventSystem xử lý xong lần kéo cuối trước khi đổi spotlight.
+            if (held || !IsReactionTemperatureReady) return;
+            TutorialStage = LabTutorialStage.Craft;
+            OnRecipeValidityChanged?.Invoke(RecipeValid);
         }
 
         private void StopTutorialOverlay()

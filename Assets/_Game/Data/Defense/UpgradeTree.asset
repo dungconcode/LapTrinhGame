@@ -80,27 +80,27 @@ MonoBehaviour:
     icon: oxygen
     repeatable: 0
     statLabel: "Dung t\xEDch oxy"
-    baseStat: 100
+    baseStat: 70
     levels:
     - costs:
       - resource: 0
         amount: 6
-      stat: 140
+      stat: 110
       placeholderPrice: 0
     - costs:
       - resource: 0
         amount: 14
-      stat: 190
+      stat: 160
       placeholderPrice: 0
     - costs:
       - resource: 6
         amount: 18
-      stat: 250
+      stat: 220
       placeholderPrice: 0
     - costs:
       - resource: 6
         amount: 22
-      stat: 320
+      stat: 290
       placeholderPrice: 0
   - id: carry
     displayName: "S\u1EE9c mang"
@@ -174,8 +174,52 @@ MonoBehaviour:
     levels:
     - costs:
       - resource: 0
-        amount: 8
+        amount: 12
       stat: "+20% m\xE1u"
+      placeholderPrice: 0
+  - id: shield_repair
+    displayName: "S\u1EEDa khi\xEAn"
+    description: "H\u1ED3i \u0111\u1EA7y khi\xEAn m\xE1i v\xF2m."
+    category: 1
+    icon: shieldfix
+    repeatable: 1
+    statLabel: "Khi\xEAn m\xE1i v\xF2m"
+    baseStat: 
+    levels:
+    - costs:
+      - resource: 0
+        amount: 8
+      stat: "Khi\xEAn \u0111\u1EA7y"
+      placeholderPrice: 0
+  - id: dome_shield
+    displayName: "N\xE2ng c\u1EA5p khi\xEAn"
+    description: "M\xE1i v\xF2m ch\u1EB7n th\xEAm \u0111\xF2n \u0111\xE1nh tr\u01B0\u1EDBc
+      khi c\u0103n c\u1EE9 m\u1EA5t m\xE1u."
+    category: 1
+    icon: domeshield
+    repeatable: 0
+    statLabel: "Khi\xEAn ch\u1ECBu"
+    baseStat: "2 ph\xE1t"
+    levels:
+    - costs:
+      - resource: 0
+        amount: 10
+      stat: "3 ph\xE1t"
+      placeholderPrice: 0
+    - costs:
+      - resource: 0
+        amount: 20
+      stat: "4 ph\xE1t"
+      placeholderPrice: 0
+    - costs:
+      - resource: 6
+        amount: 24
+      stat: "6 ph\xE1t"
+      placeholderPrice: 0
+    - costs:
+      - resource: 6
+        amount: 28
+      stat: "8 ph\xE1t"
       placeholderPrice: 0
   - id: turret_damage
     displayName: "S\xE1t th\u01B0\u01A1ng"
@@ -221,12 +265,12 @@ MonoBehaviour:
       - resource: 0
         amount: 8
       stat: "0,27 gi\xE2y"
-      placeholderPrice: 1
+      placeholderPrice: 0
     - costs:
       - resource: 0
         amount: 16
       stat: "0,24 gi\xE2y"
-      placeholderPrice: 1
+      placeholderPrice: 0
     - costs:
       - resource: 6
         amount: 20
@@ -279,12 +323,14 @@ MonoBehaviour:
     levels:
     - costs:
       - resource: 0
-        amount: 20
+        amount: 30
+      - resource: 6
+        amount: 10
       stat: "C\xF3"
       placeholderPrice: 0
   - id: blast
     displayName: "Bom ph\xE1 \u0111\xE1"
-    description: "Th\xEAm 1 qu\u1EA3 bom (ph\xEDm C d\u01B0\u1EDBi l\xF2ng \u0111\u1EA5t).
+    description: "Th\xEAm 1 qu\u1EA3 bom d\xF9ng d\u01B0\u1EDBi l\xF2ng \u0111\u1EA5t.
       Ph\xE1 c\u1EA3 \u0111\xE1 v\u01B0\u1EE3t c\u1EA5p khoan."
     category: 3
     icon: bomb
@@ -311,11 +357,11 @@ MonoBehaviour:
       - resource: 0
         amount: 40
       stat: "C\xF3"
-      placeholderPrice: 1
+      placeholderPrice: 0
   - id: lift
     displayName: "Thang m\xE1y"
-    description: "\u0110\u1EB7t tr\u1EA1m d\u01B0\u1EDBi \u0111\u1EA5t (ph\xEDm E)
-      \u0111\u1EC3 g\u1EEDi qu\u1EB7ng l\xEAn kho."
+    description: "\u0110\u1EB7t tr\u1EA1m d\u01B0\u1EDBi \u0111\u1EA5t \u0111\u1EC3
+      g\u1EEDi qu\u1EB7ng l\xEAn kho."
     category: 3
     icon: lift
     repeatable: 0

@@ -1,6 +1,8 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using Underlab.Art;
 using Underlab.Core;
 using Underlab.Mining;
 
@@ -9,8 +11,9 @@ namespace Underlab.UI
     /// <summary>
     /// HUD phần đào theo bộ Kim loại HP (HTML 02 · Đào quặng).
     ///  Giữa trên: thẻ đồng hồ wave tròn + đếm ngược
-    ///  Phải: thước đo độ sâu dọc + nhiệt độ lòng đất
-    ///  Dưới trái: kho quặng đang mang + thẻ sinh tồn (Oxy, Máu, Tải trọng) + cảnh báo oxy nổi
+    ///  Phải trên: thước đo độ sâu dọc + nhiệt độ lòng đất
+    ///  Phải dưới: kho quặng đang mang (+ ô bom)
+    ///  Trái dưới: thẻ sinh tồn (Oxy, Máu, Tải trọng) + cảnh báo oxy nổi
     ///  Toàn màn hình: viền ngạt thở khi thiếu oxy
     /// Không trùng vị trí với BasePanel của DefenseHud (góc trên trái).
     /// </summary>
@@ -24,8 +27,8 @@ namespace Underlab.UI
 
         private static readonly Color AmberLight = new Color32(247, 202, 114, 255);
         private static readonly Color CrimsonText = new Color32(245, 144, 154, 255);
-        private readonly Vector3[] iconScales = new Vector3[5];
-        private readonly Color[] iconColors = new Color[5], oreColors = new Color[5], cellColors = new Color[5];
+        private Sprite selectedSlotSprite;
+        private Color[] oreColors;
 
         [SerializeField] private GameObject timerCard;
         [SerializeField] private Image loadFill, timerFill, oxyFill, oxyIcon, hpFill, lowOxyOverlay;
@@ -33,10 +36,17 @@ namespace Underlab.UI
         [SerializeField] private GameObject oxyWarningToast;
         [SerializeField] private TextMeshProUGUI loadText, timerText, phaseLabel, waveText, depthText;
         [SerializeField] private TextMeshProUGUI oxyText, hpText, tempText, oxyWarningText;
+        [SerializeField] private RectTransform oresPanel, vitalsPanel, depthPanel;
+        [SerializeField] private Image scrollIcon;
         private PlayerVitals vitals;
-        [SerializeField] private TextMeshProUGUI[] oreTexts = new TextMeshProUGUI[5];
-        [SerializeField] private Image[] oreIcons = new Image[5];
-        [SerializeField] private Image[] oreCells = new Image[5];
+        private BlastMining blast;
+        [SerializeField] private TextMeshProUGUI[] oreTexts = new TextMeshProUGUI[OreDropper.SlotCount];
+        [SerializeField] private Image goldIcon;
+        [SerializeField] private Image[] oreCells = new Image[OreDropper.SlotCount];
+        [SerializeField] private RectTransform bombCell;
+        [SerializeField] private CanvasGroup bombCanvasGroup;
+        [SerializeField] private Image bombIcon;
+        [SerializeField] private TextMeshProUGUI bombCountText, bombKeyText;
         private float countdownMax = 60f;
         private bool warning;
         private int waveIndex = 1, nextWave = 1;
@@ -44,6 +54,11 @@ namespace Underlab.UI
         private Color normalOxyFill, normalOxyText, normalTemp, normalTimer, normalTimerFill, normalLoad;
         private Vector3 oxyScale;
         private Vector2 markerAnchor;
+        private Vector2 oresRest, vitalsRest, depthRest;
+        private float panelHide, panelHideVelocity;
+        private float rowLeft, rowY, rowHeight, rowSpan, rowGap;
+        private float bombVisibility, bombVisibilityVel, bombTarget;
+        private int shownBombs = -1;
 
         private void Awake()
         {
@@ -51,14 +66,16 @@ namespace Underlab.UI
             if (HudBindings.BindLegacy(this)) return;
 #endif
             if (!HudBindings.Validate(this, nameof(dropper))) { enabled = false; return; }
-            if (oreIcons.Length != 5 || oreCells.Length != 5 || oreTexts.Length != 5)
+            if (oreCells.Length != OreDropper.SlotCount || oreTexts.Length != OreDropper.SlotCount)
             {
-                Debug.LogError("[MiningHud] oreIcons, oreCells và oreTexts cần đủ 5 phần tử.", this);
+                Debug.LogError("[MiningHud] Số ô quặng trong HUD phải khớp với OreDropper.", this);
                 enabled = false;
                 return;
             }
             vitals = carrier.GetComponent<PlayerVitals>();
             if (!dropper) dropper = carrier.GetComponent<OreDropper>();
+            blast = GetComponentInParent<BlastMining>();
+            if (!blast) blast = FindFirstObjectByType<BlastMining>();
             normalOxyFill = oxyFill.color;
             normalOxyText = oxyText.color;
             normalTemp = tempText.color;
@@ -67,19 +84,59 @@ namespace Underlab.UI
             normalLoad = loadText.color;
             oxyScale = oxyIcon.rectTransform.localScale;
             markerAnchor = depthMarker.anchorMin;
-            for (int i = 0; i < oreIcons.Length; i++)
-            {
-                iconScales[i] = oreIcons[i].rectTransform.localScale;
-                iconColors[i] = oreIcons[i].color;
+            oresRest = oresPanel.anchoredPosition;
+            vitalsRest = vitalsPanel.anchoredPosition;
+            depthRest = depthPanel.anchoredPosition;
+            var firstRect = oreCells[0].rectTransform;
+            var lastRect = oreCells[oreCells.Length - 1].rectTransform;
+            rowLeft = firstRect.anchoredPosition.x;
+            rowY = firstRect.anchoredPosition.y;
+            rowHeight = firstRect.sizeDelta.y;
+            rowSpan = (lastRect.anchoredPosition.x + lastRect.sizeDelta.x) - rowLeft;
+            rowGap = oreCells.Length > 1
+                ? oreCells[1].rectTransform.anchoredPosition.x - (rowLeft + firstRect.sizeDelta.x)
+                : 8f;
+            goldIcon.sprite = ArtDatabase.GetSprite(OrePickup.ItemArtId(ResourceType.Gold));
+            scrollIcon.sprite = ArtDatabase.GetSprite("ui_mouse_scroll");
+            bombIcon.sprite = ArtDatabase.GetSprite("icon_blast");
+            bombKeyText.text = BombKeyDisplay();
+            selectedSlotSprite = ArtDatabase.GetSprite("ui_ammo_slot_selected");
+            oreColors = new Color[oreCells.Length];
+            for (int i = 0; i < oreCells.Length; i++)
                 oreColors[i] = oreTexts[i].color;
-                cellColors[i] = oreCells[i].color;
-            }
         }
 
-        private void Update() => RefreshVitals();
+        private void Update()
+        {
+            RefreshVitals();
+            SlidePlayerPanels();
+            UpdateBombSlot();
+        }
+
+        private void SlidePlayerPanels()
+        {
+            // Khi vào pháo (trạng thái tấn công), đối tượng Player được ẩn cho tới lúc rời ghế.
+            float target = carrier.gameObject.activeInHierarchy ? 0f : 1f;
+            panelHide = Mathf.SmoothDamp(panelHide, target, ref panelHideVelocity, 0.11f,
+                Mathf.Infinity, Time.unscaledDeltaTime);
+            if (Mathf.Abs(panelHide - target) < 0.001f)
+            {
+                panelHide = target;
+                panelHideVelocity = 0f;
+            }
+
+            // Vitals ở góc dưới trái -> trượt sang trái; Túi đồ (dưới phải) và Độ sâu (trên phải) -> trượt sang phải.
+            float vitalsDist = vitalsRest.x + vitalsPanel.rect.xMax + 8f;
+            float oresDist = -(oresRest.x + oresPanel.rect.xMin) + 8f;
+            float depthDist = -(depthRest.x + depthPanel.rect.xMin) + 8f;
+            vitalsPanel.anchoredPosition = vitalsRest + Vector2.left * (panelHide * vitalsDist);
+            oresPanel.anchoredPosition = oresRest + Vector2.right * (panelHide * oresDist);
+            depthPanel.anchoredPosition = depthRest + Vector2.right * (panelHide * depthDist);
+        }
 
         private void OnEnable()
         {
+            if (!carrier || oreColors == null) return;
             GameEvents.CarryWeightChanged += OnWeight;
             GameEvents.DepthChanged += OnDepth;
             GameEvents.WaveCountdown += OnCountdown;
@@ -89,6 +146,11 @@ namespace Underlab.UI
             GameEvents.WaveCleared += OnWaveCleared;
             if (carrier != null) carrier.Changed += RefreshOres;
             if (dropper != null) dropper.SelectedChanged += OnSelected;
+            if (blast != null) blast.ChargesChanged += OnBombChargesChanged;
+            bombKeyText.text = BombKeyDisplay();
+            OnSelected(dropper ? dropper.SelectedSlot : 0);
+            RefreshOres();
+            SyncBombs(immediate: true);
         }
 
         private void OnDisable()
@@ -102,19 +164,97 @@ namespace Underlab.UI
             GameEvents.WaveCleared -= OnWaveCleared;
             if (carrier != null) carrier.Changed -= RefreshOres;
             if (dropper != null) dropper.SelectedChanged -= OnSelected;
+            if (blast != null) blast.ChargesChanged -= OnBombChargesChanged;
+        }
+
+        private static string BombKeyDisplay()
+        {
+            var action = InputSystem.actions?.FindAction("Player/Crouch");
+            if (action == null) return string.Empty;
+            int binding = action.GetBindingIndex(InputBinding.MaskByGroup("Keyboard&Mouse"));
+            return binding >= 0 ? action.GetBindingDisplayString(binding) : action.GetBindingDisplayString();
+        }
+
+        private void SyncBombs(bool immediate)
+        {
+            int count = blast ? blast.Charges : 0;
+            shownBombs = count;
+            bombCountText.text = $"×{count}";
+            bombTarget = count > 0 ? 1f : 0f;
+            if (immediate)
+            {
+                bombVisibility = bombTarget;
+                bombVisibilityVel = 0f;
+                ApplyBagLayout(bombVisibility);
+            }
+            else if (bombTarget > 0f && !bombCell.gameObject.activeSelf)
+            {
+                bombCell.gameObject.SetActive(true);
+            }
+        }
+
+        private void OnBombChargesChanged(int count)
+        {
+            shownBombs = count;
+            bombCountText.text = $"×{count}";
+            bombTarget = count > 0 ? 1f : 0f;
+            if (bombTarget > 0f && !bombCell.gameObject.activeSelf)
+                ApplyBagLayout(bombVisibility);
+        }
+
+        private void UpdateBombSlot()
+        {
+            if (blast != null && blast.Charges != shownBombs)
+                OnBombChargesChanged(blast.Charges);
+            if (Mathf.Approximately(bombVisibility, bombTarget)) return;
+
+            bombVisibility = Mathf.SmoothDamp(bombVisibility, bombTarget, ref bombVisibilityVel, 0.14f,
+                Mathf.Infinity, Time.unscaledDeltaTime);
+            if (Mathf.Abs(bombVisibility - bombTarget) < 0.002f)
+            {
+                bombVisibility = bombTarget;
+                bombVisibilityVel = 0f;
+            }
+            ApplyBagLayout(bombVisibility);
+        }
+
+        private void ApplyBagLayout(float visibility)
+        {
+            int oreCount = oreCells.Length;
+            float t = Mathf.Clamp01(visibility);
+            // Giãn mượt các ô quặng lấp toàn bộ chiều ngang khi ô bom ẩn/hiện (t trong [0, 1]).
+            float totalGaps = rowGap * ((oreCount - 1) + t);
+            float unitWidth = (rowSpan - totalGaps) / (oreCount + t);
+            float x = rowLeft;
+            for (int i = 0; i < oreCount; i++)
+            {
+                var rt = oreCells[i].rectTransform;
+                rt.anchoredPosition = new Vector2(x, rowY);
+                rt.sizeDelta = new Vector2(unitWidth, rowHeight);
+                x += unitWidth + rowGap;
+            }
+
+            bool show = t > 0.001f || bombTarget > 0f;
+            if (bombCell.gameObject.activeSelf != show)
+                bombCell.gameObject.SetActive(show);
+            if (show)
+            {
+                float bombWidth = unitWidth * t;
+                float bombX = rowLeft + rowSpan - bombWidth;
+                bombCell.anchoredPosition = new Vector2(bombX, rowY);
+                bombCell.sizeDelta = new Vector2(bombWidth, rowHeight);
+                bombCanvasGroup.alpha = Mathf.SmoothStep(0f, 1f, t);
+            }
         }
 
         /// <summary>Làm nổi ô loại quặng đang chọn để vứt.</summary>
-        private void OnSelected(ResourceType? sel)
+        private void OnSelected(int slot)
         {
-            for (int i = 0; i < oreIcons.Length; i++)
+            for (int i = 0; i < oreCells.Length; i++)
             {
-                bool on = sel.HasValue && (int)sel.Value == i;
-                oreIcons[i].rectTransform.localScale = iconScales[i] * (on ? 1.2f : 1f);
-                oreIcons[i].color = sel.HasValue && !on ? iconColors[i] * new Color(1f, 1f, 1f, 0.45f) : iconColors[i];
-                oreTexts[i].color = on ? AmberLight : oreColors[i];
-                if (oreCells[i] != null)
-                    oreCells[i].color = on ? new Color(1f, 0.92f, 0.72f, 1f) : cellColors[i];
+                bool on = i == slot;
+                oreCells[i].overrideSprite = on ? selectedSlotSprite : null;
+                oreTexts[i].color = on ? Color.white : oreColors[i];
             }
         }
 
@@ -179,7 +319,7 @@ namespace Underlab.UI
         private void RefreshOres()
         {
             for (int i = 0; i < oreTexts.Length; i++)
-                oreTexts[i].text = carrier ? carrier.Get((ResourceType)i).ToString() : "0";
+                oreTexts[i].text = carrier.Get(OreDropper.ResourceAt(i)).ToString();
         }
 
         private void RefreshVitals()

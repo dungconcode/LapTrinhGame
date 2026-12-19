@@ -83,9 +83,9 @@ base_glass_overlay copy 2,base,sprite,1,0,4.56,c,912x328,P0,final,,Phan chieu tr
 
 vien kinh,base,sprite,1,0,4.86,c,972x368,P0,final,,Vien kinh truoc nhan vat,
 
-chan_cannon,base,sprite,1,0,0.72,bc,36x26,P0,final,,De phao truot tren mai vom - huong LEN,
+chan_cannon,base,sprite,1,0,0.72,bc,288x208,P0,final,,De phao truot tren mai vom - huong LEN,
 
-nong_cannon,base,sprite,1,0,0.38,bc,19x42,P0,final,,Nong phao moi - huong LEN,
+nong_cannon,base,sprite,1,0,0.38,bc,152x336,P0,final,,Nong phao moi - huong LEN,
 
 dome_glass_mask,base,sprite,1,0,5,0.5;0.454,1000x740,P0,final,PROC,Mat na hinh mai vom kinh khop base.png de cat vet nut,
 
@@ -109,7 +109,7 @@ proj_fire,proj,sprite,1,0,0.5,c,128x64,P1,ai,GPT,Dan lua cam do,
 
 proj_ice,proj,sprite,1,0,0.5,c,128x64,P1,ai,GPT,Dan bang xanh nhat,
 
-proj_enemy,proj,sprite,1,0,0.5,c,64x64,P1,ai,GEM,Dan cua quai ban xa,
+proj_enemy,proj,anim,5,16,0.65,c,64x64,P1,final,Quai xa,Dan nang luong cyan quai ban xa v5,
 
 enemy_melee_walk,enemy,anim,8,16,2,bc,256x256,P0,final,Spine,Quai can chien di bo - nhin sang TRAI (huong ve base) - Bake tu rig Spine (Tools/spine_bake_monsters.py),
 
@@ -127,13 +127,13 @@ enemy_flying_hurt,enemy,anim,5,10,2,c,256x256,P1,final,Spine,Bi trung don - Bake
 
 enemy_flying_death,enemy,anim,10,9,2,c,256x256,P1,final,Spine,Roi xuong / no - Bake tu rig Spine (Tools/spine_bake_monsters.py),
 
-enemy_ranged_walk,enemy,anim,12,9,2,bc,256x256,P0,final,Spine,Quai ban xa di bo - nhin sang TRAI - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+enemy_ranged_walk,enemy,anim,12,9,2,bc,256x256,P0,final,Quai xa,Quai ban xa v5 di bo nhin trai,
 
-enemy_ranged_attack,enemy,anim,6,12,2,bc,256x256,P0,final,Spine,Quai ban xa nhe dan - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+enemy_ranged_attack,enemy,anim,6,12,2,bc,256x256,P0,final,Quai xa,Quai ban xa v5 tu luc va ban o frame 2,
 
-enemy_ranged_hurt,enemy,anim,4,8,2,bc,256x256,P1,final,Spine,Bi trung don - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+enemy_ranged_hurt,enemy,anim,4,8,2,bc,256x256,P1,final,Quai xa,Quai ban xa v5 trung don,
 
-enemy_ranged_death,enemy,anim,10,7,2,bc,256x256,P1,final,Spine,Chet / no - Bake tu rig Spine (Tools/spine_bake_monsters.py),
+enemy_ranged_death,enemy,anim,10,7,2,bc,256x256,P1,final,Quai xa,Quai ban xa v5 guc nga,
 
 boss_idle,boss,anim,4,6,6,bc,768x768,P1,ai,GPT,Boss cuoi run dung yen - nhin sang TRAI,
 
@@ -301,7 +301,7 @@ fx_break_hard,fx,anim,6,20,1.5,c,192x192,P0,placeholder,GEM,Vo da cung - khoi da
 
 fx_drill_denied,fx,anim,4,20,0.75,c,96x96,P0,placeholder,GEM,Khoan khong noi - tia lua trang vang bat nguoc,
 
-fx_gas_burst,fx,anim,8,16,2,c,256x256,P0,placeholder,GEM,Vo tui khi doc - dam khoi xanh la bung ra,
+fx_gas_burst,fx,anim,8,16,2,c,256x256,P0,ai,GPT,Vo tui khi doc - dam khoi xanh la bung ra,
 
 ui_low_oxygen,ui,ui,1,0,0,c,1920x1080,P0,final,PROC,Vien man hinh ngat tho khi thieu oxy - giua trong suot,
 
@@ -982,3 +982,9 @@ boss2_fly_to_fly_forward,boss/Boss2,anim,5,20,4.8,0.5;0.085185185,960x1080,P0,fi
 boss2_land_to_walk,boss/Boss2,anim,3,20,3.84,0.5;0.075342466,768x584,P0,final,,Boss 2 land_to_walk - timing in AnimationClip,
 boss2_stun_loop_to_death,boss/Boss2,anim,4,20,3.84,0.5;0.075342466,768x584,P0,final,,Boss 2 stun_loop_to_death - timing in AnimationClip,
 boss2_charge_run_to_death,boss/Boss2,anim,4,20,3.84,0.5;0.075342466,768x584,P0,final,,Boss 2 charge_run_to_death - timing in AnimationClip,
+ui_mouse_scroll,ui,ui,1,0,0,c,24x24,P0,final,PROC,Mouse wheel inventory hint,
+base_computer_glow,base,sprite,1,0,1.55,c,198x198,P1,planned,,Soft cyan halo for turret console,
+icon_up_dome_shield,icon,ui,1,0,0,c,96x96,P0,placeholder,,Nang cap khien mai vom,
+icon_repair_shield,icon,ui,1,0,0,c,96x96,P0,placeholder,,Sua khien mai vom,
+Drilldown_v2 8fr,char/Phi hanh gia,sprite_manual,8,0,1,c,1528x288,P0,final,,Spritesheet Player Animator v2,
+idle_v2,char/Phi hanh gia,sprite_manual,12,0,1,c,2316x280,P0,final,,Spritesheet Player Animator v2,

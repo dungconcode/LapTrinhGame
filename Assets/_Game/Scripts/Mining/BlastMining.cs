@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -26,9 +27,14 @@ namespace Underlab.Mining
 
         private int armedCharges;
         internal int SaveCharges => charges + armedCharges;
-        internal void RestoreCharges(int count) => charges = count;
+        internal void RestoreCharges(int count)
+        {
+            charges = Mathf.Max(0, count);
+            ChargesChanged?.Invoke(charges);
+        }
 
         public int Charges => charges;
+        public event Action<int> ChargesChanged;
 
         private InputAction placeAction;
         private Collider2D playerCollider;
@@ -52,7 +58,9 @@ namespace Underlab.Mining
         {
             if (id != UpgradeIds.Blast) return;
             charges++;
-            FloatingText.Spawn($"+1 BOM (có {charges})", player.transform.position + Vector3.up * 1.4f, new Color(1f, 0.7f, 0.3f));
+            ChargesChanged?.Invoke(charges);
+            if (player != null)
+                FloatingText.Spawn($"+1 BOM (có {charges})", player.transform.position + Vector3.up * 1.4f, new Color(1f, 0.7f, 0.3f));
         }
 
         private void Update()
@@ -62,16 +70,25 @@ namespace Underlab.Mining
             if (Keyboard.current != null && Keyboard.current.f10Key.wasPressedThisFrame)
                 GameEvents.RaiseUpgradePurchased(UpgradeIds.Blast);
 #endif
-            if (placeAction == null || !placeAction.WasPressedThisFrame() || player.Depth <= 0) return;
+            if (placeAction == null || !placeAction.WasPressedThisFrame()) return;
+            TryPlaceBomb();
+        }
+
+        /// <summary>Đặt bom ngay bằng phím riêng, không phụ thuộc ô đang chọn trong túi.</summary>
+        public bool TryPlaceBomb()
+        {
+            if (player == null || !player.isActiveAndEnabled || player.Depth <= 0) return false;
 
             if (charges <= 0)
             {
                 FloatingText.Spawn("Hết bom", player.transform.position + Vector3.up * 1.3f, Color.white, size: 0.8f);
-                return;
+                return false;
             }
             charges--;
             armedCharges++;
+            ChargesChanged?.Invoke(charges);
             StartCoroutine(Detonate(player.transform.position + Vector3.up * 0.25f));
+            return true;
         }
 
         private IEnumerator Detonate(Vector3 pos)
@@ -113,7 +130,7 @@ namespace Underlab.Mining
 
                 var c = terrain.CellCenter(cell);
                 if (data.kind == TileKind.Ore)
-                    OrePickup.Spawn(data.ore, data.oreAmount, c, playerCollider, 3f, 0.6f);
+                    OrePickup.Spawn(data.ore, data.oreAmount, c, playerCollider, popSpeed: 3f);
             }
 
             // Đẩy player nếu đứng gần

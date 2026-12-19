@@ -53,6 +53,8 @@ namespace Underlab.Lab
         private float heaterPulseUntil;
         private float coolerPulseUntil;
         private float flashUntil;
+        internal bool Unscaled => station && station.UsesHeatConfig && station.TutorialInProgress;
+        internal float UiTime => Unscaled ? Time.unscaledTime : Time.time;
         private string transientStatus;
         private Color transientColor = Color.white;
         private float transientUntil;
@@ -120,6 +122,7 @@ namespace Underlab.Lab
             GameEvents.WaveCountdown -= OnWaveCountdown;
             GameEvents.BankChanged -= OnBankChanged;
             UnsubscribeStation();
+            if (Unscaled) flashUntil = transientUntil = coolerPulseUntil = heaterPulseUntil = 0f;
             if (visualController) visualController.StopAllVisuals();
         }
 
@@ -176,13 +179,13 @@ namespace Underlab.Lab
         private void OnHeatUpClicked()
         {
             if (station != null && station.IncreaseTemperature())
-                heaterPulseUntil = Time.time + 0.5f;
+                heaterPulseUntil = UiTime + 0.5f;
         }
 
         private void OnCoolDownClicked()
         {
             if (station != null && station.DecreaseTemperature())
-                coolerPulseUntil = Time.time + 0.5f;
+                coolerPulseUntil = UiTime + 0.5f;
         }
 
         private void OnClearIngredientsClicked()
@@ -343,7 +346,7 @@ namespace Underlab.Lab
             // Reaction Process & Temperature Bar
             if (reactionProcess)
             {
-                reactionProcess.DisplayRecipe(recipe, k => visualController ? visualController.GetSprite(k) : null);
+                reactionProcess.DisplayRecipe(station, k => visualController ? visualController.GetSprite(k) : null);
                 reactionProcess.SetActiveStage(station.ReactionStage, running);
                 if (reactionProcess.TemperatureBar)
                 {
@@ -435,7 +438,7 @@ namespace Underlab.Lab
                 statusMsg = "Đang phản ứng...";
                 statusCol = new Color32(105, 224, 96, 255);
             }
-            else if (station.State >= ReactionState.Completed && Time.time < transientUntil)
+            else if (station.State >= ReactionState.Completed && UiTime < transientUntil)
             {
                 statusMsg = transientStatus;
                 statusCol = transientColor;
@@ -460,14 +463,14 @@ namespace Underlab.Lab
                 statusMsg = "Sẵn sàng phản ứng!";
                 statusCol = new Color32(105, 224, 96, 255);
             }
-            else if (!station.RecipeValid)
+            else if (!station.RecipeValid && (!station.UsesHeatConfig || station.TutorialInProgress || station.IsReactionTemperatureReady))
             {
                 statusMsg = "Chọn đúng tỉ lệ nguyên liệu để chế tạo";
                 statusCol = new Color32(247, 202, 114, 255);
             }
             else if (!station.IsReactionTemperatureReady)
             {
-                bool tooHot = station.ReactionTemperature > Mathf.Min(recipe.optimalTempMax * 100f, recipe.maxTemperature);
+                bool tooHot = station.ReactionTemperature > Mathf.Min(station.ActiveOptimalMax * 100f, recipe.maxTemperature);
                 statusMsg = tooHot
                     ? "Nhiệt quá cao — giảm nhiệt vào vùng Tối ưu"
                     : "Nhiệt quá thấp — tăng nhiệt vào vùng Tối ưu";
@@ -491,7 +494,7 @@ namespace Underlab.Lab
             resultPanel.SetButtonState(running, station.CanStartReaction(), recipe.craftable ? null : "VÔ HẠN");
         }
 
-        // Giữ nguyên 5 target cho TutorialOverlayController
+        internal RectTransform TemperatureTarget => (RectTransform)reactionProcess.TemperatureBar.transform;
         internal RectTransform FormulaTarget => infoFormulaText.rectTransform;
         internal RectTransform RatioTarget => infoRatioText.rectTransform;
         internal RectTransform IngredientTarget(int index) => ingredientSlots[index].PlusTarget;
@@ -517,8 +520,8 @@ namespace Underlab.Lab
                 station.CurrentRecipe,
                 tempState,
                 hasAnyIngredient,
-                Time.time < heaterPulseUntil,
-                Time.time < coolerPulseUntil);
+                UiTime < heaterPulseUntil,
+                UiTime < coolerPulseUntil);
         }
 
         private void SetEditingInteractable(bool canEdit)
@@ -533,12 +536,12 @@ namespace Underlab.Lab
         {
             if (flashOverlay)
             {
-                bool showFlash = Time.time < flashUntil;
+                bool showFlash = UiTime < flashUntil;
                 flashOverlay.enabled = showFlash;
                 if (showFlash)
                 {
                     var c = flashOverlay.color;
-                    c.a = Mathf.Clamp01((flashUntil - Time.time) / 0.35f) * 0.28f;
+                    c.a = Mathf.Clamp01((flashUntil - UiTime) / 0.35f) * 0.28f;
                     flashOverlay.color = c;
                 }
             }
@@ -546,12 +549,12 @@ namespace Underlab.Lab
             if (station != null)
             {
                 if (oxygenCountText) oxygenCountText.text = $"{station.GetOxygenUnits()}";
-                if (heaterPulseUntil > 0f && Time.time >= heaterPulseUntil)
+                if (heaterPulseUntil > 0f && UiTime >= heaterPulseUntil)
                 {
                     heaterPulseUntil = 0f;
                     RefreshReactorVisual();
                 }
-                if (coolerPulseUntil > 0f && Time.time >= coolerPulseUntil)
+                if (coolerPulseUntil > 0f && UiTime >= coolerPulseUntil)
                 {
                     coolerPulseUntil = 0f;
                     RefreshReactorVisual();
@@ -566,14 +569,14 @@ namespace Underlab.Lab
         {
             transientStatus = msg;
             transientColor = color;
-            transientUntil = Time.time + 2.5f;
+            transientUntil = UiTime + 2.5f;
         }
 
         private void TriggerFlash(bool success)
         {
             if (!flashOverlay) return;
             flashOverlay.color = success ? new Color(0.35f, 0.92f, 0.55f, 0.28f) : new Color(0.88f, 0.26f, 0.32f, 0.28f);
-            flashUntil = Time.time + 0.35f;
+            flashUntil = UiTime + 0.35f;
         }
     }
 }

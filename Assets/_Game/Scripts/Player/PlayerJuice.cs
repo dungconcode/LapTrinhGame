@@ -138,14 +138,18 @@ namespace Underlab.Player
         {
             if (!visualRoot) return;
             ResetVisual();
+            // Hai clip khoan đứng đã có nhịp rung ở thân, giữ chân bám sàn.
+            if (animator && animator.isInitialized)
+            {
+                var pose = animator.GetCurrentAnimatorStateInfo(0);
+                if (pose.IsName("Dig") || pose.IsName("DigDown")) return;
+            }
             UpdateFallPose();
             if (drill != null && drill.IsDrilling && TryAlignUpwardDrill()) return;
             visualRoot.localScale = new Vector3(player.Facing * scale.x, scale.y, 1f);
             if (drill != null && drill.IsDrilling)
             {
-                var jitter = UnityEngine.Random.insideUnitCircle * drillJitter;
-                if (animator.GetCurrentAnimatorStateInfo(0).IsName("DigDown")) jitter.y = 0f;
-                visualRoot.localPosition = jitter;
+                visualRoot.localPosition = UnityEngine.Random.insideUnitCircle * drillJitter;
                 // Lùi hình sau khi đã áp dụng rung để mũi khoan không xuyên qua mặt tile.
                 float retreat = drill.HorizontalVisualRetreat();
                 visualRoot.position += Vector3.right * retreat;

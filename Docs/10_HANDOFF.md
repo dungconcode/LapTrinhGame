@@ -189,6 +189,84 @@ Khôi phục: đặt lại các giá trị trên cho dòng Boss và bỏ điều
 ### Main_Scene_v1 — bản Boss1 (18/12/2026)
 
 - `Scenes/Main_Scene_v1.unity` = bản sao `Main_Scene`, được coi là scene gameplay (`SaveManager.IsGameplayScene`: save, tutorial, sinh map, Continue mở lại đúng scene đã lưu). Đã thêm vào Build Settings.
-- Dùng config riêng: `Data/Defense/WaveConfig_v1` (thời gian đào 3·3·3·2·2·2·2·1·1·1 phút), `Data/Defense/DefenseConfig_v1` (dòng Boss = `Boss1.prefab`, máu 4700, visualScale 1.6), `Data/Mining/TerrainConfig_v1` (sắt rải rác 3% mỗi tầng thay vì 2%).
-- `WaveSpawner.finalWave` để trống ⇒ wave 10 chạy như wave thường, Boss1 nhân máu theo wave và dùng thanh máu lớn trên HUD.
+- Dùng config riêng: `Data/Defense/WaveConfig_v1` (thời gian đào 3·3·2·2·2·1·1·1·1·1 phút), `Data/Defense/DefenseConfig_v1` (dòng Boss = `Boss1.prefab`, máu 4700, visualScale 1.6), `Data/Mining/TerrainConfig_v1` (sắt rải rác 3% mỗi tầng thay vì 2%).
+- `WaveSpawner.finalWave` để trống ⇒ wave 10 bỏ chuỗi Boss2 nhưng vẫn khóa tự bắn, Boss1 nhân máu theo wave và dùng thanh máu lớn trên HUD.
 - Main_Scene và các config gốc không đổi. Save dùng chung một file, nên chơi scene nào thì lượt lưu cuối thuộc scene đó.
+
+## 7. Pháo, HUD và shop ở ba scene (18/12/2026)
+
+- Hai DefenseConfig đặt autoFireStatMultiplier = 0.9 cho sát thương trực tiếp, nhịp bắn và chuyển động ngắm. Đạn thường chưa nâng cấp đo trong Play Mode đạt 20 sát thương mỗi 0,30 giây khi ngồi máy và 18 mỗi 0,333 giây khi tự bắn. DPS lý thuyết giảm 19% nếu bắn liên tục và trúng hết.
+- WaveConfig và WaveConfig_v1 dùng 180, 180, 120, 120, 120, 60, 60, 60, 60, 60 giây. Demo giữ IdleSeconds. WaveSpawner đánh dấu wave phải tự phòng thủ. Turret chỉ khóa trong pha Defense và giữ quyền nâng cấp đã mua. DefenseHud dùng bossAlert trong 4 giây đầu, hiện TẮT cả khi chưa ngồi máy.
+- Kho đạn hiện khi chơi, ẩn lúc pause, cinematic Boss2, shop, lab và kết thúc. Đã bỏ R khỏi HUD, giữ Teleporter. Đã xem bố cục 1280×720 với hint ngồi máy và thanh máu base.
+- Play Mode đã bật nâng cấp tự bắn trước mỗi bài thử, giả lập F4 và tăng tốc hạ quái để kiểm tra chuyển pha. Main_Scene đi từ mini boss 550 HP sang Boss2 6000 HP, khóa liên tục. Main_Scene_v1 gặp Boss1 ở wave 10 và hết khóa khi Victory. Demo_Scene gọi Boss2 bằng BOSS 2 TOOL và hết khóa khi dừng wave. Cả ba hiện WAVE BOSS và yêu cầu về base.
+- Đã mở shop bằng E, kiểm tra sáu số dư ResourceBank. Mua bom làm sắt từ 100 còn 94, gửi thêm 8 khi bảng đang mở hiện 102 ngay. Giữ cách cập nhật hiện có. Đã kiểm tra hint [C] và [E] lấy từ Player/Crouch và Player/Interact khi rê và mua.
+- DefenseRoot dùng ComputerGlow bám theo BoardingPosition với offset tới màn hình. Đã xem hiệu ứng gần máy bằng art dự phòng lab_reactor_glow. Chạy Underlab/Art/Generate Missing Placeholders cho base_computer_glow mới khai báo trong manifest, rồi kiểm tra lại với art chính thức.
+- Tại các điểm kiểm tra boss cả ba scene, Console có 0 lỗi và 0 cảnh báo, biên dịch thành công. Khi rời Demo có log trùng Global Light trên layer Default. Lần vào Play tiếp theo Console sạch. Các lượt trước từng gặp NaN ở CameraFollow.LateUpdate khi thử thua tăng tốc, thiếu tham chiếu ô bom MiningHud và lỗi Terrain khi nạp lại. Không tái hiện trong lượt cuối. Cần kiểm tra thêm đường thua ở tốc độ thường, pause, lab và các tỉ lệ màn hình khác. Không sửa phần Dev A.
+
+## 8. Cập nhật Dev A — Tỷ lệ quặng & Ô bom trên HUD (18/12/2026)
+
+- **Tỷ lệ quặng (`TerrainConfig.asset`, `TerrainConfig_v1.asset`, `TerrainGenerator.cs`)**:
+  - `TerrainConfig.asset`: Sắt (`type: 0`) tăng `scatterByLayer` từ `(0.02, 0.02, 0.02)` lên `(0.03, 0.03, 0.03)`. `TerrainConfig_v1.asset` giữ nguyên `0.03`.
+  - Cả hai asset: Vàng (`type: 6`) đặt `minDepth = 30` (`layer2Depth`), `maxDepth = 999`, `scatterByLayer = (0, 0.02, 0.02)`, giữ nguyên `veinChance = 0.022`, `veinSize = 2..4`.
+  - `TerrainGenerator.PlaceOres()`: ràng buộc bước random walk của mạch quặng trong khoảng `y >= from && y <= to` để mạch Vàng ở hàng 30 không tràn ngược lên tầng 1 (`iy < 30`).
+- **Ô bom trên HUD (`MiningHud.cs`, `Prefabs/UI/MiningHudCanvas.prefab`)**:
+  - Thêm `BombCell` trong `CarriedOresPanel` của prefab `MiningHudCanvas` (icon art id `icon_blast`, số lượng `×N`, nhãn `Bom`, badge phím ở góc trên trái đọc từ binding `Player/Crouch` qua `GetBindingDisplayString`, không hard-code `"C"`).
+  - Ô bom chỉ hiển thị, không nằm trong vòng chọn của `OreDropper` (`SlotCount = 6`).
+  - Khi `BlastMining.Charges == 0` ô bom ẩn và 6 ô quặng giãn mượt (`Mathf.SmoothDamp`) lấp toàn bộ chiều ngang; khi từ `0` lên `> 0` ô bom hiện lại mượt. Số lượng cập nhật ngay khi mua bom, đặt bom và khi load save (`RestoreCharges`).
+- **Đặt bom phím riêng (`BlastMining.cs`)**:
+  - Thêm sự kiện `ChargesChanged` và `TryPlaceBomb()`. Bấm `Player/Crouch` khi dưới đất (`player.Depth > 0`) đặt bom ngay không phụ thuộc ô đang chọn trong túi; khi `charges <= 0` không đặt và hiện `FloatingText` `"Hết bom"`. Không đổi tên 2 action `Player/Crouch` và `Player/Interact`.
+- **Kết quả kiểm tra**:
+  - Sinh map 5 seed cố định (`101, 202, 303, 404, 505`) cho cả `TerrainConfig` và `TerrainConfig_v1`: `0` ô Vàng ở độ sâu `< 30`; Sắt trên `TerrainConfig` tăng đúng `+12 / +16 / +20` ô (~1% mỗi tầng 1/2/3).
+  - Kiểm tra prefab override và chạy Play Mode cả 3 scene `Demo_Scene`, `Main_Scene_v1`, `Main_Scene`: cả 3 đều nhận đủ tham chiếu `BombCell` từ `MiningHudCanvas.prefab` không có override che mất, HUD bom ẩn/hiện mượt, Console **0 lỗi / 0 cảnh báo**.
+- **Cần kiểm tra tiếp bằng tay**:
+  - Chơi tay từ `Main_Menu` → mua bom ở Shop (`E`) → đào xuống dưới đất bấm phím vật lý `C` đặt bom (khi đang chọn ô quặng bất kỳ) và bấm `C` lúc hết bom để xác nhận cảm giác mượt + `FloatingText` `"Hết bom"`.
+  - Lưu game khi đang có bom rồi vào lại qua nút **Tiếp tục** từ `Main_Menu` để kiểm tra HUD hiển thị đúng `×N` sau khi tải save thực tế.
+
+## 9. Khiên mái vòm (DomeGlassRim) — Dev B (19/12/2026)
+
+- **Luật**: `BaseHealth.Hit` là điểm vào chung của `Damage`, `DamageFromEnemy`, `DamageAtGlass` (kể cả khi không có dome). Mỗi lần đánh có sát thương > 0 trừ 1 phát khiên, bất kể lớn nhỏ. Khi còn phát thì máu giữ nguyên, không nứt kính, chỉ có `fx_hit_ice` nhỏ + `Fx.GlassHit` tại điểm chạm. Hết phát thì trừ máu như cũ và viền kính nháy.
+- **Số liệu** (`DefenseConfig.asset` và `DefenseConfig_v1.asset`): `shieldHitsByLevel = 2,3,4,6,8`, `shieldMinAlpha 0.5`, `shieldFlashMinAlpha 0.3`, `shieldFadeSeconds 0.15`, `shieldFlashSeconds 0.3`.
+- **Alpha** (`DomeVisual.SetShield/FlashShield`): alpha = min + (1 − min) × phát / tối đa, chuyển mượt 0,15 s. Hết khiên mà vẫn bị đánh thì nháy 50% → 30% → 50% trong 0,3 s. Base về 0 máu vẫn ẩn rim qua `SetCondition`.
+- **Hồi khiên**: event mới `FinalWaveEvents.FinalBossSpawned(EnemyKind)`, `BaseHealth` subscribe trong OnEnable. Phát từ `WaveSpawner.SpawnBoss2` (đường mini boss, F5, `BeginBossTest` của BOSS 2 TOOL) và từ Boss1 wave cuối khi `finalWave` trống (Main_Scene_v1). Không tự hồi khi qua wave.
+- **Cây nâng cấp**: node `shield_repair` "Sửa khiên" (lặp lại, 8 Sắt*, độc lập với Sửa căn cứ, chặn "Khiên đang đầy" / "Căn cứ đã bị phá hủy") và `dome_shield` "Nâng cấp khiên" (4 cấp 10/20 Sắt, 24/28 Vàng, tất cả giá tạm). Mua cấp mới thì max tăng và cộng phần chênh lệch vào số phát. `DefenseHudCanvas.prefab`: nhóm Căn cứ thành 3 hàng (ô gốc ở hàng giữa giống nhóm Pháo, StemV kéo tới hàng 3), ô Sửa khiên thẳng cột cấp 2 nối bằng `Pipe` ngang chỉ để nhìn, nhãn đặt bên phải thẻ giá. Group_1 cao 212, Group_2/3 dời 56, vùng cuộn `Groups` cao 1010. Prefab không có object `ui_upg_connector_*` hay joint nên dùng lại `Pipe/StemV/StemH` (`ui_pipe_*`) đang có.
+- **Art**: thêm `icon_up_dome_shield`, `icon_repair_shield` vào manifest. **Cần chạy `Underlab/Art/Generate Missing Placeholders`.** Trước đó `UpgradeTreeView.NodeSprite` tạm dùng `icon_repair` / `icon_up_base_hp`.
+- **Save**: `GameSaveData.shieldCharges` (mặc định −1 = save cũ ⇒ khiên đầy). Cấp khiên lấy từ `shopLevels`. `RestoreShield` đặt alpha ngay, không chạy hiệu ứng chuyển. New Game/Restart nạp lại scene nên khiên đầy.
+- **Đã kiểm tra trong Play Mode (gọi API bằng script, không bấm phím thật)**:
+  - Main_Scene_v1: cấp 0 chặn 2 phát, máu giữ 500, alpha 1 → 0,75 → 0,5, không nứt. Phát 3 trừ máu, tạo nứt, đo alpha theo `Time.time`: 0,50 → 0,30 ở 0,15 s → 0,50 ở 0,30 s.
+  - Mua 4 cấp qua `DefenseShop.Buy` thì số phát đi 0/2 → 1/3 → 2/4 → 4/6 → 6/8. Sửa khiên về 8/8 khi chưa mua Sửa căn cứ, mỗi phát giảm 0,0625. Boss1 wave cuối (đường F4) hồi 1/8 → 8/8.
+  - Quái bắn xa đánh thật: 2 phát vào khiên rồi trừ 8 máu.
+  - Save qua `CaptureRun` → JSON → khôi phục cho 3/8, alpha 0,6875 ngay. JSON không có trường thì ra −1 → khiên đầy. Khiên hết rồi đánh bằng toàn bộ máu thì GameOver, rim ẩn.
+  - Main_Scene: F4 + F5 (`DebugSkipToBoss2`) hồi 0/2 → 2/2.
+  - Demo_Scene: `Boss2DemoTool.CallBoss(true)` → hạ mini boss → Boss2 sinh ra, hồi 0/2 → 2/2. Đòn Boss2 thật: 2 phát đầu vào khiên rồi mỗi đòn −8 máu.
+  - Cả 3 scene: `UpgradeTreeView` có 42 ô, 0 tham chiếu thiếu, hết cảnh báo "Prefab thiếu node". Đã xem ảnh chụp cây nâng cấp 1600×900.
+  - Console: 0 lỗi từ code game. Có 3 lỗi do thao tác kiểm tra: "More than one global light" khi mở Demo + Main additive trong Editor, `LoadScene` Demo_Scene (không có trong Build Settings) và "Screen position out of view frustum" khi chụp Game View.
+- **Đồng bộ 3 scene**: đã mở và lưu `Main_Scene_v1`, `Main_Scene`, `Demo_Scene`. Gỡ các override thừa trên DomeGlassRim (`m_Color.a`, `m_IsActive`, cùng giá trị với prefab) để alpha khiên đi theo prefab. Cả 3 đều có BaseHealth + DomeVisual, config có `shieldHitsByLevel`, 42 ô cây nâng cấp. Chạy lại từng scene: 2 phát vào khiên (alpha 1 → 0,75 → 0,5, máu giữ), phát 3 trừ 10 máu, event boss cuối hồi 2/2. Console 0 lỗi.
+- **`Underlab/Defense/Verify Play Mode`** (chạy trên Main_Scene_v1) **FAIL** ở `CheckHatch`: "Closed hatch does not support Player". Bước này thuộc cửa hầm phần Mining, chạy trước đoạn kiểm tra khiên mới, nên chưa tới phần khiên. Bài verify đã được cập nhật: thêm kiểm tra khiên và xả khiên trước các bước đo máu base.
+- **Cần kiểm tra tiếp bằng tay**: chạy Generate Missing Placeholders rồi xem icon. Bấm E/Space mua thật. Bấm F4/F5 thật. Vào lại bằng nút **Tiếp tục** từ Main_Menu để thử save thật. Sửa lỗi hatch (Dev A) rồi chạy lại Verify.
+
+
+## Con tr? v? t?m ng?m trong gameplay
+
+- DefenseHud ?i?u khi?n chu?t v? t?m ng?m. Menu, Pause/Settings, Shop kh? d?ng, Lab v? m?n th?ng/thua hi?n chu?t. Khi ??o ho?c cinematic Boss 2 th? ?n c? hai. Khi ng?i ph?o ch? hi?n t?m ng?m ui_crosshair v? gi? CursorLockMode.None.
+- MainMenu kh?i ph?c con tr? khi b?t. DefenseHud kh?i ph?c con tr? khi t?t. B?m chu?t tr?i ? m?p d??i v?n l?n ph?o n?u ?? ?i?u ki?n; n?t UI ?ang hi?n v?n nh?n click. Trong Demo_Scene, con tr? lu?n hi?n ?? b?m c?c n?t DemoWaveController v? Boss2DemoTool.
+- Play Mode, Unity 6000.0.44f1: Main_Menu hi?n chu?t l?c v?o v? sau khi t?i l?i t? gameplay. Main_Scene, Main_Scene_v1 v? Demo_Scene ??u qua ki?m tra tr?ng th?i tr??c khi b?t ??u, ??o, Shop/Lab m? v? ??ng, Pause/Settings/Resume, cinematic, ng?i ph?o v? di chuy?n t?m ng?m, Victory/GameOver v? kh?i ph?c chu?t khi HUD t?t. ?? ??a input gi? l?p ?? b?m l?n ph?o ? m?p d??i, Q r?i ph?o.
+- Shop/Lab v? th?ng/thua ???c ki?m tra qua tr?ng th?i trong Play Mode. Ch?a b?m tay E/T/ESC, n?t g?i boss trong Demo ho?c n?t v? menu. Menu ???c t?i l?i qua API c?a Editor. Unity Console cu?i l??t ki?m tra: 0 l?i v? 0 c?nh b?o.
+
+## Player Spawn / Materialize
+
+- Một hiệu ứng dài 1,55 giây, chạy từ `GameManager.StartRun` trong `Main_Scene`, `Main_Scene_v1` và `Demo_Scene`. Quả cầu trắng viền cyan bung thành silhouette lấy từ sprite Idle, rồi tan để lộ giáp và visor. Luồng `PendingLoad → RestoreRun` của Continue bỏ qua hiệu ứng.
+- `PlayerSpawnIntro.cs` điều khiển hình và hạt. `PlayerController.cs` tái sử dụng khóa vật lý và điều khiển để giữ chân trên sàn, bảo toàn oxy và ngưng khoan. `GameManager.cs` giữ đồng hồ wave trong lúc hiệu ứng chạy. `Turret.cs` và `LabStation.cs` chặn tương tác cho tới khi Player trở lại Idle.
+- Thêm `PlayerSpawnLightning.prefab` dựa trên Lightning aura cùng `PlayerMaterialize.shader`, `PlayerSpawnParticle.shader` và các material PlayerSpawn trong `Art/Material`. Tắt phát hạt ở cuối và để hạt đang sống tan hết. Giữ nguyên prefab gốc của Hovl, clip Idle và material của Player.
+- Unity 6000.0.44f1 Play Mode trên cả ba scene: đã chụp các pha, kiểm tra giữ vị trí/oxy, khóa khoan/pháo, trả Idle/material, dọn aura, rồi kiểm tra di chuyển, nhảy, jetpack, khoan và lên/rời pháo. Continue đã qua kiểm tra bằng dữ liệu thử nạp qua `PendingLoad` và tải lại `Main_Scene`. Lượt cuối không có lỗi/cảnh báo Unity, hai shader đều được hỗ trợ. Kiểm tra dùng input giả lập và API, chưa bấm tay luồng menu.
+- Ảnh đối chiếu: `D:/Game/Underlab_ImagegenCache/player_spawn/phases.png`.
+
+## Màn đen lúc vào gameplay
+
+- `GameManager.Entry.cs` phủ đen toàn màn hình ngay khi mở `Main_Scene`, `Main_Scene_v1` hoặc `Demo_Scene`, rồi giảm alpha từ 1 về 0 trong 0,75 giây. Trong New Game, Player được ẩn trước khi fade và chạy Materialize sau khi panel tắt. Trong Continue, `GameManager.Save.cs` đặt Player và camera về vị trí lưu trước khi màn đen tan.
+- Khóa UI qua EventSystem và giữ `Time.timeScale = 0` suốt lúc fade và Materialize. Shader và Lightning aura của Player chạy theo thời gian thực. Mở lại input và đồng hồ wave khi kết thúc.
+- Unity 6000.0.44f1 Play Mode đạt cả bốn lượt. IntroScene → Main_Scene, Continue nạp dữ liệu thử ở Main_Scene, và Play trực tiếp Main_Scene_v1 / Demo_Scene. Đã đo alpha, thứ tự hai hiệu ứng, vị trí/camera của Continue, và thử bấm phím di chuyển, nhảy, Esc, E, T, F2 cùng chuột trong đoạn khóa. Lượt kiểm tra không có lỗi hoặc cảnh báo. Test gọi nút kết thúc Intro và nạp dữ liệu Continue qua API trong Editor.
+
+### Tư thế Player khi Continue
+
+- `RestoreRun` đồng bộ tiếp đất và lấy frame từ Animator ngay sau khi khôi phục vị trí, trước khi màn đen tan. Save đứng yên trên sàn vào đúng Idle; save đang rơi vẫn giữ tư thế rơi.
+- Đã tái hiện frame `Jump 11fr_0` bằng nút Continue với save hiện có, rồi kiểm tra lại save đó, một save thử ở giữa cửa hầm, một save đang rơi và luồng Chơi mới trong Main_Scene. Continue trên sàn và Chơi mới đều hiển thị `Idle_v2`. File save hiện có giữ nguyên từng byte.
