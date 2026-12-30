@@ -27,9 +27,10 @@ namespace Underlab.Defense
         {
             GameEvents.PhaseChanged += Phase;
             GameEvents.WaveWarning += Warn;
-            if (sceneMusic)
+            var initialTrack = sceneMusic ? sceneMusic : miningTrack;
+            if (initialTrack)
             {
-                music.clip = sceneMusic;
+                music.clip = initialTrack;
                 musicGain = 0f;
                 ApplyMusicVolume();
                 music.Play();
@@ -48,20 +49,27 @@ namespace Underlab.Defense
         private void Update()
         {
             if (!music.isPlaying) return;
-            musicGain = Mathf.MoveTowards(musicGain, 1f, Time.unscaledDeltaTime / (sceneMusic ? 2f : DefenseFadeInSeconds));
+            float fadeSeconds = sceneMusic ? 2f : music.clip == defenseTrack ? DefenseFadeInSeconds : 1f;
+            musicGain = Mathf.MoveTowards(musicGain, 1f, Time.unscaledDeltaTime / fadeSeconds);
             ApplyMusicVolume();
         }
 
-        private void ApplyMusicVolume() =>
-            music.volume = musicGain * config.musicVolume * Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.music", 9) / 10f);
+        private void ApplyMusicVolume()
+        {
+            float baseVolume = !sceneMusic && music.clip == miningTrack ? config.miningMusicVolume : config.musicVolume;
+            music.volume = musicGain * baseVolume * Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.music", 9) / 10f);
+        }
 
         private void Phase(GamePhase phase)
         {
-            // Giữ nguyên vị trí bài nền khi chuyển giữa đào và phòng thủ.
             if (sceneMusic) return;
-            music.Stop();
             bool defending = phase == GamePhase.Defense;
-            music.clip = defending ? defenseTrack : phase == GamePhase.Mining ? miningTrack : null;
+            var nextTrack = defending ? defenseTrack : phase == GamePhase.Mining ? miningTrack : null;
+            // Không phát lại từ đầu nếu bài nền của phase hiện tại đang chạy.
+            if (nextTrack && music.clip == nextTrack && music.isPlaying) return;
+
+            music.Stop();
+            music.clip = nextTrack;
             if (!music.clip) return;
 
             if (defending && config.defenseMusic)
@@ -71,7 +79,7 @@ namespace Underlab.Defense
                 music.timeSamples = Mathf.Clamp(start, 0, music.clip.samples - 1);
             }
 
-            musicGain = defending ? 0f : 1f;
+            musicGain = 0f;
             ApplyMusicVolume();
             music.Play();
         }

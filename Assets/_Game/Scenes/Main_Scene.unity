@@ -4563,10 +4563,6 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8051470213698199394, guid: 9daefae22b1408d41af89817c7a6d4ea, type: 3}
-      propertyPath: sceneMusic
-      value: 
-      objectReference: {fileID: 8300000, guid: eff7f9cad67eec348bb3cf6dd343f25d, type: 3}
     - target: {fileID: 8062351518458032002, guid: 9daefae22b1408d41af89817c7a6d4ea, type: 3}
       propertyPath: m_IsActive
       value: 1

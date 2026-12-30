@@ -56,6 +56,9 @@ namespace Underlab.Defense
         public float airShake = .025f, shakeInterval = .12f, shakeDuration = .16f;
         public float footShake = .015f, footSeconds = .055f;
         public float impactShake = .2f, impactSeconds = .32f;
+        [Header("Âm thanh")]
+        public AudioClip roarSfx;
+        [Range(0f, 1f)] public float roarSfxVolume = 1f;
 #if UNITY_EDITOR
         public Vector3 debugHealth = new(.51f, .26f, .13f);
 #endif

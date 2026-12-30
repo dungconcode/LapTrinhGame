@@ -27,6 +27,7 @@ namespace Underlab.Defense
         private CombatPool pool;
         private Enemy enemy;
         private Animator animator;
+        private AudioSource sfx;
         private readonly Dictionary<string, AnimationClip> clips = new();
         private readonly Queue<float> crystalHits = new();
         private string action;
@@ -392,12 +393,25 @@ namespace Underlab.Defense
             Play("Idle");
         }
 
+        private void PlayRoarSfx()
+        {
+            if (!config || !config.roarSfx) return;
+            if (!sfx && !TryGetComponent(out sfx))
+            {
+                sfx = gameObject.AddComponent<AudioSource>();
+                sfx.playOnAwake = false;
+                sfx.spatialBlend = 0f;
+            }
+            sfx.PlayOneShot(config.roarSfx, config.roarSfxVolume);
+        }
+
         public void RoarPeak()
         {
 #if UNITY_EDITOR
-            if (!pool) { Emit(Boss2Fx.Roar, mouth.position); return; }
+            if (!pool) { PlayRoarSfx(); Emit(Boss2Fx.Roar, mouth.position); return; }
 #endif
             if (action != "Roar" || phasePending) return;
+            PlayRoarSfx();
             Fx.Shake(config.roarShake, config.roarShakeSeconds);
             Emit(Boss2Fx.Roar, mouth.position);
             if (!aura || config.summonKinds.Length == 0) return;
@@ -512,9 +526,13 @@ namespace Underlab.Defense
         public void SummonMeteor()
         {
 #if UNITY_EDITOR
-            if (!pool) { Emit(Boss2Fx.Roar, mouth.position, 1); return; }
+            if (!pool) { PlayRoarSfx(); Emit(Boss2Fx.Roar, mouth.position, 1); return; }
 #endif
-            if (action == "FlyRoar") Emit(Boss2Fx.Roar, mouth.position, 1);
+            if (action == "FlyRoar")
+            {
+                PlayRoarSfx();
+                Emit(Boss2Fx.Roar, mouth.position, 1);
+            }
             if (action != "FlyRoar" || Meteor || summonedMeteors >= config.maxMeteors) return;
             Fx.Shake(config.roarShake, config.roarShakeSeconds);
             // Chừa cả vòng cảnh báo và biên rung. Không lấy vị trí camera đang theo thợ dưới hầm.

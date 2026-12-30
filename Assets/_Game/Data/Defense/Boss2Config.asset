@@ -78,4 +78,6 @@ MonoBehaviour:
   footSeconds: 0.055
   impactShake: 0.2
   impactSeconds: 0.32
+  roarSfx: {fileID: 8300000, guid: 0e4d921ba1010bd47b27d0bbc55a7980, type: 3}
+  roarSfxVolume: 1
   debugHealth: {x: 0.51, y: 0.26, z: 0.13}

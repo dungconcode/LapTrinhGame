@@ -30,6 +30,12 @@ namespace Underlab.UI
         [SerializeField, Min(0.1f)] private float holdToRevealDuration = 0.85f;
         [SerializeField, Min(0.5f)] private float holdDecaySpeed = 2.5f;
 
+        [Header("Audio")]
+        [SerializeField] private AudioClip introMusic;
+        [SerializeField, Range(0f, 1f)] private float musicVolume = .065f;
+
+        private AudioSource music;
+        private float musicGain;
         private Sequence sequence;
         private Vector2[] targets;
         private bool leaving, revealingTogether, closing, requireQRelease;
@@ -37,6 +43,17 @@ namespace Underlab.UI
 
         private void Start()
         {
+            AudioListener.pause = false;
+            AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.master", 10) / 10f);
+            if (introMusic)
+            {
+                music = gameObject.AddComponent<AudioSource>();
+                music.clip = introMusic;
+                music.loop = true;
+                music.volume = 0f;
+                music.Play();
+            }
+
             foreach (var label in GetComponentsInChildren<TextMeshProUGUI>(true)) label.font = GameFonts.MainTMP;
             SetupHoldRingVisuals();
 
@@ -132,6 +149,11 @@ namespace Underlab.UI
 
         private void Update()
         {
+            if (music)
+            {
+                musicGain = Mathf.MoveTowards(musicGain, 1f, Time.unscaledDeltaTime / 2f);
+                music.volume = musicGain * musicVolume * Mathf.Clamp01(PlayerPrefs.GetInt("underlab.audio.music", 9) / 10f);
+            }
             if (leaving) return;
 
             var keyboard = Keyboard.current;

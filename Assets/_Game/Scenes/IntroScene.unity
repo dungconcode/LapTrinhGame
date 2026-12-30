@@ -1335,6 +1335,8 @@ MonoBehaviour:
   skipPromptLabel: {fileID: 146156941}
   holdToRevealDuration: 0.85
   holdDecaySpeed: 2.5
+  introMusic: {fileID: 8300000, guid: d383326f3e106e54fb407676ef77944d, type: 3}
+  musicVolume: 0.065
 --- !u!114 &367040061
 MonoBehaviour:
   m_ObjectHideFlags: 0
